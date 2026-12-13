@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scTileClickOwner",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scTileClickOwner",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
