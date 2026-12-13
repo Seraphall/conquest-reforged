@@ -24,25 +24,36 @@ function scCampaignLevel()
 		_levels = {};
 		//H1, Orcs in the Hills: destroy the Orcish Outpost (obOrcCampH1)
 		_levels[$ "rmLevelH1"] = {
-			//Paths end next to your base (at 10, 6)
+			//Paths end next to your base (at 10, 6). Two ground lanes: north through
+			//the forest at (15, 6), south through the pass at (15, 8).
 			paths: {
-				south: [[17, 6], [17, 7], [16, 7], [15, 8], [14, 7], [13, 7], [12, 6], [11, 7]],
-				north: [[15, 5], [14, 4], [13, 5], [12, 5], [11, 6]],
+				laneN: [[16, 5], [15, 6], [14, 6], [13, 6], [12, 6], [11, 6]],
+				laneS: [[17, 6], [17, 7], [16, 7], [15, 8], [14, 7], [13, 7], [12, 6], [11, 7]],
+				//Harpies fly: around the north edge, around the south edge, or straight
+				//over the mountains between the lanes
+				harpyN: [[15, 5], [14, 4], [13, 5], [12, 5], [11, 6]],
+				harpyS: [[17, 7], [16, 8], [15, 9], [14, 8], [13, 9], [12, 8], [11, 8], [11, 7]],
+				harpyMid: [[16, 6], [15, 7], [14, 7], [13, 7], [12, 6], [11, 6]],
 				ridge: [[12, 5], [11, 6]]
 			},
+			//"pair" units wait at the outpost for a second one, then split one down
+			//each lane (alone after waiting pairWait enemy turns)
+			pairLanes: ["laneN", "laneS"],
+			pairWait: 3,
 			//Units placed in the room: which hex, and what they do
 			units: [
-				{ at: [13, 5], behaviour: "path", path: "ridge" },
-				{ at: [18, 6], behaviour: "guard" } //the Centaur (any unit not listed guards)
+				{ at: [13, 5], behaviour: "path", path: "ridge" }, //cheeky: straight at your base
+				{ at: [18, 6], behaviour: "guard" } //the Centaur holds the south pass (any unit not listed guards)
 			],
 			//Each enemy turn the outpost spawns, going through the list of turns in
 			//order. A turn is a list of units; each unit is a list of options
 			//[type, column, row, path], and the first option whose hex is free is used.
-			//In place of a path, "guard" or "hunt" gives the unit that behaviour.
+			//In place of a path, "guard", "hunt" or "pair" gives the unit that behaviour,
+			//and a list of paths picks one of them at random.
 			spawner: obOrcCampH1,
 			spawns: [
-				[ [["Goblin", 17, 6, "south"], ["Goblin", 18, 5, "south"], ["Goblin", 16, 5, "south"]] ],
-				[ [["Harpy", 16, 5, "north"], ["Goblin", 18, 5, "south"], ["Goblin", 17, 6, "south"]] ]
+				[ [["Goblin", 17, 6, "pair"], ["Goblin", 18, 5, "pair"], ["Goblin", 16, 5, "pair"]] ],
+				[ [["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Goblin", 18, 5, "pair"], ["Goblin", 17, 6, "pair"]] ]
 			]
 		};
 		//H2, the Orc War Camp: destroy the camp (obOrcCampH2) and the barracks
@@ -157,6 +168,43 @@ function scCampaignAdopt(_u, _behaviour, _path)
 	_u.aiBehaviour = _behaviour;
 	_u.aiPath = _path;
 	_u.aiStep = 0; //next waypoint on the path
+	_u.aiWaited = 0; //enemy turns spent waiting ("pair")
+}
+
+/// "pair" units wait at their building for a partner, then split one down each of
+/// the level's pairLanes. One left waiting pairWait enemy turns goes alone.
+/// Runs once at the start of each enemy turn, after the spawns.
+function scCampaignPairUp(_l)
+{
+	if !variable_struct_exists(_l, "pairLanes") { return; }
+	var _waiting = [];
+	with (obAbsoluteUnit)
+	{
+		if pController == obPlayer2 && dying == false && variable_instance_exists(id, "aiBehaviour") && aiBehaviour == "pair"
+		{
+			array_push(_waiting, id);
+		}
+	}
+	var _lanes = _l.pairLanes;
+	var _wait = variable_struct_exists(_l, "pairWait") ? _l.pairWait : 3;
+	while (array_length(_waiting) >= 2)
+	{
+		var _a = array_shift(_waiting), _b = array_shift(_waiting);
+		if _b.y < _a.y { var _t = _a; _a = _b; _b = _t; } //the higher one takes the first lane
+		_a.aiBehaviour = "path"; _a.aiPath = _lanes[0]; _a.aiStep = 0;
+		_b.aiBehaviour = "path"; _b.aiPath = _lanes[1 mod array_length(_lanes)]; _b.aiStep = 0;
+	}
+	if array_length(_waiting) == 1
+	{
+		var _u = _waiting[0];
+		_u.aiWaited++;
+		if _u.aiWaited > _wait
+		{
+			_u.aiBehaviour = "path";
+			_u.aiPath = _lanes[obGameMaster.campTurn mod array_length(_lanes)];
+			_u.aiStep = 0;
+		}
+	}
 }
 
 /// obGameMaster Room Start: set up the level's units (not after loading a save,
@@ -206,8 +254,10 @@ function scCampaignSpawn(_l)
 			var _obj = asset_get_index("ob" + string_replace_all(_o[0], " ", ""));
 			if _obj == -1 { continue; }
 			var _u = instance_create_depth(_t.x, _t.y, 0, _obj);
-			if _o[3] == "guard" || _o[3] == "hunt" { scCampaignAdopt(_u, _o[3], ""); }
-			else { scCampaignAdopt(_u, "path", _o[3]); }
+			var _how = _o[3];
+			if is_array(_how) { _how = _how[scRoll(0, array_length(_how) - 1)]; } //one of several paths
+			if _how == "guard" || _how == "hunt" || _how == "pair" { scCampaignAdopt(_u, _how, ""); }
+			else { scCampaignAdopt(_u, "path", _how); }
 			_u.visible = false; //until the fog update says otherwise
 			array_push(_used, _t);
 			break;
@@ -226,6 +276,7 @@ function scCampaignStep()
 		//First action of the turn: buildings spawn
 		_gm.aiFresh = false;
 		scCampaignSpawn(scCampaignLevel());
+		scCampaignPairUp(scCampaignLevel());
 		_gm.campTurn++;
 		_gm.aiWait = 15;
 		return;
