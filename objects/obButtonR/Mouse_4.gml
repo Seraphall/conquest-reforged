@@ -1,2 +1,2 @@
 if scInputLocked() { exit; } //Handoff screen is up
-scEndTurn(obPlayer2);
+scCommand({ type: "endTurn", seat: 1 });

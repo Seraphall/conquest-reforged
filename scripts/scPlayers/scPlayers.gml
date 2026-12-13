@@ -16,22 +16,19 @@ function scBaseClick(_owner)
 {
 	var _unit = obGameMaster.activePlayer.selectedUnit;
 	if _unit == noone { return; }
+	var _seat = scSeat(obGameMaster.activePlayer);
 	if _unit.pController != _owner
 	{
-		if _unit.attacks >= 1 { scBaseAttack(_unit); }
+		if _unit.attacks >= 1 { scCommand({ type: "baseAttack", seat: _seat, unit: _unit.uid, base: scSeat(_owner) }); }
 	}
 	else if obGameMaster.commanderOn == true
 	{
-		if _owner.command == false && _owner.enAv >= 3 && obGameMaster.turnNumber >= 25 && _unit.tile != "D"
+		if scCommand({ type: "commander", seat: _seat, unit: _unit.uid })
 		{
-			sfx(snCommander, 0);
 			if _unit.Tier == 1
 			{
 				if !steam_get_achievement("HOLDING_OUT_FOR_A_HERO") steam_set_achievement("HOLDING_OUT_FOR_A_HERO");
 			}
-			_unit.commander = true;
-			_owner.command = true;
-			_owner.enAv -= 3;
 		}
 		else if _owner.command == false && _owner.enAv < 3 && obGameMaster.turnNumber >= 25
 		{
@@ -113,13 +110,7 @@ function scUpgradeBuy(_player, _flag, _cost)
 {
 	if scHasUpgrade(_player, _flag) == false
 	{
-		if _player.enAv >= _cost
-		{
-			sfx(snUpgrade);
-			with (_player) { variable_instance_set(id, _flag, true); }
-			_player.enAv -= _cost;
-			instance_destroy();
-		}
+		if scCommand({ type: "upgrade", seat: scSeat(_player), flag: _flag }) { instance_destroy(); }
 		else sfx(snError, 0);
 	}
 }
@@ -142,80 +133,88 @@ function scUpgradeDraw(_player, _flag, _cost, _icon)
 /// unit that is already on a deploy tile onto this one.
 function scDeployTileClick(_owner)
 {
-	if obGameMaster.deployment == true && obGameMaster.activePlayer == _owner && occupied == false && obGameMaster.activePlayer.deployingUnit != "none"
+	var _seat = scSeat(_owner);
+	if obGameMaster.activePlayer != _owner || occupied == true { return; }
+	if obGameMaster.deployment == true && _owner.deployingUnit != "none"
 	{
-		scDeploy(_owner, obGameMaster.deployTier);	
+		//Still closing the unit picker (see scSelectorPick)
+		if _owner.selecting == true { return; }
+		scCommand({ type: "deploy", seat: _seat, name: _owner.deployingUnit, tier: obGameMaster.deployTier, col: scHexCol(x), row: scHexRow(x, y) });
 	}
-	else if obGameMaster.activePlayer == _owner && occupied == false && occupier == noone && obGameMaster.activePlayer.deployingUnit == "none"
+	else if occupier == noone && _owner.deployingUnit == "none"
 	{
-		if obGameMaster.activePlayer.selectedUnit != noone
+		var _unit = _owner.selectedUnit;
+		if _unit != noone && _unit.tile == "D"
 		{
-			if obGameMaster.activePlayer.selectedUnit.tile == "D"
-			{ 
-				if obGameMaster.sfxVol > 0
-				{
-					switch (sprite_index)
-					{
-						case spGrass:
-							audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
-							break;
-						case spGrass2:
-							audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
-							break;
-						case spScorched:
-							audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
-							break;
-						case spScorched2:
-							audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
-							break;
-						case spWasteland:
-							audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
-							break;
-						case spWasteland2:
-							audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
-							break;
-						case spDirt:
-							audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
-							break;
-						case spDirt2:
-							audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
-							break;
-						case spSand:
-							audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
-							break;
-						case spSand2:
-							audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
-							break;
-						case spFaeland:
-							audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
-							break;
-						case spFaeland2:
-							audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
-							break;
-						case spSwamp:
-							audio_play_sound_on(global.SfxEmitter, snMoveSwamp, false, 7);
-							break;
-						case spSwamp2:
-							audio_play_sound_on(global.SfxEmitter, snMoveSwamp, false, 7);
-							break;
-						case spSnow:
-							audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
-							break;
-						case spSnow2:
-							audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
-							break;
-						case spWasteland3:
-							audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
-							break;
-					}
-				}
-				occupier = obGameMaster.activePlayer.selectedUnit;
-				obGameMaster.activePlayer.selectedUnit.x = x;
-				obGameMaster.activePlayer.selectedUnit.y = y;
-				alarm[0] = 15;
-			}
+			scCommand({ type: "redeploy", seat: _seat, unit: _unit.uid, col: scHexCol(x), row: scHexRow(x, y) });
 		}
 	}
+}
+
+/// Move a unit from one of its deploy tiles to another (run in the new tile's scope).
+function scRedeploy(_unit)
+{
+	if obGameMaster.sfxVol > 0
+	{
+		switch (sprite_index)
+		{
+			case spGrass:
+				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				break;
+			case spGrass2:
+				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				break;
+			case spScorched:
+				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				break;
+			case spScorched2:
+				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				break;
+			case spWasteland:
+				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				break;
+			case spWasteland2:
+				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				break;
+			case spDirt:
+				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				break;
+			case spDirt2:
+				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				break;
+			case spSand:
+				audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
+				break;
+			case spSand2:
+				audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
+				break;
+			case spFaeland:
+				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				break;
+			case spFaeland2:
+				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				break;
+			case spSwamp:
+				audio_play_sound_on(global.SfxEmitter, snMoveSwamp, false, 7);
+				break;
+			case spSwamp2:
+				audio_play_sound_on(global.SfxEmitter, snMoveSwamp, false, 7);
+				break;
+			case spSnow:
+				audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
+				break;
+			case spSnow2:
+				audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
+				break;
+			case spWasteland3:
+				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				break;
+		}
+	}
+	occupier = _unit;
+	_unit.x = x;
+	_unit.y = y;
+	alarm[0] = 15;
 }
 
 /// Base Create: faction sprite and its small position nudge, then health.
