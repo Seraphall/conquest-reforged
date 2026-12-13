@@ -12,8 +12,8 @@
 ///    It reuses the vs AI bot's attack and move scoring (see scAI).
 ///  - Buildings spawn units from a cycle each enemy turn while they stand.
 /// Hexes are [column, row] (see scHex), so moving a tile in the room editor
-/// doesn't break anything. Levels not listed here still use the old per-level
-/// objects and obNPCTurnTracker.
+/// doesn't break anything. Every campaign level must be listed here: the director
+/// is what ends the enemy turn.
 
 /// The current room's level data, or undefined if it isn't a data level.
 function scCampaignLevel()
@@ -131,6 +131,11 @@ function scCampaignLevel()
 				  [["Wurm", 16, 5, "guard"]], [["Wurm", 15, 8, "guard"]], [["Wurm", 18, 6, "guard"]] ],
 				[ [["MegaWurm", 15, 7, "wurm"]] ]
 			]
+		};
+		//H5 isn't built yet: no enemy units or spawns, so the enemy turn just ends
+		_levels[$ "rmLevelH5"] = {
+			paths: {},
+			units: []
 		};
 	}
 	var _l = _levels[$ room_get_name(room)];

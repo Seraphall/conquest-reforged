@@ -1,4 +1,2 @@
 /// @desc
-turnTaken = false;
-turnCounter = 0;
-myTurn = 0;
+//Campaign buildings: the campaign director (scCampaign) runs their spawns

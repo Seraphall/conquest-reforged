@@ -9,6 +9,4 @@ function scLevelCleanUp(){
 	obPlayer1.enMa = 0;
 	obPlayer1.enTo = 0;
 	obGameMaster.turnNumber = 0;
-	obNPCTurnTracker.actionCount = 0;
-	obNPCTurnTracker.actionTurn = 1;
 }
