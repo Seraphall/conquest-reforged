@@ -1,5 +1,5 @@
 /// @desc Packets, the command inbox, and the status screens
-if steam_initialised()
+if steam_initialised() && transport == "steam"
 {
 	while (steam_net_packet_receive())
 	{
@@ -25,7 +25,14 @@ switch (state)
 		{
 			var _r = scNetButtonRect();
 			if point_in_rectangle(mouse_x, mouse_y, _r[0], _r[1], _r[2], _r[3]) { sfx(snSelect); scNetHost(); }
+			_r = scNetButtonRect(true);
+			if point_in_rectangle(mouse_x, mouse_y, _r[0], _r[1], _r[2], _r[3]) { sfx(snSelect); state = "lanmenu"; }
 		}
+		break;
+	case "lanmenu":
+		if keyboard_check_pressed(ord("H")) { scNetLanHost(); }
+		else if keyboard_check_pressed(ord("J")) { scNetLanJoinAsk(); }
+		else if keyboard_check_pressed(vk_escape) { state = "off"; }
 		break;
 	case "creating": case "hosting": case "joining": case "waiting":
 		if keyboard_check_pressed(vk_escape) { scNetLeave(); }

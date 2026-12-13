@@ -1,4 +1,5 @@
 /// @desc Steam lobby events
+if transport == "lan" && state != "off" { exit; }
 switch (async_load[? "event_type"])
 {
 	case "lobby_created":
@@ -25,6 +26,7 @@ switch (async_load[? "event_type"])
 		//A friend's invite was accepted from the Steam overlay
 		if state == "off" && room == rmTitleScreen
 		{
+			transport = "steam";
 			state = "joining";
 			steam_lobby_join_id(async_load[? "lobby_id"]);
 		}

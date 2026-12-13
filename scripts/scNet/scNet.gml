@@ -11,6 +11,13 @@
 ///  presses Start -> the guest receives the match and both play.
 ///  Seats: the host is the Attacker (Player 1), the guest the Defender (Player 2).
 ///  obNet (created by obGameMaster) owns the lobby and the packets.
+///
+/// Two ways to connect (obNet.transport):
+///  "steam": a friends-only Steam lobby and Steam P2P packets.
+///  "lan":   a direct TCP connection (GameMaker networking). Mainly for testing:
+///           open the game twice on one PC, host in one, join 127.0.0.1 in the
+///           other. Also works between two PCs on the same network.
+/// Everything above the transport (packets, commands, snapshot) is the same.
 
 enum NET
 {
@@ -25,6 +32,7 @@ enum NET
 }
 
 #macro NET_CHUNK 50000
+#macro NET_PORT 6510
 
 /// True during an online match (commands are being exchanged).
 function scNetOnline()
@@ -45,7 +53,9 @@ function scNetSend(_kind, _text)
 	var _buf = buffer_create(string_byte_length(_text) + 2, buffer_fixed, 1);
 	buffer_write(_buf, buffer_u8, _kind);
 	buffer_write(_buf, buffer_string, _text);
-	var _ok = steam_net_packet_send(obNet.peer, _buf, buffer_tell(_buf));
+	var _ok;
+	if obNet.transport == "lan" { _ok = network_send_packet(obNet.peerSock, _buf, buffer_tell(_buf)) >= 0; }
+	else { _ok = steam_net_packet_send(obNet.peer, _buf, buffer_tell(_buf)); }
 	buffer_delete(_buf);
 	return _ok;
 }
@@ -63,12 +73,50 @@ function scNetSendSnapshot()
 	scNetSend(NET.start, string(_n));
 }
 
-/// Title screen: start hosting.
+/// Title screen: start hosting through Steam.
 function scNetHost()
 {
 	if !steam_initialised() { obNet.state = "nosteam"; return; }
+	obNet.transport = "steam";
 	obNet.state = "creating";
 	steam_lobby_create(steam_lobby_type_friends_only, 2);
+}
+
+/// LAN: host on NET_PORT and wait for the other game to connect.
+function scNetLanHost()
+{
+	obNet.transport = "lan";
+	obNet.sock = network_create_server(network_socket_tcp, NET_PORT, 1);
+	if obNet.sock < 0 { obNet.state = "lost"; obNet.lostWhy = "noport"; return; }
+	obNet.state = "hosting";
+}
+
+/// LAN: ask for the host's address (the answer arrives in obNet's Dialog event).
+function scNetLanJoinAsk()
+{
+	obNet.transport = "lan";
+	obNet.state = "joining";
+	obNet.dialog = get_string_async(scNetText("address"), "127.0.0.1");
+}
+
+/// LAN: connect to the host at _address.
+function scNetLanJoin(_address)
+{
+	obNet.sock = network_create_socket(network_socket_tcp);
+	if obNet.sock < 0 || network_connect_async(obNet.sock, _address, NET_PORT) < 0
+	{
+		obNet.state = "lost";
+		obNet.lostWhy = "noconnect";
+	}
+}
+
+/// Close any LAN sockets.
+function scNetLanClose()
+{
+	if obNet.peerSock >= 0 && obNet.peerSock != obNet.sock { network_destroy(obNet.peerSock); }
+	if obNet.sock >= 0 { network_destroy(obNet.sock); }
+	obNet.sock = -1;
+	obNet.peerSock = -1;
 }
 
 /// Leave the lobby and forget the other player.
@@ -76,7 +124,8 @@ function scNetLeave()
 {
 	if !instance_exists(obNet) { return; }
 	if obNet.peer != 0 { scNetSend(NET.bye, ""); }
-	steam_lobby_leave();
+	if obNet.transport == "lan" { scNetLanClose(); }
+	else { steam_lobby_leave(); }
 	obNet.peer = 0;
 	obNet.state = "off";
 	obNet.inbox = [];
@@ -87,7 +136,8 @@ function scNetLeave()
 function scNetLost(_why)
 {
 	if obNet.state == "lost" { return; }
-	steam_lobby_leave();
+	if obNet.transport == "lan" { scNetLanClose(); }
+	else { steam_lobby_leave(); }
 	obNet.peer = 0;
 	obNet.state = "lost";
 	obNet.lostWhy = _why;
@@ -277,10 +327,11 @@ function scMatchStartClick()
 	scMatchStart();
 }
 
-/// The title screen's Online button: centre, size.
-function scNetButtonRect()
+/// The title screen's Online (Steam) and LAN buttons: left, top, right, bottom.
+function scNetButtonRect(_lan = false)
 {
-	return [960 - 96, 960 - 32, 960 + 96, 960 + 32];
+	var _x = _lan ? 1120 : 800;
+	return [_x - 96, 960 - 32, _x + 96, 960 + 32];
 }
 
 /// Text for the online status screen.
@@ -290,6 +341,12 @@ function scNetText(_key)
 	switch (_key)
 	{
 		case "button": return "Online";
+		case "lanButton": return "LAN";
+		case "lanmenu": return _pt ? "LAN: H para hospedar, J para entrar" : "LAN: press H to host, J to join";
+		case "lanhosting": return _pt ? "Hospedando na porta " + string(NET_PORT) + ". Na outra janela, entre em 127.0.0.1 (ou no IP deste PC)." : "Hosting on port " + string(NET_PORT) + ". In the other game, join 127.0.0.1 (or this PC's IP address).";
+		case "address": return _pt ? "Endereço do anfitrião:" : "Host address:";
+		case "noport": return _pt ? "Não foi possível abrir a porta " + string(NET_PORT) + "." : "Couldn't open port " + string(NET_PORT) + ".";
+		case "noconnect": return _pt ? "Não foi possível conectar ao anfitrião." : "Couldn't connect to the host.";
 		case "creating": return _pt ? "Criando sala..." : "Creating a lobby...";
 		case "hosting": return _pt ? "Convide um amigo pelo overlay da Steam (Shift+Tab). Aguardando..." : "Invite a friend from the Steam overlay (Shift+Tab). Waiting for them to join...";
 		case "joining": return _pt ? "Entrando na sala..." : "Joining the lobby...";
@@ -340,7 +397,7 @@ function scMenuLocked()
 	if !instance_exists(obNet) { return false; }
 	switch (obNet.state)
 	{
-		case "creating": case "hosting": case "joining": case "waiting": case "lost": case "nosteam": return true;
+		case "creating": case "hosting": case "joining": case "waiting": case "lost": case "nosteam": case "lanmenu": return true;
 	}
 	return scNetHostWaitingPick();
 }
