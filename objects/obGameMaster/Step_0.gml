@@ -61,3 +61,9 @@ if suddenDeath == true
 //Set the volume
 audio_emitter_gain(global.SfxEmitter, sfxVol);
 audio_emitter_gain(global.BgmEmitter, bgmVol);
+
+//Handoff screen: wait until the End Turn click is let go before a click can dismiss it
+if handoff && !mouse_check_button(mb_left) { handoffReady = true; }
+
+//Fog of war, once per step for the whole board
+scFogUpdate();

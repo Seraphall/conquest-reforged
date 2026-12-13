@@ -25,6 +25,12 @@ turnNumber = 0;
 //Set Game Type
 gameType = "none";
 
+//Fog of war (see scFog)
+localPlayer = noone; //Online / vs AI: this machine's seat. noone = Local hot-seat
+handoffOn = true; //Local: show "pass the controls" between turns
+handoff = false; //true while that screen is up
+handoffReady = false; //the click that ended the turn has been let go
+
 //Set default game parameters
 pHealth = 10;
 pEnergy = 10;

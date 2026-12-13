@@ -11,6 +11,8 @@
 /// happened depended on exactly where you clicked and on instance order, which
 /// is why it looked random.
 function scTileClickOwner(){
+	//Handoff screen is up
+	if scInputLocked() { return false; }
 	//A unit under the cursor owns the click (select / heal / attack / energize)
 	if position_meeting(mouse_x, mouse_y, obAbsoluteUnit) { return false; }
 	//Only the tile whose centre is closest to the cursor (the hex actually

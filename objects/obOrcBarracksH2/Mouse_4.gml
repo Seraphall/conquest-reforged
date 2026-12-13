@@ -1,4 +1,5 @@
 /// @desc
+if scInputLocked() { exit; } //Handoff screen is up
 
 if obPlayer1.selectedUnit != noone && dead == false
 {

@@ -1,3 +1,4 @@
+if scInputLocked() { exit; } //Handoff screen is up
 if obGameMaster.turnNumber == 0
 {
 	instance_change(obTilePass, false);

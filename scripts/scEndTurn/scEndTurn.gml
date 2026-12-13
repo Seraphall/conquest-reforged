@@ -31,6 +31,12 @@ function scEndTurn(_player)
 			if 	!steam_get_achievement("RICHY_RICH") steam_set_achievement("RICHY_RICH");
 		}
 		obGameMaster.activePlayer = (_player == obPlayer1) ? obPlayer2 : obPlayer1;
+		//Local hot-seat: cover the board until the next player is ready
+		if obGameMaster.gameType == "MP" && obGameMaster.localPlayer == noone && obGameMaster.handoffOn 
+		{
+			obGameMaster.handoff = true;
+			obGameMaster.handoffReady = false;
+		}
 		obGameMaster.alarm[0] = 6;
 		if instance_exists(obTileChaos) { obTileChaos.alarm[1] = 6; }
 		if instance_exists(obTileChaosC) { obTileChaosC.alarm[1] = 6; }
