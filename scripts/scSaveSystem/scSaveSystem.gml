@@ -18,7 +18,7 @@ function __scSaveSkipVars(_objName)
 {
 	switch (_objName)
 	{
-		case "obGameMaster":  return ["sfxVol", "bgmVol", "lang", "confirmAction"];
+		case "obGameMaster":  return ["sfxVol", "bgmVol", "lang", "confirmAction", "localPlayer", "handoff", "handoffReady"];
 		case "obJukebox":     return ["on"];
 		case "obMusicToggle": return ["bv"];
 		case "obSFXToggle":   return ["sv"];
@@ -29,7 +29,7 @@ function __scSaveSkipVars(_objName)
 /// Objects that are never saved or touched by a load (Steamworks demo / helper objects)
 function __scSaveSkipObject(_objName)
 {
-	return string_pos("Obj_Steam", _objName) == 1 || string_pos("obj_gm_", _objName) == 1;
+	return string_pos("Obj_Steam", _objName) == 1 || string_pos("obj_gm_", _objName) == 1 || _objName == "obNet";
 }
 
 /// Turn a ref (instance or asset) into something JSON can hold
@@ -124,6 +124,7 @@ function scCaptureState()
 		room      : room_get_name(room),
 		turnTime  : global.turnTime,
 		gameRandom: variable_global_exists("gameRandomState") ? global.gameRandomState : undefined,
+		nextUnitUid: variable_global_exists("nextUnitUid") ? global.nextUnitUid : undefined,
 		background: undefined,
 		instances : []
 	};
@@ -289,6 +290,7 @@ function scRestoreState(_state)
 	//Globals and room visuals
 	if (variable_struct_exists(_state, "turnTime")) { global.turnTime = _state.turnTime; }
 	if (variable_struct_exists(_state, "gameRandom") && is_numeric(_state.gameRandom)) { scRandomSeed(_state.gameRandom); }
+	if (variable_struct_exists(_state, "nextUnitUid") && is_numeric(_state.nextUnitUid)) { global.nextUnitUid = _state.nextUnitUid; }
 	if (is_string(_state.background))
 	{
 		var _lay = layer_get_id("Background");
@@ -344,6 +346,7 @@ function scLoadGame(_file)
 /// Go back to the title screen with a completely fresh game (replaces manual teardown)
 function scRestartGame()
 {
+	if (instance_exists(obNet)) { scNetLeave(); }
 	audio_stop_all();
 	global.pendingLoad = undefined;
 	game_restart();

@@ -1,4 +1,6 @@
 /// @description Load Game
+//Not during an online game: the other player's game wouldn't load it
+if obGameMaster.localPlayer != noone { exit; }
 if room == rmStartMenu
 {
 	if file_exists("save3.json")

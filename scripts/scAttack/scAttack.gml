@@ -29,15 +29,15 @@ function scAttack(attacker){
 				switch (atkSound)
 				{
 					case 1:
-						audio_play_sound_on(global.SfxEmitter, snAttack1, false, 7);
+						sfx(snAttack1);
 					break;
 					
 					case 2:
-						audio_play_sound_on(global.SfxEmitter, snAttack2, false, 7);
+						sfx(snAttack2);
 					break;
 					
 					case 3:
-						audio_play_sound_on(global.SfxEmitter, snAttack3, false, 7);
+						sfx(snAttack3);
 					break;
 				}
 			}
@@ -87,15 +87,15 @@ function scAttack(attacker){
 					switch (atkSound)
 					{
 						case 1:
-							audio_play_sound_on(global.SfxEmitter, snAttack1, false, 7);
+							sfx(snAttack1);
 						break;
 					
 						case 2:
-							audio_play_sound_on(global.SfxEmitter, snAttack2, false, 7);
+							sfx(snAttack2);
 						break;
 					
 						case 3:
-							audio_play_sound_on(global.SfxEmitter, snAttack3, false, 7);
+							sfx(snAttack3);
 						break;
 					}
 				}
@@ -280,15 +280,15 @@ function scAttack(attacker){
 					switch (atkSound)
 					{
 						case 1:
-							audio_play_sound_on(global.SfxEmitter, snAttack1, false, 7);
+							sfx(snAttack1);
 						break;
 					
 						case 2:
-							audio_play_sound_on(global.SfxEmitter, snAttack2, false, 7);
+							sfx(snAttack2);
 						break;
 					
 						case 3:
-							audio_play_sound_on(global.SfxEmitter, snAttack3, false, 7);
+							sfx(snAttack3);
 						break;
 					}
 				}
@@ -305,15 +305,15 @@ function scAttack(attacker){
 						switch (atkSound)
 						{
 							case 1:
-								audio_play_sound_on(global.SfxEmitter, snAttack1, false, 7);
+								sfx(snAttack1);
 							break;
 					
 							case 2:
-								audio_play_sound_on(global.SfxEmitter, snAttack2, false, 7);
+								sfx(snAttack2);
 							break;
 					
 							case 3:
-								audio_play_sound_on(global.SfxEmitter, snAttack3, false, 7);
+								sfx(snAttack3);
 							break;
 						}
 					}
@@ -461,15 +461,15 @@ function scAttack(attacker){
 					switch (atkSound)
 					{
 						case 1:
-							audio_play_sound_on(global.SfxEmitter, snAttack1, false, 7);
+							sfx(snAttack1);
 						break;
 					
 						case 2:
-							audio_play_sound_on(global.SfxEmitter, snAttack2, false, 7);
+							sfx(snAttack2);
 						break;
 					
 						case 3:
-							audio_play_sound_on(global.SfxEmitter, snAttack3, false, 7);
+							sfx(snAttack3);
 						break;
 					}
 				}
@@ -486,15 +486,15 @@ function scAttack(attacker){
 						switch (atkSound)
 						{
 							case 1:
-								audio_play_sound_on(global.SfxEmitter, snAttack1, false, 7);
+								sfx(snAttack1);
 							break;
 					
 							case 2:
-								audio_play_sound_on(global.SfxEmitter, snAttack2, false, 7);
+								sfx(snAttack2);
 							break;
 					
 							case 3:
-								audio_play_sound_on(global.SfxEmitter, snAttack3, false, 7);
+								sfx(snAttack3);
 							break;
 						}
 					}

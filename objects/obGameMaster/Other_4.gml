@@ -9,3 +9,11 @@ if variable_global_exists("pendingLoad") && is_struct(global.pendingLoad)
 	if asset_get_index(_state.room) == room { scRestoreState(_state); _loaded = true; }
 }
 scUnitUidRoomStart(_loaded);
+
+//Online guest: the host's match has arrived, start it here too (see scNet)
+if _loaded && variable_global_exists("netPendingStart") && global.netPendingStart
+{
+	global.netPendingStart = false;
+	obNet.state = "match";
+	scMatchStart();
+}

@@ -3,10 +3,10 @@ if obGameMaster.gameType == "MP"
 {
 	if winner == "P1"
 	{
-		if !steam_get_achievement("THATS_OFFENSIVE") steam_set_achievement("THATS_OFFENSIVE");
+		scAchieve("THATS_OFFENSIVE", obPlayer1);
 	}
 	else if winner == "P2"
 	{
-		if !steam_get_achievement("SO_DEFENSIVE") steam_set_achievement("SO_DEFENSIVE");
+		scAchieve("SO_DEFENSIVE", obPlayer2);
 	}
 }

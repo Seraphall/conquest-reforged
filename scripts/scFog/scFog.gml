@@ -41,16 +41,21 @@ function scFogUpdate()
 		fogMine = _campaign ? (npc == false) : (pController == _viewer);
 		if fogMine { array_push(_src, [x, y, scUnitRange(id)]); }
 	}
+	global.fogSources = _src;
 	with (obAbsoluteUnit) { visible = fogMine || scFogSees(_src, x, y); }
 	with (obNPCBuilding) { visible = scFogSees(_src, x, y); }
 	with (obTileShadow) { visible = !scFogSees(_src, x, y); }
 }
 
-/// True while board clicks should be ignored (the handoff screen is up).
+/// True while board clicks should be ignored (the handoff screen is up, or online
+/// it's the other player's turn).
 /// Board objects check this at the top of their Left Pressed events.
 function scInputLocked()
 {
-	return obGameMaster.handoff;
+	if obGameMaster.handoff { return true; }
+	//Online: the board is yours only on your turn
+	if scNetOnline() && obGameMaster.activePlayer != obGameMaster.localPlayer { return true; }
+	return false;
 }
 
 /// Draw the "pass the controls" screen over everything (obGameMaster Draw GUI).
