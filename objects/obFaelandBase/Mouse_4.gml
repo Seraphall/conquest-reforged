@@ -1,3 +1,4 @@
+if scMenuLocked() { exit; } //Online: waiting on the other player
 // Go to Faction Showcase
 //if room == rmStartMenu { room_goto(rmFaelandDisplay); }
 //if room == rmFaelandDisplay { room_goto(rmStartMenu); }

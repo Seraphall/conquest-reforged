@@ -6,8 +6,9 @@
 ///
 /// Flow:
 ///  Host: title screen "Online" -> lobby is created and the Steam invite overlay
-///  opens -> a friend accepts -> the host sets up factions, map and rules as in
-///  VS and presses Start -> the guest receives the match and both play.
+///  opens -> a friend accepts -> the host picks the Attacker's faction -> the
+///  guest picks the Defender's -> the host picks the map and rules as in VS and
+///  presses Start -> the guest receives the match and both play.
 ///  Seats: the host is the Attacker (Player 1), the guest the Defender (Player 2).
 ///  obNet (created by obGameMaster) owns the lobby and the packets.
 
@@ -18,7 +19,9 @@ enum NET
 	snap = 3,	//host -> guest: one piece of the starting state
 	start = 4,	//host -> guest: that was the last piece, start
 	cmd = 5,	//either way: a command
-	bye = 6		//either way: I'm leaving
+	bye = 6,	//either way: I'm leaving
+	pick = 7,	//host -> guest: choose the Defender's faction now
+	faction = 8	//guest -> host: the faction the guest chose
 }
 
 #macro NET_CHUNK 50000
@@ -150,6 +153,36 @@ function scNetReceive(_sender, _kind, _text)
 					if is_struct(_cmd) { array_push(inbox, _cmd); }
 				}
 				break;
+			case NET.pick:
+				//Guest: choose the Defender's faction on the usual screens
+				if _sender == peer && state == "waiting"
+				{
+					state = "picking";
+					obGameMaster.activePlayer = obPlayer2;
+					obInfo.toggle = true;
+					obInfo.roomType = "menu";
+					obAudioMaster.placement = "menu";
+					room_goto(rmStartMenu);
+				}
+				break;
+			case NET.faction:
+				//Host: the guest chose; carry on to map select as VS does
+				if _sender == peer && state == "setup" && obGameMaster.activePlayer == obPlayer2
+				{
+					obPlayer2.faction = _text;
+					var _tt = scFactionTileTheme(_text);
+					if !is_undefined(_tt) { obGameMaster.tileTheme = _tt; }
+					with (obJukebox) { scPlayerTheme(obPlayer2); }
+					obInfo.toggle = true;
+					obInfo.roomType = "game";
+					audio_stop_sound(obJukebox.currentTrack);
+					obJukebox.currentTrack = snMapSelect;
+					obGameMaster.activePlayer = obPlayer1;
+					obAudioMaster.placement = "game";
+					pickAsked = false;
+					room_goto(rmAroundTheMountain);
+				}
+				break;
 			case NET.bye:
 				if _sender == peer { scNetLost("left"); }
 				break;
@@ -267,6 +300,47 @@ function scNetText(_key)
 		case "nosteam": return _pt ? "A Steam não está disponível." : "Steam isn't available.";
 		case "back": return _pt ? "Clique para voltar à tela inicial" : "Click to return to the title screen";
 		case "theirTurn": return _pt ? "Vez do oponente" : "Opponent's turn";
+		case "theirPick": return _pt ? "Aguardando o oponente escolher a facção do Defensor..." : "Waiting for your opponent to choose the Defender's faction...";
 	}
 	return "";
+}
+
+/// Map tile theme that goes with the Defender's faction (as on the faction screens).
+function scFactionTileTheme(_faction)
+{
+	static _themes = { Empire: "grasslands", Clan: "dirt", Faeland: "faeland", Inferno: "scorched", Mountain: "snowy", Necropolis: "wasteland", Tower: "desert", Ziggurat: "swamp" };
+	return _themes[$ _faction];
+}
+
+/// Guest: the Defender's faction has been chosen. Tell the host and go back to
+/// waiting. Returns true if that happened (the caller then stops).
+function scNetGuestPicked()
+{
+	if !instance_exists(obNet) || obNet.state != "picking" { return false; }
+	scNetSend(NET.faction, obPlayer2.faction);
+	obNet.state = "waiting";
+	obGameMaster.activePlayer = obPlayer1;
+	obInfo.toggle = true;
+	obInfo.roomType = "menu";
+	obAudioMaster.placement = "menu";
+	room_goto(rmTitleScreen);
+	return true;
+}
+
+/// Host: in VS setup and it's the guest's turn to pick a faction.
+function scNetHostWaitingPick()
+{
+	return instance_exists(obNet) && obNet.state == "setup" && room == rmStartMenu && obGameMaster.activePlayer == obPlayer2;
+}
+
+/// True while menu buttons should ignore clicks: a lobby/status screen is up, or
+/// the host is waiting for the guest's faction.
+function scMenuLocked()
+{
+	if !instance_exists(obNet) { return false; }
+	switch (obNet.state)
+	{
+		case "creating": case "hosting": case "joining": case "waiting": case "lost": case "nosteam": return true;
+	}
+	return scNetHostWaitingPick();
 }

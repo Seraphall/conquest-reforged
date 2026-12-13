@@ -1,3 +1,4 @@
+if scMenuLocked() { exit; } //Online: waiting on the other player
 // Go to Faction Showcase
 //if room == rmStartMenu { room_goto(rmZigguratDisplay); }
 //if room == rmZigguratDisplay { room_goto(rmStartMenu); }

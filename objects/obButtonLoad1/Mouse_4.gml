@@ -1,4 +1,5 @@
 /// @description Load Game
+if scMenuLocked() { exit; } //Online: waiting on the other player
 //Not during an online game: the other player's game wouldn't load it
 if obGameMaster.localPlayer != noone { exit; }
 if room == rmStartMenu
