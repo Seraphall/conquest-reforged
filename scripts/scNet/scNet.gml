@@ -150,9 +150,8 @@ function scNetBeginSetup()
 	obGameMaster.gameType = "MP";
 	obGameMaster.localPlayer = obPlayer1;
 	sfx(snTwinkle);
-	audio_stop_sound(obJukebox.currentTrack);
-	obJukebox.currentTrack = snStartMenu;
-	obAudioMaster.placement = "menu";
+	scJukeboxTrack(snStartMenu);
+	scMenuUi("menu", "menu");
 	room_goto(rmStartMenu);
 }
 
@@ -209,9 +208,7 @@ function scNetReceive(_sender, _kind, _text)
 				{
 					state = "picking";
 					obGameMaster.activePlayer = obPlayer2;
-					obInfo.toggle = true;
-					obInfo.roomType = "menu";
-					obAudioMaster.placement = "menu";
+					scMenuUi("menu", "menu"); //the guest is on the title screen: obInfo may not exist yet
 					room_goto(rmStartMenu);
 				}
 				break;
@@ -223,12 +220,9 @@ function scNetReceive(_sender, _kind, _text)
 					var _tt = scFactionTileTheme(_text);
 					if !is_undefined(_tt) { obGameMaster.tileTheme = _tt; }
 					with (obJukebox) { scPlayerTheme(obPlayer2); }
-					obInfo.toggle = true;
-					obInfo.roomType = "game";
-					audio_stop_sound(obJukebox.currentTrack);
-					obJukebox.currentTrack = snMapSelect;
+					scJukeboxTrack(snMapSelect);
 					obGameMaster.activePlayer = obPlayer1;
-					obAudioMaster.placement = "game";
+					scMenuUi("game", "game");
 					pickAsked = false;
 					room_goto(rmAroundTheMountain);
 				}
@@ -304,13 +298,16 @@ function scMatchStart()
 {
 	if obGameMaster.turnNumber != 0 { return; }
 	sfx(snFight);
-	obJukebox.gameStart = true;
-	audio_stop_sound(obJukebox.currentTrack);
-	audio_play_sound_on(global.BgmEmitter, obJukebox.p1theme, true, 7);
-	if obJukebox.p1theme != obJukebox.p2theme 
-	{ 
-		audio_play_sound_on(global.BgmEmitter, obJukebox.p2theme, true, 7);
-		audio_sound_gain(obJukebox.p2theme, 0, 0);
+	if instance_exists(obJukebox)
+	{
+		obJukebox.gameStart = true;
+		audio_stop_sound(obJukebox.currentTrack);
+		audio_play_sound_on(global.BgmEmitter, obJukebox.p1theme, true, 7);
+		if obJukebox.p1theme != obJukebox.p2theme 
+		{ 
+			audio_play_sound_on(global.BgmEmitter, obJukebox.p2theme, true, 7);
+			audio_sound_gain(obJukebox.p2theme, 0, 0);
+		}
 	}
 	obGameMaster.alarm[0] = 6;
 }
@@ -377,9 +374,7 @@ function scNetGuestPicked()
 	scNetSend(NET.faction, obPlayer2.faction);
 	obNet.state = "waiting";
 	obGameMaster.activePlayer = obPlayer1;
-	obInfo.toggle = true;
-	obInfo.roomType = "menu";
-	obAudioMaster.placement = "menu";
+	scMenuUi("menu", "menu");
 	room_goto(rmTitleScreen);
 	return true;
 }
@@ -400,4 +395,21 @@ function scMenuLocked()
 		case "creating": case "hosting": case "joining": case "waiting": case "lost": case "nosteam": case "lanmenu": return true;
 	}
 	return scNetHostWaitingPick();
+}
+
+/// Set the info panel and audio placement if those objects are around. Menus and
+/// online packets can run in rooms that don't have them (the guest waits on the title
+/// screen, which has no obInfo); a missing one sets itself up when its room starts.
+function scMenuUi(_roomType, _placement)
+{
+	if instance_exists(obInfo) { obInfo.toggle = true; obInfo.roomType = _roomType; }
+	if instance_exists(obAudioMaster) { obAudioMaster.placement = _placement; }
+}
+
+/// Switch the jukebox to a track, if the jukebox is around.
+function scJukeboxTrack(_track)
+{
+	if !instance_exists(obJukebox) { return; }
+	audio_stop_sound(obJukebox.currentTrack);
+	obJukebox.currentTrack = _track;
 }
