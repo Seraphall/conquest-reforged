@@ -19,5 +19,6 @@ if room == rmStartMenuCampaign
 	obPlayer2.faction = "Clan";
 	obGameMaster.tileTheme = "dirt";
 	obGameMaster.mission = "H1";
+	scSetCursor(obPlayer1.faction); //the faction's cursor from the briefing on
 	room_goto(rmMission);
 }
