@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scNet",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scNet",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

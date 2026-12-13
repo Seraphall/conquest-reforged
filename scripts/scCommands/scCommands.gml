@@ -34,7 +34,8 @@ function scUnitUidRoomStart(_loaded)
 	{
 		var _max = 0;
 		for (var i = 0; i < array_length(_units); i++) { _max = max(_max, _units[i].uid); }
-		global.nextUnitUid = _max + 1;
+		var _saved = variable_global_exists("nextUnitUid") ? global.nextUnitUid : 1;
+		global.nextUnitUid = max(_max + 1, _saved);
 		return;
 	}
 	array_sort(_units, function(_a, _b) { return (_a.x != _b.x) ? (_a.x - _b.x) : (_a.y - _b.y); });
@@ -51,11 +52,17 @@ function scUnitByUid(_uid)
 }
 
 /// Check, apply and log a command. Returns true if it was applied.
-function scCommand(_cmd)
+/// _remote: it came from the other player online (see scNet), so don't send it back.
+function scCommand(_cmd, _remote = false)
 {
+	//Online, this machine only issues commands for its own seat
+	if scNetOnline() && !_remote && scSeatPlayer(_cmd.seat) != obGameMaster.localPlayer { return false; }
 	if !scCommandValid(_cmd) { return false; }
+	if !_remote { _cmd.turn = obGameMaster.turnNumber; }
+	if scNetOnline() && !_remote { scNetSend(NET.cmd, json_stringify(_cmd)); }
+	//The other player's actions out of sight play without sound
+	global.sfxMuted = _remote && !scCommandSeen(_cmd);
 	if !variable_global_exists("commandLog") { global.commandLog = []; }
-	_cmd.turn = obGameMaster.turnNumber;
 	array_push(global.commandLog, _cmd);
 	var _player = scSeatPlayer(_cmd.seat);
 	var _unit = variable_struct_exists(_cmd, "unit") ? scUnitByUid(_cmd.unit) : noone;
@@ -98,6 +105,7 @@ function scCommand(_cmd)
 			break;
 		case "endTurn": scEndTurn(_player); break;
 	}
+	global.sfxMuted = false;
 	return true;
 }
 

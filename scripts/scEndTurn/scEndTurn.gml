@@ -28,7 +28,7 @@ function scEndTurn(_player)
 		}
 		if _player.enAv == 10 && obGameMaster.gameType == "MP"
 		{
-			if 	!steam_get_achievement("RICHY_RICH") steam_set_achievement("RICHY_RICH");
+			scAchieve("RICHY_RICH", _player);
 		}
 		obGameMaster.activePlayer = (_player == obPlayer1) ? obPlayer2 : obPlayer1;
 		//Local hot-seat: cover the board until the next player is ready

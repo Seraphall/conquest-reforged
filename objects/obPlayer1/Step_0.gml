@@ -11,6 +11,6 @@ if T1Cap == 9 && T2Cap == 5 && T3Cap == 3
 {
 	if T1Count == T1Cap && T2Count == T2Cap && T3Count == T3Cap
 	{
-		if !steam_get_achievement("ME_AND_THIS_ARMY") steam_set_achievement("ME_AND_THIS_ARMY");
+		scAchieve("ME_AND_THIS_ARMY", object_index);
 	}
 }

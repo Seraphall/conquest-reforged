@@ -6,313 +6,313 @@ function scMoveSound(){
 		switch (sprite_index)
 		{
 			case spGrass:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spGrass2:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spScorched:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spScorched2:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spWasteland:
-				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				sfx(snMoveStone);
 				break;
 			case spWasteland2:
-				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				sfx(snMoveStone);
 				break;
 			case spDirt:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spDirt2:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spSand:
-				audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
+				sfx(snMoveSand);
 				break;
 			case spSand2:
-				audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
+				sfx(snMoveSand);
 				break;
 			case spFaeland:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spFaeland2:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spSwamp:
-				audio_play_sound_on(global.SfxEmitter, snMoveSwamp, false, 7);
+				sfx(snMoveSwamp);
 				break;
 			case spSwamp2:
-				audio_play_sound_on(global.SfxEmitter, snMoveSwamp, false, 7);
+				sfx(snMoveSwamp);
 				break;
 			case spSnow:
-				audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
+				sfx(snMoveSnow);
 				break;
 			case spSnow2:
-				audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
+				sfx(snMoveSnow);
 				break;
 			case spWasteland3:
-				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				sfx(snMoveStone);
 				break;
 			case spBog:
-				audio_play_sound_on(global.SfxEmitter, snMoveBog, false, 7);
+				sfx(snMoveBog);
 				break;
 			case spBog2:
-				audio_play_sound_on(global.SfxEmitter, snMoveBog, false, 7);
+				sfx(snMoveBog);
 				break;
 			case spForest:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest2:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest3:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest4:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest5:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest6:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest7:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest8:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest9:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest10:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest11:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest12:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest13:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest14:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest15:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest16:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest17:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForest18:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForHills:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForHills2:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForHills3:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForHills4:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForHills5:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForHills6:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForHills7:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForHills8:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spForHills9:
-				audio_play_sound_on(global.SfxEmitter, snMoveForest, false, 7);
+				sfx(snMoveForest);
 				break;
 			case spHills:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spHills2:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spHills3:
-				audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
+				sfx(snMoveSnow);
 				break;
 			case spHills4:
-				audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
+				sfx(snMoveSand);
 				break;
 			case spHills5:
-				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				sfx(snMoveStone);
 				break;
 			case spHills6:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spHills7:
-				audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
+				sfx(snMoveSnow);
 				break;
 			case spHills8:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spHills9:
-				audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
+				sfx(snMoveSand);
 				break;
 			case spHills10:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spHills11:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spHills12:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spHills13:
-				audio_play_sound_on(global.SfxEmitter, snMoveSwamp, false, 7);
+				sfx(snMoveSwamp);
 				break;
 			case spMud:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud2:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud3:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud4:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud5:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud6:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud7:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud8:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud9:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud10:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud11:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud12:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud13:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud14:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud15:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMud16:
-				audio_play_sound_on(global.SfxEmitter, snMoveMud, false, 7);
+				sfx(snMoveMud);
 				break;
 			case spMountain:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain2:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain3:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain4:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain5:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain6:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain7:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain8:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain9:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain10:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain11:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain12:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain13:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain14:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain15:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain16:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spMountain17:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spRocks:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spRocks2:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spRocks3:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spRocks4:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spRocks5:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spRocks6:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spRocks7:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spRocks8:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spRocks9:
-				audio_play_sound_on(global.SfxEmitter, snMoveMountain, false, 7);
+				sfx(snMoveMountain);
 				break;
 			case spWater:
-				audio_play_sound_on(global.SfxEmitter, snMoveWater, false, 7);
+				sfx(snMoveWater);
 				break;
 			case spIceWater:
-				audio_play_sound_on(global.SfxEmitter, snMoveWater, false, 7);
+				sfx(snMoveWater);
 				break;
 		}
 	}

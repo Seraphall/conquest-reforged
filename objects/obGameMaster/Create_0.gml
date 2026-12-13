@@ -78,3 +78,6 @@ global.pendingLoad = undefined;
 
 //Set NPC turn time
 global.turnTime = 300;
+
+//Online play (see scNet)
+if !instance_exists(obNet) { instance_create_depth(0, 0, -10000, obNet); }

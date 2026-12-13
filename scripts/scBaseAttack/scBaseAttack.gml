@@ -56,7 +56,7 @@ function scBaseAttack(unit){
 		if attackerDist > 1 && attackerDist <= scUnitRange(unit)
 		{
 			sfx(snBaseHit, 0);
-			if !steam_get_achievement("SHOT_THROUGH_THE_BASE") steam_set_achievement("SHOT_THROUGH_THE_BASE");
+			scAchieve("SHOT_THROUGH_THE_BASE", unit.pController);
 			unit.attacks -= 1;
 			unit.moves -= 1;
 			unit.image_index = 0;

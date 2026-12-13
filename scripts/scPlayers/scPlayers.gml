@@ -159,55 +159,55 @@ function scRedeploy(_unit)
 		switch (sprite_index)
 		{
 			case spGrass:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spGrass2:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spScorched:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spScorched2:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spWasteland:
-				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				sfx(snMoveStone);
 				break;
 			case spWasteland2:
-				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				sfx(snMoveStone);
 				break;
 			case spDirt:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spDirt2:
-				audio_play_sound_on(global.SfxEmitter, snMoveDirt, false, 7);
+				sfx(snMoveDirt);
 				break;
 			case spSand:
-				audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
+				sfx(snMoveSand);
 				break;
 			case spSand2:
-				audio_play_sound_on(global.SfxEmitter, snMoveSand, false, 7);
+				sfx(snMoveSand);
 				break;
 			case spFaeland:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spFaeland2:
-				audio_play_sound_on(global.SfxEmitter, snMoveGrass, false, 7);
+				sfx(snMoveGrass);
 				break;
 			case spSwamp:
-				audio_play_sound_on(global.SfxEmitter, snMoveSwamp, false, 7);
+				sfx(snMoveSwamp);
 				break;
 			case spSwamp2:
-				audio_play_sound_on(global.SfxEmitter, snMoveSwamp, false, 7);
+				sfx(snMoveSwamp);
 				break;
 			case spSnow:
-				audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
+				sfx(snMoveSnow);
 				break;
 			case spSnow2:
-				audio_play_sound_on(global.SfxEmitter, snMoveSnow, false, 7);
+				sfx(snMoveSnow);
 				break;
 			case spWasteland3:
-				audio_play_sound_on(global.SfxEmitter, snMoveStone, false, 7);
+				sfx(snMoveStone);
 				break;
 		}
 	}
@@ -260,7 +260,7 @@ function scBaseStep(_owner)
 		{
 			if _winnerBase.HV == 1
 			{
-				if !steam_get_achievement("NEAR_DEATH_EXPERIENCE") steam_set_achievement("NEAR_DEATH_EXPERIENCE");
+				scAchieve("NEAR_DEATH_EXPERIENCE", (_owner == obPlayer2) ? obPlayer1 : obPlayer2);
 			}
 		}
 		room_goto(rmGameOver);
