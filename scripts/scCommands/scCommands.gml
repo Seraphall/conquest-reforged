@@ -69,6 +69,7 @@ function scCommand(_cmd, _remote = false)
 	array_push(global.commandLog, _cmd);
 	var _unit = variable_struct_exists(_cmd, "unit") ? scUnitByUid(_cmd.unit) : noone;
 	var _tile = variable_struct_exists(_cmd, "col") ? scHexTileAt(_cmd.col, _cmd.row) : noone;
+	var _statsPre = scStatsPre(_cmd); //match stats (see scStats)
 	switch (_cmd.type)
 	{
 		case "move": scCmdMoveApply(_cmd); break;
@@ -107,6 +108,7 @@ function scCommand(_cmd, _remote = false)
 			break;
 		case "endTurn": scEndTurn(_player); break;
 	}
+	scStatsPost(_cmd, _statsPre);
 	global.sfxMuted = false;
 	return true;
 }

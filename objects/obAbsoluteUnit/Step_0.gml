@@ -40,6 +40,8 @@ else if HV <= 0 && dying == false && undying == true
 	}
 }
 
+scStatsDeathCheck(); //Match stats: count the death once
+
 if dying == true && deathRattle == false
 {
 	deathRattle = true;

@@ -827,6 +827,7 @@
     {"id":{"name":"scSetCursor","path":"scripts/scSetCursor/scSetCursor.yy",},},
     {"id":{"name":"scSfx","path":"scripts/scSfx/scSfx.yy",},},
     {"id":{"name":"scStatCheck","path":"scripts/scStatCheck/scStatCheck.yy",},},
+    {"id":{"name":"scStats","path":"scripts/scStats/scStats.yy",},},
     {"id":{"name":"scT1S1","path":"scripts/scT1S1/scT1S1.yy",},},
     {"id":{"name":"scT1S2","path":"scripts/scT1S2/scT1S2.yy",},},
     {"id":{"name":"scT1S3","path":"scripts/scT1S3/scT1S3.yy",},},

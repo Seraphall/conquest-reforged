@@ -263,6 +263,7 @@ function scBaseStep(_owner)
 				scAchieve("NEAR_DEATH_EXPERIENCE", (_owner == obPlayer2) ? obPlayer1 : obPlayer2);
 			}
 		}
+		scStatsEnd(obEndMaster.winner, "base"); //match stats
 		room_goto(rmGameOver);
 	}
 }

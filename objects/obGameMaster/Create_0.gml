@@ -81,6 +81,10 @@ lang = steam_current_game_language();
 //Only English and Brazilian Portuguese are translated: fall back to English for every other language
 if lang != "brazilian" { lang = "english"; }
 
+//Match stats export message (see scStats)
+statsToast = "";
+statsToastTime = 0;
+
 //Quit/Restart confirmation ("none", "quit" or "restart")
 confirmAction = "none";
 
