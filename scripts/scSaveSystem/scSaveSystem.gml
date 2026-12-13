@@ -319,6 +319,13 @@ function scBeginLoad(_state)
 	return true;
 }
 
+/// Multiplayer save slot file: vs AI games have their own slots (aiN.json),
+/// Local and online games share saveN.json.
+function scMpSaveFile(_slot)
+{
+	return (scAiActive() ? "ai" : "save") + string(_slot) + ".json";
+}
+
 /// Write the current game to a file. Returns true on success.
 function scSaveGame(_file)
 {

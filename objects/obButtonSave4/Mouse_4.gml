@@ -10,7 +10,7 @@ if obGameMaster.turnNumber >= 1 && room != rmInfoScreen
 		}
 	
 		sfx(snSave);
-		scSaveGame("save4.json");
+		scSaveGame(scMpSaveFile(4));
 	}
 	else
 	{
