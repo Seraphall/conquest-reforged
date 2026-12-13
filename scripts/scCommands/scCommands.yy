@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scCommands",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scCommands",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

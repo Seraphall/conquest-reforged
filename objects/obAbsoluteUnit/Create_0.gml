@@ -56,3 +56,4 @@ depth = -1000;
 //If Player Controller is Player 2, flip sprite
 if pController == obPlayer2 { image_xscale = -1; }
 fogMine = true; //Set by scFogUpdate: one of the viewer's own units
+uid = scUnitUidNext(); //Match-wide id used by commands (see scCommands)

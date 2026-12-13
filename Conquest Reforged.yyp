@@ -864,6 +864,7 @@
     {"id":{"name":"scAttack","path":"scripts/scAttack/scAttack.yy",},},
     {"id":{"name":"scAttackNPC","path":"scripts/scAttackNPC/scAttackNPC.yy",},},
     {"id":{"name":"scBaseAttack","path":"scripts/scBaseAttack/scBaseAttack.yy",},},
+    {"id":{"name":"scCommands","path":"scripts/scCommands/scCommands.yy",},},
     {"id":{"name":"scDeploy","path":"scripts/scDeploy/scDeploy.yy",},},
     {"id":{"name":"scDeploymentName","path":"scripts/scDeploymentName/scDeploymentName.yy",},},
     {"id":{"name":"scDeploymentVisual","path":"scripts/scDeploymentVisual/scDeploymentVisual.yy",},},

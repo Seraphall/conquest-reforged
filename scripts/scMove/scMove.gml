@@ -1,29 +1,30 @@
 // Script assets have changed for v2.3.0 see
 // https://help.yoyogames.com/hc/en-us/articles/360005277377 for more information
-function scMove(){
+/// Move _unit onto this tile (run in the tile's scope). See scCmdMoveApply.
+function scMove(_unit){
 	scMoveSound();
-	if obGameMaster.activePlayer.selectedUnit.moving == false
+	if _unit.moving == false
 	{
 		//Move twice? No attack for you!
-		if obGameMaster.activePlayer.selectedUnit.moved == 1
+		if _unit.moved == 1
 		{
-			obGameMaster.activePlayer.selectedUnit.attacks = 0;	
+			_unit.attacks = 0;	
 		}
 		//Are you ranged, and have moved this turn? No attack for you!
-		if obGameMaster.activePlayer.selectedUnit.ranged == true { obGameMaster.activePlayer.selectedUnit.attacks = 0; }
-		obGameMaster.activePlayer.selectedUnit.moves--;
-		obGameMaster.activePlayer.selectedUnit.image_index = 0;
-		obGameMaster.activePlayer.selectedUnit.destX = x;
-		obGameMaster.activePlayer.selectedUnit.destY = y;
-		obGameMaster.activePlayer.selectedUnit.moving = true;
-		obGameMaster.activePlayer.selectedUnit.alarm[6] = 78;
+		if _unit.ranged == true { _unit.attacks = 0; }
+		_unit.moves--;
+		_unit.image_index = 0;
+		_unit.destX = x;
+		_unit.destY = y;
+		_unit.moving = true;
+		_unit.alarm[6] = 78;
 		alarm[0] = 78;
 		if terrain = "bog"
 		{
-			if obGameMaster.activePlayer.selectedUnit.flying == false 
+			if _unit.flying == false 
 			{ 
-				if obGameMaster.activePlayer.selectedUnit.moves > 0 { obGameMaster.activePlayer.selectedUnit.moves--; }
-				else if obGameMaster.activePlayer.selectedUnit.moves == 0 { obGameMaster.activePlayer.selectedUnit.slowed = true; }
+				if _unit.moves > 0 { _unit.moves--; }
+				else if _unit.moves == 0 { _unit.slowed = true; }
 			}
 		}
 	}
