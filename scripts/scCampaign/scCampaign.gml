@@ -15,8 +15,12 @@
 ///      "leash": hit anything within leashRadius of its post (or of its watch hex,
 ///               within its own radius), then go back to its post; a badly hurt
 ///               one steps back to a healer
-///  - A unit entry can add watch: [c, r], radius: n (for "leash") and stay: true
-///    (a "support" healer that never follows the push out).
+///      "ambush": sit still (in the fog) until one of your units comes within its
+///               radius (2), then strike and hunt
+///  - A unit entry can add watch: [c, r], radius: n (for "leash" and "ambush"),
+///    stay: true (a "support" healer that never follows the push out) and
+///    huntOnSight: true (turns "hunt" as soon as the priority unit is seen).
+///  - priority: a unit name (Ryelius) every enemy hits first and hunters go for.
 ///  - siegeHex/siegeRadius: while one of your units is that close to the hex, new
 ///    ground spawns defend it ("leash" on the hex) instead of doing their job.
 ///      "support": a healer that follows the push one hex behind and heals
@@ -159,27 +163,39 @@ function scCampaignLevel()
 				slither: [[17, 5], [16, 4], [15, 5], [14, 5], [13, 5], [12, 5], [11, 6]],
 				wurm: [[14, 6], [13, 7], [12, 6], [11, 6]]
 			},
-			//The Shooters, Wurms, Dreadfangs, Mancers and the two Slashers by the
-			//destination guard (not listed)
+			//Kill Ryelius. Wurms ambush from the water and rocks, Shooters hold the
+			//swamp, the Dreadfangs and Mancers hold the destination, the Stalker and
+			//Slitherfang go for Ryelius, and the Slashers keep your base busy.
+			priority: "Ryelius",
 			units: [
 				{ at: [13, 5], behaviour: "path", path: "slasherA" },
 				{ at: [11, 8], behaviour: "path", path: "slasherB" },
 				{ at: [13, 7], behaviour: "path", path: "slasherC" },
-				{ at: [15, 5], behaviour: "path", path: "stalkerN" },
-				{ at: [18, 4], behaviour: "path", path: "slither" }
+				{ at: [15, 5], behaviour: "leash", radius: 2, huntOnSight: true }, //Stalker
+				{ at: [18, 4], behaviour: "leash", watch: [17, 8], radius: 3 }, //Slitherfang
+				{ at: [16, 7], behaviour: "leash", watch: [17, 8], radius: 2 }, //Dreadfang
+				{ at: [17, 7], behaviour: "leash", watch: [17, 8], radius: 2 }, //Dreadfang
+				{ at: [16, 8], behaviour: "support", stay: true }, //Mancer
+				{ at: [18, 7], behaviour: "support", stay: true }, //Mancer
+				{ at: [12, 4], behaviour: "ambush" }, //Wurms
+				{ at: [13, 4], behaviour: "ambush" },
+				{ at: [13, 6], behaviour: "ambush" },
+				{ at: [15, 8], behaviour: "ambush" },
+				{ at: [16, 5], behaviour: "ambush" },
+				{ at: [18, 6], behaviour: "ambush" }
 			],
 			spawner: obDestinationH4,
 			spawns: [
 				[ [["Slasher", 14, 4, "north"]], [["Slasher", 14, 5, "south"]], [["Slasher", 15, 5, "middle"]] ],
-				[ [["Stalker", 15, 7, "south"]] ],
-				[ [["Slitherfang", 18, 4, "slither"]] ],
-				[ [["Stalker", 15, 5, "stalkerN"]] ],
+				[ [["Stalker", 15, 7, "hunt"]] ],
+				[ [["Slitherfang", 18, 4, "hunt"]] ],
+				[ [["Stalker", 15, 5, "hunt"]] ],
 				//The Shooters and Wurms come back to their posts
 				[ [["Shooter", 14, 7, "guard"]], [["Shooter", 13, 8, "guard"]], [["Shooter", 12, 8, "guard"]],
 				  [["Shooter", 14, 8, "guard"]], [["Shooter", 13, 9, "guard"]] ],
-				[ [["Wurm", 12, 4, "guard"]], [["Wurm", 13, 4, "guard"]], [["Wurm", 13, 6, "guard"]],
-				  [["Wurm", 16, 5, "guard"]], [["Wurm", 15, 8, "guard"]], [["Wurm", 18, 6, "guard"]] ],
-				[ [["MegaWurm", 15, 7, "wurm"]] ]
+				[ [["Wurm", 12, 4, "ambush"]], [["Wurm", 13, 4, "ambush"]], [["Wurm", 13, 6, "ambush"]],
+				  [["Wurm", 16, 5, "ambush"]], [["Wurm", 15, 8, "ambush"]], [["Wurm", 18, 6, "ambush"]] ],
+				[ [["MegaWurm", 15, 7, "hunt"]] ]
 			]
 		};
 		//H5 isn't built yet: no enemy units or spawns, so the enemy turn just ends
@@ -213,6 +229,7 @@ function scCampaignAdopt(_u, _behaviour, _path)
 	_u.aiWatch = undefined; //"leash": the hex it watches (its post if undefined)
 	_u.aiRadius = 0; //"leash": how far from it (the level's leashRadius if 0)
 	_u.aiStay = false; //"support": never follow the push out
+	_u.aiHuntOnSight = false; //turn "hunt" once the level's priority unit is seen
 }
 
 /// "pair" units wait at their building for a partner, then split one down each of
@@ -280,6 +297,7 @@ function scCampaignRoomStart(_loaded)
 			if variable_struct_exists(_entry, "watch") { aiWatch = _entry.watch; }
 			if variable_struct_exists(_entry, "radius") { aiRadius = _entry.radius; }
 			if variable_struct_exists(_entry, "stay") { aiStay = _entry.stay; }
+			if variable_struct_exists(_entry, "huntOnSight") { aiHuntOnSight = _entry.huntOnSight; }
 		}
 	}
 }
@@ -317,7 +335,7 @@ function scCampaignSpawn(_l)
 			if is_array(_how) { _how = _how[scRoll(0, array_length(_how) - 1)]; } //one of several paths
 			var _colon = string_pos(":", _how);
 			if _colon > 0 { scCampaignAdopt(_u, string_copy(_how, 1, _colon - 1), string_delete(_how, 1, _colon)); } //"wave:midN"
-			else if _how == "guard" || _how == "hunt" || _how == "pair" || _how == "leash" || _how == "support" { scCampaignAdopt(_u, _how, ""); }
+			else if _how == "guard" || _how == "hunt" || _how == "pair" || _how == "leash" || _how == "support" || _how == "ambush" { scCampaignAdopt(_u, _how, ""); }
 			else { scCampaignAdopt(_u, "path", _how); }
 			if _siege && _u.flying != true && _u.healer != true
 			{
@@ -467,11 +485,12 @@ function scCampaignLeash(_ctx, _l, _u)
 		var _f = _ctx.targets[i];
 		if scHexDistanceXY(_f.x, _f.y, _hx, _hy) > _rad { continue; }
 		var _d = scHexDistance(_u, _f);
+		if _f == _ctx.prioritySeen { _d -= 10; } //the priority unit first
 		if _d < _bestD { _bestD = _d; _best = _f; }
 	}
 	if _best != noone
 	{
-		if _bestD <= 1 { return false; } //already on it: the attack step handles it
+		if scHexDistance(_u, _best) <= 1 { return false; } //already on it: the attack step handles it
 		return scCampaignStepOnce(_u, scHexCol(_best.x), scHexRow(_best.x, _best.y), _ctx.map);
 	}
 	return scCampaignStepOnce(_u, _home[0], _home[1], _ctx.map);
@@ -520,6 +539,26 @@ function scCampaignSupport(_ctx, _u)
 	}
 	if _spot == noone { return false; }
 	return scCampaignStepOnce(_u, scHexCol(_spot.x), scHexRow(_spot.x, _spot.y), _ctx.map);
+}
+
+/// "ambush": wait until one of your units comes within the radius (2), then go at
+/// it (the priority unit first) and hunt from then on. True if it moved.
+function scCampaignAmbush(_ctx, _u)
+{
+	var _rad = (variable_instance_exists(_u, "aiRadius") && _u.aiRadius > 0) ? _u.aiRadius : 2;
+	var _best = noone, _bestD = 999;
+	for (var i = 0; i < array_length(_ctx.targets); i++)
+	{
+		var _f = _ctx.targets[i];
+		var _d = scHexDistance(_u, _f);
+		if _d > _rad { continue; }
+		if _f == _ctx.prioritySeen { _d -= 10; }
+		if _d < _bestD { _bestD = _d; _best = _f; }
+	}
+	if _best == noone { return false; }
+	_u.aiBehaviour = "hunt"; //sprung
+	if scHexDistance(_u, _best) <= 1 { return false; }
+	return scCampaignStepOnce(_u, scHexCol(_best.x), scHexRow(_best.x, _best.y), _ctx.map);
 }
 
 /// "raid": a soft target within 2 hexes (a ranged unit, a wounded unit, or your
@@ -572,6 +611,21 @@ function scCampaignAct()
 {
 	var _ctx = scAiContext(obPlayer2, 1);
 	var _l = scCampaignLevel();
+	//The level's priority unit (Ryelius), if one of ours can see it
+	_ctx.priority = variable_struct_exists(_l, "priority") ? _l.priority : "";
+	_ctx.prioritySeen = noone;
+	if _ctx.priority != ""
+	{
+		for (var i = 0; i < array_length(_ctx.targets); i++) { if _ctx.targets[i].name == _ctx.priority { _ctx.prioritySeen = _ctx.targets[i]; } }
+	}
+	if _ctx.prioritySeen != noone
+	{
+		for (var i = 0; i < array_length(_ctx.mine); i++)
+		{
+			var _u = _ctx.mine[i];
+			if variable_instance_exists(_u, "aiHuntOnSight") && _u.aiHuntOnSight == true { _u.aiBehaviour = "hunt"; }
+		}
+	}
 	if scAiBestAttack(_ctx) { return true; }
 	if scAiHeal(_ctx) { return true; }
 	if scCampaignDefendCall(_ctx, _l) { return true; }
@@ -584,6 +638,7 @@ function scCampaignAct()
 		if _u.aiBehaviour == "leash" && scCampaignLeash(_ctx, _l, _u) { return true; }
 		if _u.aiBehaviour == "support" && scCampaignSupport(_ctx, _u) { return true; }
 		if _u.aiBehaviour == "raid" && scCampaignRaid(_ctx, _u) { return true; }
+		if _u.aiBehaviour == "ambush" && scCampaignAmbush(_ctx, _u) { return true; }
 	}
 	//Path walkers (and raiders on their way): one hex towards their next waypoint
 	for (var i = 0; i < array_length(_ctx.mine); i++)
@@ -625,6 +680,7 @@ function scCampaignAct()
 			var _sc = -_f.HV - _friends * 2;
 			if _sc > _preyS { _preyS = _sc; _prey = _f; }
 		}
+		if _ctx.prioritySeen != noone { _prey = _ctx.prioritySeen; } //Ryelius first
 		if _prey != noone { _ctx.objective = _prey; }
 		if scAiBestMove(_ctx) { return true; }
 	}

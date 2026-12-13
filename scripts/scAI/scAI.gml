@@ -357,6 +357,7 @@ function scAiBestAttack(_ctx)
 			if !scAiReachFrom(_u, _u.x, _u.y, _t, _inD) { continue; }
 			var _s = scAiAttackScore(_u, _t) + scAiJitter();
 			_s += scAiDefendBonus(_ctx, _u, _t);
+			if variable_struct_exists(_ctx, "priority") && _ctx.priority != "" && _t.name == _ctx.priority { _s += 3; } //campaign: e.g. Ryelius first
 			if _s > _bestScore { _bestScore = _s; _best = { type: "attack", seat: _ctx.seat, unit: _u.uid, target: _t.uid }; }
 		}
 	}
