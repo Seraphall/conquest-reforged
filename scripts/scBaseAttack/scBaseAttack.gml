@@ -1,11 +1,11 @@
-/// Unit attacks this base/building (call on the base). Melee reaches 45px; ranged reaches
-/// rangedReach px (110 for player bases, 120 for campaign buildings).
+/// Unit attacks this base/building (call on the base). Like attacks on units, reach is
+/// counted in hexes: melee from a neighbouring hex, ranged from scUnitRange (2) hexes away.
 /// Replaces scBaseAttackP1, scBaseAttackP2 and scBaseAttackNPC, which were copies.
-function scBaseAttack(unit, rangedReach = 110){
-	var attackerDist = distance_to_object(unit);
+function scBaseAttack(unit){
+	var attackerDist = scHexDistance(id, unit);
 	if unit.ranged == false
 	{
-		if attackerDist <= 45
+		if attackerDist <= 1
 		{
 			sfx(snBaseHit, 0);
 			unit.attacks -= 1;
@@ -53,7 +53,7 @@ function scBaseAttack(unit, rangedReach = 110){
 	}
 	else
 	{
-		if attackerDist > 45 && attackerDist <= rangedReach
+		if attackerDist > 1 && attackerDist <= scUnitRange(unit)
 		{
 			sfx(snBaseHit, 0);
 			if !steam_get_achievement("SHOT_THROUGH_THE_BASE") steam_set_achievement("SHOT_THROUGH_THE_BASE");
