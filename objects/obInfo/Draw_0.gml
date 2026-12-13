@@ -2,7 +2,7 @@
 if toggle == true
 {
 	draw_self();	
-	if roomType == "menu"
+	if roomType == "menu" || roomType == "briefing"
 	{
 		draw_set_font(fnMenu);
 		draw_set_valign(fa_middle);
