@@ -22,6 +22,7 @@ if target == true
 	if blocked == true && dam > 1 { dam--; }
 	HV -= dam;
 	BHV -= dam;
+	scStatsHit(retaliateTo, id, dam, false); //match stats
 	if frenzy == true 
 	{ 
 		sfx(snFrenzy);
@@ -70,6 +71,8 @@ else
 	if blocked == true && recoil > 1 { recoil--; }
 	HV -= recoil;
 	BHV -= recoil;
+	scStatsHit(recoilFrom, id, recoil, true); //match stats
+	recoilFrom = noone;
 	if frenzy == true 
 	{ 
 		sfx(snFrenzy);

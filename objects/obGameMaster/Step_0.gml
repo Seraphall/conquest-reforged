@@ -17,7 +17,7 @@ if confirmAction != "none"
 	{
 		var _action = confirmAction;
 		confirmAction = "none";
-		if _action == "quit" { game_end(); }
+		if _action == "quit" { scStatsAbandon(); game_end(); }
 		else if _action == "restart" { scRestartGame(); }
 	}
 	else if keyboard_check_pressed(ord("N")) || keyboard_check_pressed(vk_escape)
@@ -25,6 +25,9 @@ if confirmAction != "none"
 		confirmAction = "none";
 	}
 }
+
+//Hidden: Ctrl+Shift+S exports the match stats (see scStats)
+scStatsKeys();
 
 //Track Current Room
 if room != rmInfoScreen && room != rmOptions && room != rmCredits
@@ -48,6 +51,7 @@ if limitTurns == true
 	if turnNumber == turnLimit + 1 && limitTrig == false
 	{ 
 		limitTrig = true;
+		scStatsEnd("none", "turnLimit"); //match stats
 		room_goto(rmGameOver); 
 	}
 }

@@ -25,6 +25,7 @@ function scHeal(healer){
 	healer.image_index = 0;
 	healer.alarm[5] = 30;
 	heal = healVal;
+	scStatsHeal(healer, id, healVal); //match stats
 	target = true;
 	alarm[7] = 60;
 	alarm[8] = 30;

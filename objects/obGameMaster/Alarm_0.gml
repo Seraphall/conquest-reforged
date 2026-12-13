@@ -10,3 +10,6 @@ if _p2Bonus && activePlayer.turnCount == 2 { } //already at 2 from the first-tur
 else if activePlayer.enTo < activePlayer.enMa { activePlayer.enTo++; }
 if _p2Bonus && activePlayer.turnCount == 1 { activePlayer.enTo++; }
 activePlayer.enAv += pCharge;
+
+//Match stats: the match starts with the first turn (see scStats)
+if turnNumber == 1 { scStatsBegin(); }

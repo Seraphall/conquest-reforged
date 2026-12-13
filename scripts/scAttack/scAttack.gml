@@ -33,6 +33,7 @@ function scAttack(attacker){
 		{ 
 			sfx(snEnergyDrain, 0);
 			pController.enAv--; 
+			scStatsDrain(pController);
 		}
 	}
 	if attacker.slow == true 
@@ -66,6 +67,7 @@ function scRetaliate(_foe)
 		{ 
 			sfx(snEnergyDrain, 0);
 			_foe.pController.enAv--;
+			scStatsDrain(_foe.pController);
 		}
 	}
 	if slow == true 
@@ -77,6 +79,7 @@ function scRetaliate(_foe)
 	if cripple == true { _foe.crippled = true; }
 	if wound == true { _foe.wounded = true; }
 	_foe.recoil = scAttackRoll(id);
+	_foe.recoilFrom = id; //match stats: who dealt the recoil
 	if vampirism == true { scVampireBite(id); }
 	_foe.alarm[3] = 30; //hit animation
 	_foe.alarm[2] = 60; //take the recoil (Alarm_2, recoil branch)

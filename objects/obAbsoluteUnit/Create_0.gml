@@ -63,3 +63,5 @@ fogMine = true; //Set by scFogUpdate: one of the viewer's own units
 //the next fog update (scFogUpdate shows it again if the viewer can see it)
 if obGameMaster.localPlayer != noone { visible = false; }
 uid = scUnitUidNext(); //Match-wide id used by commands (see scCommands)
+recoilFrom = noone; //Match stats: the unit whose strike back is landing (see scStats)
+statsDead = false; //Match stats: this unit's death has been counted

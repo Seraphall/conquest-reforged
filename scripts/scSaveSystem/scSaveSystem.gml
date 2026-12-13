@@ -125,6 +125,7 @@ function scCaptureState()
 		turnTime  : global.turnTime,
 		gameRandom: variable_global_exists("gameRandomState") ? global.gameRandomState : undefined,
 		nextUnitUid: variable_global_exists("nextUnitUid") ? global.nextUnitUid : undefined,
+		stats     : scStatsForSave(), //match stats so far (see scStats)
 		background: undefined,
 		instances : []
 	};
@@ -301,6 +302,7 @@ function scRestoreState(_state)
 		}
 	}
 	if (instance_exists(obGameMaster)) { scAiAfterLoad(); }
+	scStatsAfterLoad(_state); //match stats: carry on with the saved match's
 	if (instance_exists(obGameMaster) && obGameMaster.activePlayer != noone && instance_exists(obGameMaster.activePlayer))
 	{
 		scSetCursor(obGameMaster.activePlayer.faction);
@@ -358,6 +360,7 @@ function scLoadGame(_file)
 /// Go back to the title screen with a completely fresh game (replaces manual teardown)
 function scRestartGame()
 {
+	scStatsAbandon(); //match stats: save the match being left
 	if (instance_exists(obNet)) { scNetLeave(); }
 	audio_stop_all();
 	global.pendingLoad = undefined;

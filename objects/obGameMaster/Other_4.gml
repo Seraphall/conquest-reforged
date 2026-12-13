@@ -1,5 +1,6 @@
 /// @desc Finish loading a saved game, number the units
 var _loaded = false;
+scStatsRoomStart(); //Match stats: close a match that has ended or been left
 handoff = false;
 handoffReady = false;
 if variable_global_exists("pendingLoad") && is_struct(global.pendingLoad)
