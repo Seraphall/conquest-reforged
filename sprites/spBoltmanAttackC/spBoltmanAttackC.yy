@@ -1,5 +1,5 @@
 {
-  "$GMSprite":"",
+  "$GMSprite":"v2",
   "%Name":"spBoltmanAttackC",
   "bboxMode":0,
   "bbox_bottom":63,
@@ -12,11 +12,11 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"","%Name":"8af81001-3664-4e71-be38-165f617bd1fb","name":"8af81001-3664-4e71-be38-165f617bd1fb","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"a47cc2fc-3378-42d5-ae5b-04a397dca3e6","name":"a47cc2fc-3378-42d5-ae5b-04a397dca3e6","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"030698f3-be40-4588-b5ba-7fe684c8c93f","name":"030698f3-be40-4588-b5ba-7fe684c8c93f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"c924bf70-e0b0-4804-8553-a756eca7e32b","name":"c924bf70-e0b0-4804-8553-a756eca7e32b","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"d0310c1b-ffb6-4a48-9ce1-5ffb4c900827","name":"d0310c1b-ffb6-4a48-9ce1-5ffb4c900827","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"8af81001-3664-4e71-be38-165f617bd1fb","name":"8af81001-3664-4e71-be38-165f617bd1fb","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"a47cc2fc-3378-42d5-ae5b-04a397dca3e6","name":"a47cc2fc-3378-42d5-ae5b-04a397dca3e6","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"030698f3-be40-4588-b5ba-7fe684c8c93f","name":"030698f3-be40-4588-b5ba-7fe684c8c93f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"c924bf70-e0b0-4804-8553-a756eca7e32b","name":"c924bf70-e0b0-4804-8553-a756eca7e32b","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"d0310c1b-ffb6-4a48-9ce1-5ffb4c900827","name":"d0310c1b-ffb6-4a48-9ce1-5ffb4c900827","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -72,21 +72,11 @@
     "timeUnits":1,
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"8af81001-3664-4e71-be38-165f617bd1fb","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"822f19b7-7b38-4bbb-b1aa-09ee4bb279b4","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a47cc2fc-3378-42d5-ae5b-04a397dca3e6","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"a723a548-0dfe-41f8-8a11-4bc9b6c4fc35","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"030698f3-be40-4588-b5ba-7fe684c8c93f","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"0eb7e99c-b52d-4943-84d5-7a049cd5e0a4","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"c924bf70-e0b0-4804-8553-a756eca7e32b","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"f4564eda-ace3-47de-a64f-ca5ce851af91","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"d0310c1b-ffb6-4a48-9ce1-5ffb4c900827","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"996970fe-9317-411e-8106-034257bd0982","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"8af81001-3664-4e71-be38-165f617bd1fb","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"822f19b7-7b38-4bbb-b1aa-09ee4bb279b4","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"a47cc2fc-3378-42d5-ae5b-04a397dca3e6","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"a723a548-0dfe-41f8-8a11-4bc9b6c4fc35","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"030698f3-be40-4588-b5ba-7fe684c8c93f","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"0eb7e99c-b52d-4943-84d5-7a049cd5e0a4","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"c924bf70-e0b0-4804-8553-a756eca7e32b","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"f4564eda-ace3-47de-a64f-ca5ce851af91","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"d0310c1b-ffb6-4a48-9ce1-5ffb4c900827","path":"sprites/spBoltmanAttackC/spBoltmanAttackC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"996970fe-9317-411e-8106-034257bd0982","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

@@ -1,5 +1,5 @@
 {
-  "$GMOperaGXOptions":"",
+  "$GMOperaGXOptions":"v1",
   "%Name":"operagx",
   "name":"operagx",
   "option_operagx_display_cursor":true,
@@ -23,6 +23,7 @@
   "option_operagx_team_id":"68bfd958-5ca4-42d4-af3c-54d66eea8ed6",
   "option_operagx_team_name":"Seraphall studio",
   "option_operagx_texture_page":"2048x2048",
+  "option_operagx_transparent_background":false,
   "option_operagx_version":"1.0.0.6",
   "resourceType":"GMOperaGXOptions",
   "resourceVersion":"2.0",

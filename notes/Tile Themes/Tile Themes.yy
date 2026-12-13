@@ -1,5 +1,5 @@
 {
-  "$GMNotes":"",
+  "$GMNotes":"v2",
   "%Name":"Tile Themes",
   "name":"Tile Themes",
   "parent":{

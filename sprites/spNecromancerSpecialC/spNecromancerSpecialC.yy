@@ -1,5 +1,5 @@
 {
-  "$GMSprite":"",
+  "$GMSprite":"v2",
   "%Name":"spNecromancerSpecialC",
   "bboxMode":0,
   "bbox_bottom":63,
@@ -12,10 +12,10 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"","%Name":"af1a5769-d8a0-4fd3-8a31-50bb50f25c86","name":"af1a5769-d8a0-4fd3-8a31-50bb50f25c86","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"ce82acbb-7ed2-43bd-90b3-875d4b251b94","name":"ce82acbb-7ed2-43bd-90b3-875d4b251b94","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"06f758b3-8eb1-4682-a9dc-902d13088a73","name":"06f758b3-8eb1-4682-a9dc-902d13088a73","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"","%Name":"9768b2b3-9fde-4be2-83f0-22fe96b0743f","name":"9768b2b3-9fde-4be2-83f0-22fe96b0743f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"af1a5769-d8a0-4fd3-8a31-50bb50f25c86","name":"af1a5769-d8a0-4fd3-8a31-50bb50f25c86","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"ce82acbb-7ed2-43bd-90b3-875d4b251b94","name":"ce82acbb-7ed2-43bd-90b3-875d4b251b94","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"06f758b3-8eb1-4682-a9dc-902d13088a73","name":"06f758b3-8eb1-4682-a9dc-902d13088a73","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"9768b2b3-9fde-4be2-83f0-22fe96b0743f","name":"9768b2b3-9fde-4be2-83f0-22fe96b0743f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
@@ -71,18 +71,10 @@
     "timeUnits":1,
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"af1a5769-d8a0-4fd3-8a31-50bb50f25c86","path":"sprites/spNecromancerSpecialC/spNecromancerSpecialC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"c48aa97a-9b40-4302-8b43-3d025c827492","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ce82acbb-7ed2-43bd-90b3-875d4b251b94","path":"sprites/spNecromancerSpecialC/spNecromancerSpecialC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"2cca4e55-9b73-4ae8-b4e6-43190c45594a","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"06f758b3-8eb1-4682-a9dc-902d13088a73","path":"sprites/spNecromancerSpecialC/spNecromancerSpecialC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"3394959b-83fa-4a0d-9e36-3edd357fbf4e","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
-            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"9768b2b3-9fde-4be2-83f0-22fe96b0743f","path":"sprites/spNecromancerSpecialC/spNecromancerSpecialC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"a2175d97-e7e6-4cd9-87a1-dc9583fac9d3","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"af1a5769-d8a0-4fd3-8a31-50bb50f25c86","path":"sprites/spNecromancerSpecialC/spNecromancerSpecialC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"c48aa97a-9b40-4302-8b43-3d025c827492","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"ce82acbb-7ed2-43bd-90b3-875d4b251b94","path":"sprites/spNecromancerSpecialC/spNecromancerSpecialC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"2cca4e55-9b73-4ae8-b4e6-43190c45594a","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"06f758b3-8eb1-4682-a9dc-902d13088a73","path":"sprites/spNecromancerSpecialC/spNecromancerSpecialC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"3394959b-83fa-4a0d-9e36-3edd357fbf4e","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{"0":{"$SpriteFrameKeyframe":"","Id":{"name":"9768b2b3-9fde-4be2-83f0-22fe96b0743f","path":"sprites/spNecromancerSpecialC/spNecromancerSpecialC.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},},"Disabled":false,"id":"a2175d97-e7e6-4cd9-87a1-dc9583fac9d3","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

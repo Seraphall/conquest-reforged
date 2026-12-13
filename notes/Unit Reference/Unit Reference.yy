@@ -1,5 +1,5 @@
 {
-  "$GMNotes":"",
+  "$GMNotes":"v2",
   "%Name":"Unit Reference",
   "name":"Unit Reference",
   "parent":{
