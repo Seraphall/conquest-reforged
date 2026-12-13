@@ -236,58 +236,28 @@ else if target == true
 	if energyDrain == true { draw_sprite(spHealerIconEn, 0, x + 30, y + 5); }
 }
 
-//Draw Moves
-if obGameMaster.gameType == "MP"
+//Draw Moves: only on my side's turn (in campaign only Player 1's units show them)
+if pController == obGameMaster.activePlayer && (obGameMaster.gameType == "MP" || pController == obPlayer1)
 {
-	if pController == obGameMaster.activePlayer //Only on my player's turn
+	if moves > 0
 	{
-		if moves > 0
+		if moves > 1
 		{
-			if moves > 1
-			{
-				if moves == 2
-				{
-					draw_sprite(spMoveIcon, 0, x - 30, y + 5);
-					draw_sprite(spMoveIcon, 0, x - 15, y + 5);
-				}
-				else if moves == 3
-				{
-					draw_sprite(spMoveIcon, 0, x - 45, y + 5);
-					draw_sprite(spMoveIcon, 0, x - 30, y + 5);
-					draw_sprite(spMoveIcon, 0, x - 15, y + 5);
-				}
-			}
-			else
+			if moves == 2
 			{
 				draw_sprite(spMoveIcon, 0, x - 30, y + 5);
+				draw_sprite(spMoveIcon, 0, x - 15, y + 5);
+			}
+			else if moves == 3
+			{
+				draw_sprite(spMoveIcon, 0, x - 45, y + 5);
+				draw_sprite(spMoveIcon, 0, x - 30, y + 5);
+				draw_sprite(spMoveIcon, 0, x - 15, y + 5);
 			}
 		}
-	}
-}
-else
-{
-	if pController == obPlayer1 && obGameMaster.activePlayer == obPlayer1
-	{
-		if moves > 0
+		else
 		{
-			if moves > 1
-			{
-				if moves == 2
-				{
-					draw_sprite(spMoveIcon, 0, x - 30, y + 5);
-					draw_sprite(spMoveIcon, 0, x - 15, y + 5);
-				}
-				else if moves == 3
-				{
-					draw_sprite(spMoveIcon, 0, x - 45, y + 5);
-					draw_sprite(spMoveIcon, 0, x - 30, y + 5);
-					draw_sprite(spMoveIcon, 0, x - 15, y + 5);
-				}
-			}
-			else
-			{
-				draw_sprite(spMoveIcon, 0, x - 30, y + 5);
-			}
+			draw_sprite(spMoveIcon, 0, x - 30, y + 5);
 		}
 	}
 }
