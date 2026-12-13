@@ -1,7 +1,7 @@
 /// @description Load Game
 if scMenuLocked() { exit; } //Online: waiting on the other player
-//Not during an online game: the other player's game wouldn't load it
-if obGameMaster.localPlayer != noone { exit; }
+//Online: only the host, while setting up (the save is then sent to the guest)
+if !scNetCanLoad() { exit; }
 if room == rmStartMenu
 {
 	if file_exists("save1.json")
