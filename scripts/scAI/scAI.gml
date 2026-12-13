@@ -204,6 +204,18 @@ function scAiAttackScore(_u, _t)
 	return _score;
 }
 
+/// Extra worth of hitting a unit that is attacking (or about to attack) our base:
+/// every hit it lands there is a step towards losing, so killing it matters most.
+function scAiDefendBonus(_ctx, _u, _t)
+{
+	if _ctx.base == noone { return 0; }
+	var _d = scHexDistance(_t, _ctx.base);
+	var _reach = (_t.ranged == true) ? 2 : 1;
+	if _d <= _reach { return 4 + 6 * scAiKillChance(_u, _t, _t.HV); } //hitting our base now
+	if _d <= _reach + 1 { return 2; } //one step away
+	return 0;
+}
+
 /// Score of _u hitting the enemy base.
 function scAiBaseScore(_u, _base)
 {
@@ -302,6 +314,7 @@ function scAiAct(_me, _seat)
 	var _ctx = scAiContext(_me, _seat);
 	if scAiBestAttack(_ctx) { return true; }
 	if scAiHeal(_ctx) { return true; }
+	if scAiRedeploy(_ctx) { return true; }
 	if scAiBestMove(_ctx) { return true; }
 	if scAiEnergize(_ctx) { return true; }
 	if scAiCommander(_ctx) { return true; }
@@ -329,6 +342,7 @@ function scAiBestAttack(_ctx)
 			var _t = _ctx.targets[j];
 			if !scAiReachFrom(_u, _u.x, _u.y, _t, _inD) { continue; }
 			var _s = scAiAttackScore(_u, _t) + scAiJitter();
+			_s += scAiDefendBonus(_ctx, _u, _t);
 			if _s > _bestScore { _bestScore = _s; _best = { type: "attack", seat: _ctx.seat, unit: _u.uid, target: _t.uid }; }
 		}
 	}
@@ -352,6 +366,61 @@ function scAiHeal(_ctx)
 		}
 	}
 	return !is_undefined(_best) && scAiTry(_best);
+}
+
+/// Where a unit wants to head: the rally point while gathering, else its objective.
+function scAiAimXY(_ctx)
+{
+	if _ctx.mode == "gather" { return [_ctx.rallyX, _ctx.rallyY]; }
+	return [_ctx.objective.x, _ctx.objective.y];
+}
+
+/// The free tile just outside the deploy zone that a unit on deploy tile _d could
+/// walk onto, closest to (_ax, _ay); noone if there isn't one.
+function scAiZoneExit(_ctx, _u, _d, _ax, _ay)
+{
+	var _best = noone, _bd = 0;
+	var _adj = scAiNeighbours(scHexCol(_d.x), scHexRow(_d.x, _d.y), _ctx.map);
+	for (var a = 0; a < array_length(_adj); a++)
+	{
+		var _t = _adj[a];
+		if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+		if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
+		var _dist = scHexDistanceXY(_t.x, _t.y, _ax, _ay);
+		if _best == noone || _dist < _bd { _best = _t; _bd = _dist; }
+	}
+	return _best;
+}
+
+/// Units in the deploy zone can only walk out from its edge, so shuffle them
+/// (redeploy is free) onto the edge tile with the best way out. This also keeps
+/// the zone from clogging up with units that can never leave.
+function scAiRedeploy(_ctx)
+{
+	var _aim = scAiAimXY(_ctx);
+	var _tileObj = (_ctx.seat == 1) ? obTileP2D : obTileP1D;
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if _u.tile != "D" || _u.moving == true { continue; }
+		var _c0 = scHexCol(_u.x), _r0 = scHexRow(_u.x, _u.y);
+		var _here = _ctx.map[$ string(_c0) + "," + string(_r0)];
+		if is_undefined(_here) { continue; }
+		var _hereExit = scAiZoneExit(_ctx, _u, _here, _aim[0], _aim[1]);
+		var _hereScore = (_hereExit == noone) ? 999 : scHexDistanceXY(_hereExit.x, _hereExit.y, _aim[0], _aim[1]);
+		var _best = noone, _bestScore = _hereScore;
+		with (_tileObj)
+		{
+			if id == _here || occupied == true || occupier != noone { continue; }
+			var _exit = scAiZoneExit(_ctx, _u, id, _aim[0], _aim[1]);
+			if _exit == noone { continue; }
+			var _s = scHexDistanceXY(_exit.x, _exit.y, _aim[0], _aim[1]);
+			if _s < _bestScore - 0.5 { _best = id; _bestScore = _s; }
+		}
+		if _best == noone { continue; }
+		if scAiTry({ type: "redeploy", seat: _ctx.seat, unit: _u.uid, col: scHexCol(_best.x), row: scHexRow(_best.x, _best.y) }) { return true; }
+	}
+	return false;
 }
 
 /// Damage the visible enemy could deal to _u standing on _tile next turn.
@@ -436,6 +505,13 @@ function scAiTileScore(_ctx, _u, _tile, _steps)
 		if _m != _u && scHexDistance(_m, _tile) <= 2 { _friends++; }
 	}
 	_score += 0.4 * min(_friends, 3);
+	//Defending: stand guard on the tiles around our base so attackers can't reach it
+	if _ctx.mode == "defend" && _ctx.base != noone
+	{
+		var _dBase = scHexDistance(_tile, _ctx.base);
+		if _u.ranged != true && _dBase <= 1 { _score += 1.5; }
+		else if _u.ranged == true && _dBase <= 2 { _score += 0.8; }
+	}
 	//An attack it could still make from there this turn
 	var _canHit = _u.attacks >= 1 && ((_u.ranged == true) ? (_steps == 0) : (_u.moved + _steps <= 1));
 	if _canHit
@@ -446,7 +522,7 @@ function scAiTileScore(_ctx, _u, _tile, _steps)
 		for (var i = 0; i < array_length(_ctx.targets); i++)
 		{
 			var _t = _ctx.targets[i];
-			if scAiReachFrom(_u, _tile.x, _tile.y, _t, _fromD) { _bestHit = max(_bestHit, scAiAttackScore(_u, _t)); }
+			if scAiReachFrom(_u, _tile.x, _tile.y, _t, _fromD) { _bestHit = max(_bestHit, scAiAttackScore(_u, _t) + scAiDefendBonus(_ctx, _u, _t)); }
 		}
 		_score += _bestHit;
 	}
@@ -562,11 +638,21 @@ function scAiDeploy(_ctx)
 	//Where: the free deploy tile nearest the trouble (or the enemy base)
 	var _aim = (_ctx.intruder != noone) ? _ctx.intruder : _ctx.foeBase;
 	var _tileObj = (_seat == 1) ? obTileP2D : obTileP1D;
+	//(edge tiles with a free way out first, so new units aren't boxed in)
 	var _tile = noone, _td = 0;
+	var _ctxRef = _ctx;
 	with (_tileObj)
 	{
 		if occupied == true || occupier != noone { continue; }
 		var _d = (_aim != noone) ? scHexDistance(id, _aim) : 0;
+		var _out = false;
+		var _adj = scAiNeighbours(scHexCol(x), scHexRow(x, y), _ctxRef.map);
+		for (var a = 0; a < array_length(_adj); a++)
+		{
+			var _t = _adj[a];
+			if !scIsDeployTile(_t, 0) && !scIsDeployTile(_t, 1) && _t.occupied != true && _t.occupier == noone { _out = true; }
+		}
+		if !_out { _d += 50; }
 		if _tile == noone || _d < _td { _tile = id; _td = _d; }
 	}
 	if _tile == noone { return false; }
