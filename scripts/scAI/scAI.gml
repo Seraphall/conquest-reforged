@@ -485,6 +485,7 @@ function scAiBestMove(_ctx)
 					if variable_struct_exists(_seen, _key) { continue; }
 					_seen[$ _key] = true;
 					if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
+					if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; } //no walking into deploy zones
 					var _first = is_undefined(_n[2]) ? [_c, _r] : _n[2];
 					var _gain = scAiTileScore(_ctx, _u, _t, _step) - _stay + scAiJitter() * 0.5;
 					if _gain > _bestGain

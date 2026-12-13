@@ -161,6 +161,8 @@ function scCmdMoveValid(_cmd)
 	if _unit.pController != scSeatPlayer(_cmd.seat) { return false; }
 	if _unit.moves < 1 || _unit.moving == true { return false; }
 	if _tile.occupied == true || _tile.occupier != noone { return false; }
+	//Deploy zones can't be walked into (moving within your own is a redeploy)
+	if scIsDeployTile(_tile, 0) || scIsDeployTile(_tile, 1) { return false; }
 	if scHexDistance(_tile, _unit) > 1 { return false; }
 	return scTileWalkable(_tile, _unit);
 }
