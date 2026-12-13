@@ -1,4 +1,5 @@
 /// @desc
+if scInputLocked() { exit; } //Handoff screen is up
 //If I'm not dying
 if state == "idle" && target == false
 {

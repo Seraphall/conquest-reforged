@@ -1,36 +1,7 @@
 scTileCheck();
 scStatCheck();
 
-if obGameMaster.gameType == "MP"
-{
-	if pController == obGameMaster.activePlayer { visible = true; }
-	else 
-	{ 
-		visible = false;
-		with (obAbsoluteUnit)
-		{
-			if pController != other.pController
-			{
-					if scHexDistance(id, other) <= scUnitRange(id) { other.visible = true; }
-			}
-		}
-	}
-}
-else
-{
-	if npc == false { visible = true; }
-	else 
-	{ 
-		visible = false;
-		with (obAbsoluteUnit)
-		{
-			if pController != other.pController
-			{
-					if scHexDistance(id, other) <= scUnitRange(id) { other.visible = true; }
-			}
-		}
-	}	
-}
+//Fog of war: see scFogUpdate (obGameMaster Step)
 
 if HV <= 0 && dying == false && undying == false
 {

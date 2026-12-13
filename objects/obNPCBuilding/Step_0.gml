@@ -1,11 +1,4 @@
 /// @desc
-visible = false;
-with (obAbsoluteUnit)
-{
-	if npc == false
-	{
-			if scHexDistance(id, other) <= scUnitRange(id) { other.visible = true; }
-	}
-}
+//Fog of war: see scFogUpdate (obGameMaster Step)
 
 myTurn = obNPCTurnTracker.actionCount + 1;
