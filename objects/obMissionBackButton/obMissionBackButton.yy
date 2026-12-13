@@ -32,8 +32,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spButton",
-    "path":"sprites/spButton/spButton.yy",
+    "name":"spVS",
+    "path":"sprites/spVS/spVS.yy",
   },
   "spriteMaskId":null,
   "visible":true,

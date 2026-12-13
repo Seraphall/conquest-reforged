@@ -1,12 +1,12 @@
 draw_self();
-draw_set_font(fnAudioButtons); //small grey button: the smaller font fits
+draw_set_font(fnMenu); //same look as the title screen's VS button
 draw_set_valign(fa_middle);
 switch (obGameMaster.lang)
 {
 	case "english":
-		draw_text(x, y, "Back");
+		draw_text(x, y - 5, "Back");
 		break;
 	case "brazilian":
-		draw_text(x, y, "Voltar");
+		draw_text(x, y - 5, "Voltar");
 		break;
 }
