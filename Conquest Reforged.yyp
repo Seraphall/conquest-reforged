@@ -541,6 +541,7 @@
     {"id":{"name":"obMegaWurm","path":"objects/obMegaWurm/obMegaWurm.yy",},},
     {"id":{"name":"obMiner","path":"objects/obMiner/obMiner.yy",},},
     {"id":{"name":"obMinion","path":"objects/obMinion/obMinion.yy",},},
+    {"id":{"name":"obMissionBackButton","path":"objects/obMissionBackButton/obMissionBackButton.yy",},},
     {"id":{"name":"obMissionStartButton","path":"objects/obMissionStartButton/obMissionStartButton.yy",},},
     {"id":{"name":"obMonk","path":"objects/obMonk/obMonk.yy",},},
     {"id":{"name":"obMountainBase","path":"objects/obMountainBase/obMountainBase.yy",},},
