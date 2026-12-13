@@ -31,6 +31,8 @@
 ///    scCommand, the same commands (and rules) a player uses, then ends the turn.
 ///    It reuses the vs AI bot's attack and move scoring (see scAI).
 ///  - Buildings spawn units from a cycle each enemy turn while they stand.
+///    A spawn hex that is taken moves the spawn to a free hex nearby, and units
+///    waiting at the building step off spawn hexes at the end of the enemy turn.
 /// Hexes are [column, row] (see scHex), so moving a tile in the room editor
 /// doesn't break anything. Every campaign level must be listed here: the director
 /// is what ends the enemy turn.
@@ -70,7 +72,8 @@ function scCampaignLevel()
 			],
 			//Each enemy turn the outpost spawns, going through the list of turns in
 			//order. A turn is a list of units; each unit is a list of options
-			//[type, column, row, path], and the first option whose hex is free is used.
+			//[type, column, row, path], and the first option whose hex is free is used
+			//(all taken: the nearest free hex within 2, with the first option's orders).
 			//In place of a path, "guard", "hunt" or "pair" gives the unit that behaviour,
 			//and a list of paths picks one of them at random.
 			spawner: obOrcCampH1,
@@ -147,13 +150,14 @@ function scCampaignLevel()
 			siegeHex: [15, 7],
 			siegeRadius: 2,
 			spawner: obOrcStrongholdH3,
-			//Goblins wait for the next Ogre or Raider and march out behind it
+			//Goblins wait for the next Ogre or Raider and march out behind it. They
+			//wait at (16, 8), so the leader can come out at (16, 7).
 			spawns: [
-				[ [["Raider", 16, 7, "hunt"]] ],
-				[ [["Harpy", 15, 9, "raid:harpyS"]], [["Goblin", 16, 7, "wave:south"]], [["Harpy", 16, 6, "raid:harpyN"]] ],
-				[ [["Ogre", 16, 7, "hunt"]] ],
-				[ [["Harpy", 15, 9, "raid:harpyS"]], [["Goblin", 16, 7, "wave:north"]], [["Harpy", 16, 6, "raid:harpyN"]] ],
-				[ [["Raider", 16, 7, "hunt"]] ]
+				[ [["Raider", 16, 7, "hunt"], ["Raider", 16, 6, "hunt"]] ],
+				[ [["Harpy", 15, 9, "raid:harpyS"]], [["Goblin", 16, 8, "wave:south"], ["Goblin", 16, 7, "wave:south"]], [["Harpy", 16, 6, "raid:harpyN"]] ],
+				[ [["Ogre", 16, 7, "hunt"], ["Ogre", 16, 6, "hunt"]] ],
+				[ [["Harpy", 15, 9, "raid:harpyS"]], [["Goblin", 16, 8, "wave:north"], ["Goblin", 16, 7, "wave:north"]], [["Harpy", 16, 6, "raid:harpyN"]] ],
+				[ [["Raider", 16, 7, "hunt"], ["Raider", 16, 6, "hunt"]] ]
 			]
 		};
 		//H4, Treacherous Territory: get Ryelius to the destination (obDestinationH4)
@@ -259,7 +263,13 @@ function scCampaignPairUp(_l)
 	while (array_length(_waiting) >= 2)
 	{
 		var _a = array_shift(_waiting), _b = array_shift(_waiting);
-		if _b.y < _a.y { var _t = _a; _a = _b; _b = _t; } //the higher one takes the first lane
+		//Each takes the lane that starts nearer it, so they don't have to squeeze past
+		//each other (a tie: the higher one takes the first lane)
+		var _l0 = _l.paths[$ _lanes[0]][0], _l1 = _l.paths[$ _lanes[1 mod array_length(_lanes)]][0];
+		var _x0 = scHexX(_l0[0]), _y0 = scHexY(_l0[0], _l0[1]), _x1 = scHexX(_l1[0]), _y1 = scHexY(_l1[0], _l1[1]);
+		var _keep = scHexDistanceXY(_a.x, _a.y, _x0, _y0) + scHexDistanceXY(_b.x, _b.y, _x1, _y1);
+		var _swap = scHexDistanceXY(_b.x, _b.y, _x0, _y0) + scHexDistanceXY(_a.x, _a.y, _x1, _y1);
+		if _swap < _keep || (_swap == _keep && _b.y < _a.y) { var _t = _a; _a = _b; _b = _t; }
 		_a.aiBehaviour = "path"; _a.aiPath = _lanes[0]; _a.aiStep = 0;
 		_b.aiBehaviour = "path"; _b.aiPath = _lanes[1 mod array_length(_lanes)]; _b.aiStep = 0;
 	}
@@ -330,33 +340,68 @@ function scCampaignSpawn(_l)
 	for (var g = 0; g < array_length(_turn); g++)
 	{
 		var _opts = _turn[g];
-		for (var i = 0; i < array_length(_opts); i++)
+		var _pick = scCampaignSpawnTile(_opts, _used, _b);
+		if !is_array(_pick) { continue; } //no room anywhere near
+		var _o = _pick[0];
+		var _t = _pick[1];
+		var _obj = asset_get_index("ob" + string_replace_all(_o[0], " ", ""));
+		if _obj == -1 { continue; }
+		var _u = instance_create_depth(_t.x, _t.y, 0, _obj);
+		var _how = _o[3];
+		if is_array(_how) { _how = _how[scRoll(0, array_length(_how) - 1)]; } //one of several paths
+		var _colon = string_pos(":", _how);
+		if _colon > 0 { scCampaignAdopt(_u, string_copy(_how, 1, _colon - 1), string_delete(_how, 1, _colon)); } //"wave:midN"
+		else if _how == "guard" || _how == "hunt" || _how == "pair" || _how == "leash" || _how == "support" || _how == "ambush" { scCampaignAdopt(_u, _how, ""); }
+		else { scCampaignAdopt(_u, "path", _how); }
+		if _siege && _u.flying != true && _u.healer != true
 		{
-			var _o = _opts[i];
-			var _t = scHexTileAt(_o[1], _o[2]);
-			if _t == noone || _t.occupied == true || _t.occupier != noone { continue; }
-			if array_contains(_used, _t) { continue; } //taken by this turn's spawn
-			var _obj = asset_get_index("ob" + string_replace_all(_o[0], " ", ""));
-			if _obj == -1 { continue; }
-			var _u = instance_create_depth(_t.x, _t.y, 0, _obj);
-			var _how = _o[3];
-			if is_array(_how) { _how = _how[scRoll(0, array_length(_how) - 1)]; } //one of several paths
-			var _colon = string_pos(":", _how);
-			if _colon > 0 { scCampaignAdopt(_u, string_copy(_how, 1, _colon - 1), string_delete(_how, 1, _colon)); } //"wave:midN"
-			else if _how == "guard" || _how == "hunt" || _how == "pair" || _how == "leash" || _how == "support" || _how == "ambush" { scCampaignAdopt(_u, _how, ""); }
-			else { scCampaignAdopt(_u, "path", _how); }
-			if _siege && _u.flying != true && _u.healer != true
-			{
-				//Your units are at the gate: hold it instead
-				_u.aiBehaviour = "leash"; _u.aiWatch = _l.siegeHex; _u.aiRadius = 1;
-			}
-			_u.visible = false; //until the fog update says otherwise
-			array_push(_used, _t);
-			array_push(_spawned, _u);
-			break;
+			//Your units are at the gate: hold it instead
+			_u.aiBehaviour = "leash"; _u.aiWatch = _l.siegeHex; _u.aiRadius = 1;
 		}
+		_u.visible = false; //until the fog update says otherwise
+		array_push(_used, _t);
+		array_push(_spawned, _u);
 	}
 	return _spawned;
+}
+
+/// Where a spawn goes: [option, tile] for the first option whose hex is free; if
+/// they're all taken, the free hex nearest the first option's hex (at most 2 hexes
+/// from it, and at most 3 from the spawner) that the unit can stand on, using the
+/// first option's unit and orders. undefined if there's no room.
+function scCampaignSpawnTile(_opts, _used, _spawner)
+{
+	for (var i = 0; i < array_length(_opts); i++)
+	{
+		var _o = _opts[i];
+		var _t = scHexTileAt(_o[1], _o[2]);
+		if _t == noone || _t.occupied == true || _t.occupier != noone { continue; }
+		if array_contains(_used, _t) { continue; } //taken by this turn's spawn
+		return [_o, _t];
+	}
+	//Backup: the nearest free hex around the first option
+	var _o = _opts[0];
+	var _tab = scUnitStats();
+	var _st = _tab[$ _o[0]];
+	var _fly = is_struct(_st) && _st.flying == true;
+	var _ox = scHexX(_o[1]), _oy = scHexY(_o[1], _o[2]);
+	var _best = noone, _bestS = 999;
+	for (var c = _o[1] - 2; c <= _o[1] + 2; c++)
+	{
+		for (var r = _o[2] - 3; r <= _o[2] + 3; r++)
+		{
+			var _t = scHexTileAt(c, r);
+			if _t == noone || _t.occupied == true || _t.occupier != noone || array_contains(_used, _t) { continue; }
+			if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+			if !_fly && variable_instance_exists(_t, "passable") && _t.passable != true && _t.passable != "true" { continue; }
+			var _d = scHexDistanceXY(_t.x, _t.y, _ox, _oy);
+			var _ds = scHexDistance(_t, _spawner);
+			if _d < 1 || _d > 2 || _ds > 3 { continue; }
+			var _sc = _d * 10 + _ds; //nearest the hex it should have used, then the building
+			if _sc < _bestS { _bestS = _sc; _best = _t; }
+		}
+	}
+	return (_best == noone) ? undefined : [_o, _best];
 }
 
 /// "wave" units wait at their building until a "hunt" unit spawns to lead them, or
@@ -466,6 +511,42 @@ function scCampaignRespond(_ctx, _attackers, _x, _y, _rad, _who)
 	return false;
 }
 
+/// The nearest foe that could reach a hex next to _bld within two turns (noone).
+function scCampaignThreat(_ctx, _bld)
+{
+	var _threat = noone, _threatD = 999;
+	for (var i = 0; i < array_length(_ctx.foes); i++)
+	{
+		var _f = _ctx.foes[i];
+		var _d = scHexDistance(_f, _bld);
+		if _d <= 1 + 2 * max(1, _f.maxMoves) && _d < _threatD { _threatD = _d; _threat = _f; }
+	}
+	return _threat;
+}
+
+/// Units standing next to a building of the defend list while it's threatened hold
+/// that hex (they still attack, but don't walk off and leave a gap). Takes them out
+/// of _ctx.mine for the rest of the action.
+function scCampaignHold(_ctx, _l)
+{
+	if !variable_struct_exists(_l, "defend") { return; }
+	var _free = [];
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		var _hold = false;
+		for (var b = 0; b < array_length(_l.defend) && !_hold; b++)
+		{
+			if !instance_exists(_l.defend[b]) { continue; }
+			var _bld = instance_find(_l.defend[b], 0);
+			if variable_instance_exists(_bld, "dead") && _bld.dead == true { continue; }
+			if scHexDistance(_u, _bld) <= 1 && scCampaignThreat(_ctx, _bld) != noone { _hold = true; }
+		}
+		if !_hold { array_push(_free, _u); }
+	}
+	_ctx.mine = _free;
+}
+
 /// Your units are closing in on a building of the level's defend list: free units
 /// near it step into the empty hexes next to it (nearest your units first), so there
 /// is nowhere to hit it from. True if someone moved.
@@ -478,14 +559,7 @@ function scCampaignPlug(_ctx, _l)
 		if !instance_exists(_l.defend[b]) { continue; }
 		var _bld = instance_find(_l.defend[b], 0);
 		if variable_instance_exists(_bld, "dead") && _bld.dead == true { continue; }
-		//Who threatens it: a foe that could reach a hex next to it within two turns
-		var _threat = noone, _threatD = 999;
-		for (var i = 0; i < array_length(_ctx.foes); i++)
-		{
-			var _f = _ctx.foes[i];
-			var _d = scHexDistance(_f, _bld);
-			if _d <= 1 + 2 * max(1, _f.maxMoves) && _d < _threatD { _threatD = _d; _threat = _f; }
-		}
+		var _threat = scCampaignThreat(_ctx, _bld);
 		if _threat == noone { continue; }
 		//The empty hexes next to it
 		var _bc = scHexCol(_bld.x), _br = scHexRow(_bld.x, _bld.y);
@@ -691,6 +765,7 @@ function scCampaignAct()
 	}
 	if scAiBestAttack(_ctx) { return true; }
 	if scAiHeal(_ctx) { return true; }
+	scCampaignHold(_ctx, _l); //from here on, the units holding a gap stay put
 	if scCampaignDefendCall(_ctx, _l) { return true; }
 	if scCampaignPlug(_ctx, _l) { return true; }
 	//Posts and support
@@ -732,6 +807,7 @@ function scCampaignAct()
 	}
 	if array_length(_hunters) > 0
 	{
+		var _allMine = _ctx.mine;
 		_ctx.mode = "attack";
 		_ctx.mine = _hunters;
 		//Go for the weakest, most isolated unit in sight (else the base)
@@ -747,6 +823,51 @@ function scCampaignAct()
 		if _ctx.prioritySeen != noone { _prey = _ctx.prioritySeen; } //Ryelius first
 		if _prey != noone { _ctx.objective = _prey; }
 		if scAiBestMove(_ctx) { return true; }
+		_ctx.mine = _allMine;
+	}
+	if scCampaignMakeSpace(_ctx, _l) { return true; }
+	return false;
+}
+
+/// Last thing in the enemy turn: units waiting at their building ("pair", "wave")
+/// that stand on a spawn hex step off it, onto a free hex next to them that isn't a
+/// spawn hex or on any path, so next turn's spawn and the units walking out aren't
+/// blocked. True if one moved.
+function scCampaignMakeSpace(_ctx, _l)
+{
+	if !variable_struct_exists(_l, "spawns") { return false; }
+	var _spawnHex = {}, _pathHex = {};
+	for (var a = 0; a < array_length(_l.spawns); a++)
+	{
+		for (var g = 0; g < array_length(_l.spawns[a]); g++)
+		{
+			var _opts = _l.spawns[a][g];
+			for (var i = 0; i < array_length(_opts); i++) { _spawnHex[$ string(_opts[i][1]) + "," + string(_opts[i][2])] = true; }
+		}
+	}
+	var _names = variable_struct_get_names(_l.paths);
+	for (var p = 0; p < array_length(_names); p++)
+	{
+		var _path = _l.paths[$ _names[p]];
+		for (var k = 0; k < array_length(_path); k++) { _pathHex[$ string(_path[k][0]) + "," + string(_path[k][1])] = true; }
+	}
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if !variable_instance_exists(_u, "aiBehaviour") || (_u.aiBehaviour != "pair" && _u.aiBehaviour != "wave") { continue; }
+		if _u.moves < 1 || _u.moving == true || scCampaignEngaged(_ctx, _u) { continue; }
+		var _c = scHexCol(_u.x), _r = scHexRow(_u.x, _u.y);
+		if !variable_struct_exists(_spawnHex, string(_c) + "," + string(_r)) { continue; }
+		var _adj = scAiNeighbours(_c, _r, _ctx.map);
+		for (var a = 0; a < array_length(_adj); a++)
+		{
+			var _t = _adj[a];
+			var _key = string(scHexCol(_t.x)) + "," + string(scHexRow(_t.x, _t.y));
+			if variable_struct_exists(_spawnHex, _key) || variable_struct_exists(_pathHex, _key) { continue; }
+			if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
+			if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+			if scAiTry({ type: "move", seat: 1, unit: _u.uid, col: scHexCol(_t.x), row: scHexRow(_t.x, _t.y) }) { return true; }
+		}
 	}
 	return false;
 }
