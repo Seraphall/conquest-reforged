@@ -38,6 +38,7 @@ aiTurn = -1; //the turn the bot last started
 aiTried = {}; //commands it tried this turn
 aiWait = 0; //steps to wait before its next action
 aiBusy = 0; //steps spent waiting for animations
+aiLevel = 2; //difficulty: 1 Easy, 2 Normal, 3 Hard (title screen, under vs AI)
 
 //Set default game parameters
 pHealth = 10;

@@ -85,4 +85,6 @@ if room == rmTitleScreen && mouse_check_button_pressed(mb_left) && instance_exis
 {
 	var _r = scAiButtonRect();
 	if point_in_rectangle(mouse_x, mouse_y, _r[0], _r[1], _r[2], _r[3]) { scAiStart(); }
+	_r = scAiLevelRect();
+	if point_in_rectangle(mouse_x, mouse_y, _r[0], _r[1], _r[2], _r[3]) { sfx(snSelect); aiLevel = (aiLevel mod 3) + 1; }
 }
