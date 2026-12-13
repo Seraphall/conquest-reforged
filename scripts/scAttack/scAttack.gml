@@ -506,7 +506,7 @@ function scAttack(attacker){
 					else if slow == true && attacker.moves == 0 
 					{ 
 						sfx(snSlow, 0);
-						attacker.slowed = true; 
+						attacker.slowed++; 
 					}
 					if cripple == true { attacker.crippled = true; }
 					if wound == true { attacker.wounded = true; }
@@ -577,7 +577,7 @@ function scAttack(attacker){
 					if attacker.slow == true 
 					{ 
 						sfx(snSlow);
-						slowed = true; 
+						slowed++; 
 					}
 					if attacker.cripple == true { crippled = true; }
 					if attacker.wound == true { wounded = true; }
@@ -608,7 +608,7 @@ function scAttack(attacker){
 					if attacker.slow == true 
 					{ 
 						sfx(snSlow);
-						slowed = true; 
+						slowed++; 
 					}
 					if attacker.cripple == true { crippled = true; }
 					if attacker.wound == true { wounded = true; }

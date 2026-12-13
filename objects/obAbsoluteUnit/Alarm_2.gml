@@ -70,8 +70,9 @@ else
 	{
 		sfx(snCripple);
 		crippled = false;
-		BAV--;
-		AV--;
+		//Same rule as a crippled defender: never below 1
+		if BAV > 1 { BAV--; }
+		if AV > 1 { AV--; }
 	}
 	if wounded == true 
 	{ 

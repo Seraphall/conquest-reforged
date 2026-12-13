@@ -24,7 +24,7 @@ function scMove(_unit){
 			if _unit.flying == false 
 			{ 
 				if _unit.moves > 0 { _unit.moves--; }
-				else if _unit.moves == 0 { _unit.slowed = true; }
+				else if _unit.moves == 0 { _unit.slowed++; }
 			}
 		}
 	}
