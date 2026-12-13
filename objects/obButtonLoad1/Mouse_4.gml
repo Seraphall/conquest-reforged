@@ -1,10 +1,10 @@
 /// @description Load Game
 if room == rmStartMenu
 {
-	if file_exists("Save1")
+	if file_exists("save1.json")
 	{
 		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter,snLoad, false, 7); }
-		game_load("Save1");
+		if !scLoadGame("save1.json") && obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snError, false, 7); }
 	}
 	else
 	{
@@ -13,10 +13,10 @@ if room == rmStartMenu
 }
 else
 {
-	if file_exists("Campaign1")
+	if file_exists("campaign1.json")
 	{
 		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter,snLoad, false, 7); }
-		game_load("Campaign1");
+		if !scLoadGame("campaign1.json") && obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snError, false, 7); }
 	}
 	else
 	{

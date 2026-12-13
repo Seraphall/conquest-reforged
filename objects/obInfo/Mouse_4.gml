@@ -19,7 +19,7 @@ if toggle == true
 		}
 		else
 		{
-			game_save("RoomSave");
+			global.guideSnapshot = scCaptureState(); //Remember the board while the Guide is open
 			toggle = false;
 			obAudioMaster.placement = "menu";
 			obGameMaster.info++;
@@ -46,7 +46,7 @@ if toggle == true
 			}
 			else
 			{
-				game_save("RoomSave");
+				global.guideSnapshot = scCaptureState(); //Remember the board while the Guide is open
 				toggle = false;
 				obAudioMaster.placement = "menu";
 				obGameMaster.info++;

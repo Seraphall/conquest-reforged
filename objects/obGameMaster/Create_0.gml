@@ -57,6 +57,14 @@ bgmVol = 0.5;
 
 //Get Game Language
 lang = steam_current_game_language();
+//Only English and Brazilian Portuguese are translated: fall back to English for every other language
+if lang != "brazilian" { lang = "english"; }
+
+//Quit/Restart confirmation ("none", "quit" or "restart")
+confirmAction = "none";
+
+//Save/Load: a loaded save waiting for its room to start
+global.pendingLoad = undefined;
 
 //Set NPC turn time
 global.turnTime = 300;

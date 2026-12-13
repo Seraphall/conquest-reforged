@@ -490,3 +490,33 @@ else if os_type == os_android
 	//set text for Android
 }
 */
+
+//Quit/Restart confirmation overlay
+if confirmAction != "none"
+{
+	var _gw = display_get_gui_width();
+	var _gh = display_get_gui_height();
+	draw_set_alpha(0.7);
+	draw_set_color(c_black);
+	draw_rectangle(0, 0, _gw, _gh, false);
+	draw_set_alpha(1);
+	draw_set_color(c_white);
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_middle);
+	draw_set_font(fnMenu);
+	var _msg, _keys;
+	if lang == "brazilian"
+	{
+		_msg = (confirmAction == "quit") ? "Sair do jogo?" : "Voltar ao menu inicial? O progresso não salvo será perdido.";
+		_keys = "S = Sim     N = Não";
+	}
+	else
+	{
+		_msg = (confirmAction == "quit") ? "Quit the game?" : "Return to the title screen? Unsaved progress will be lost.";
+		_keys = "Y = Yes     N = No";
+	}
+	draw_text(_gw / 2, (_gh / 2) - 30, _msg);
+	draw_text(_gw / 2, (_gh / 2) + 30, _keys);
+	draw_set_halign(fa_left);
+	draw_set_valign(fa_top);
+}

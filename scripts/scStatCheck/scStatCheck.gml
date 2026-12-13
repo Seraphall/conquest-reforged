@@ -11,6 +11,7 @@ function scStatCheck(){
 		case "mud":
 			HV = BHV;
 			if flying == false { AV = BAV - 1; }
+			else { AV = BAV; } //Flyers ignore mud, but still lose bonuses from their last tile
 		break;
 		
 		case "hills":
@@ -23,7 +24,9 @@ function scStatCheck(){
 			AV = BAV + 1;
 		break;
 		
+		case "bog": //Bog only slows movement (see scMove), so reset to base stats
 		case "none":
+		default:
 			HV = BHV;
 			AV = BAV;
 		break;

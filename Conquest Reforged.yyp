@@ -983,6 +983,7 @@
     {"id":{"name":"scRandomFaction","path":"scripts/scRandomFaction/scRandomFaction.yy",},},
     {"id":{"name":"scRandomImpass","path":"scripts/scRandomImpass/scRandomImpass.yy",},},
     {"id":{"name":"scRandomPass","path":"scripts/scRandomPass/scRandomPass.yy",},},
+    {"id":{"name":"scSaveSystem","path":"scripts/scSaveSystem/scSaveSystem.yy",},},
     {"id":{"name":"scSetCursor","path":"scripts/scSetCursor/scSetCursor.yy",},},
     {"id":{"name":"scStatCheck","path":"scripts/scStatCheck/scStatCheck.yy",},},
     {"id":{"name":"scT1S1","path":"scripts/scT1S1/scT1S1.yy",},},
