@@ -1,5 +1,5 @@
 /// @description Initialize
-if instance_number(obJukebox) > 1 { instance_destroy(self); }
+if instance_number(obJukebox) > 1 { instance_destroy(); exit; } //Only one may exist; "exit" stops the extra copy from running the rest of Create
 
 //Turn On
 on = true;

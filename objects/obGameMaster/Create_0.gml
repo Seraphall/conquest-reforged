@@ -1,5 +1,5 @@
 //If there's more than one of me, destroy myself
-if instance_number(obGameMaster) > 1 { instance_destroy(self); }
+if instance_number(obGameMaster) > 1 { instance_destroy(); exit; } //Only one may exist; "exit" stops the extra copy from running the rest of Create
 
 //Randomize the seed
 randomize();
