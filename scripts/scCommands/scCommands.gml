@@ -7,7 +7,9 @@
 /// stay identical. That's why units are named by uid (the same on both machines)
 /// and tiles by hex column/row, never by instance id.
 ///
-/// So far: "move". Attacks, deploys, upgrades and end turn come next.
+/// Commands: move, attack, heal, energize, baseAttack, commander, upgrade,
+/// deploy, redeploy, endTurn. Selecting units and opening menus are not
+/// commands: they only change what this machine shows.
 
 /// Seat number (0 or 1) for a player object, and back.
 function scSeat(_player) { return (_player == obPlayer2) ? 1 : 0; }
@@ -55,9 +57,46 @@ function scCommand(_cmd)
 	if !variable_global_exists("commandLog") { global.commandLog = []; }
 	_cmd.turn = obGameMaster.turnNumber;
 	array_push(global.commandLog, _cmd);
+	var _player = scSeatPlayer(_cmd.seat);
+	var _unit = variable_struct_exists(_cmd, "unit") ? scUnitByUid(_cmd.unit) : noone;
+	var _tile = variable_struct_exists(_cmd, "col") ? scHexTileAt(_cmd.col, _cmd.row) : noone;
 	switch (_cmd.type)
 	{
 		case "move": scCmdMoveApply(_cmd); break;
+		case "redeploy":
+			with (_tile) { scRedeploy(_unit); }
+			break;
+		case "deploy":
+			_player.deployingUnit = _cmd.name;
+			with (_tile) { scDeploy(_player, _cmd.tier); }
+			break;
+		case "attack":
+			with (scUnitByUid(_cmd.target)) { scAttack(_unit); }
+			break;
+		case "heal":
+			with (scUnitByUid(_cmd.target)) { scHeal(_unit); }
+			break;
+		case "energize":
+			sfx(snEnergize);
+			_unit.attacks--;
+			_unit.moves--;
+			_player.enAv++;
+			break;
+		case "baseAttack":
+			with (scSeatBase(_cmd.base)) { scBaseAttack(_unit); }
+			break;
+		case "commander":
+			sfx(snCommander, 0);
+			_unit.commander = true;
+			_player.command = true;
+			_player.enAv -= 3;
+			break;
+		case "upgrade":
+			sfx(snUpgrade);
+			with (_player) { variable_instance_set(id, _cmd.flag, true); }
+			_player.enAv -= scUpgradeCost(_cmd.flag);
+			break;
+		case "endTurn": scEndTurn(_player); break;
 	}
 	return true;
 }
@@ -67,9 +106,29 @@ function scCommandValid(_cmd)
 {
 	//Only the side whose turn it is can act
 	if scSeatPlayer(_cmd.seat) != obGameMaster.activePlayer { return false; }
+	var _player = scSeatPlayer(_cmd.seat);
+	var _unit = variable_struct_exists(_cmd, "unit") ? scUnitByUid(_cmd.unit) : noone;
 	switch (_cmd.type)
 	{
 		case "move": return scCmdMoveValid(_cmd);
+		case "redeploy": return scCmdRedeployValid(_cmd, _player);
+		case "deploy": return scCmdDeployValid(_cmd, _player);
+		case "attack": return scCmdAttackValid(_cmd, _player);
+		case "heal": return scCmdHealValid(_cmd, _player);
+		case "energize":
+			if _unit == noone || _unit.pController != _player { return false; }
+			return (_player.enAv < _player.enMa && _unit.energize == true && _unit.attacks >= 1 && _unit.moves >= 1 && _unit.tile != "D");
+		case "baseAttack":
+			var _base = scSeatBase(_cmd.base);
+			if _unit == noone || _base == noone || _unit.pController != _player { return false; }
+			return (_cmd.base != _cmd.seat && _unit.attacks >= 1);
+		case "commander":
+			if _unit == noone || _unit.pController != _player { return false; }
+			return (obGameMaster.commanderOn == true && _player.command == false && _player.enAv >= 3 && obGameMaster.turnNumber >= 25 && _unit.tile != "D");
+		case "upgrade":
+			var _cost = scUpgradeCost(_cmd.flag);
+			return (_cost > 0 && scHasUpgrade(_player, _cmd.flag) == false && _player.enAv >= _cost);
+		case "endTurn": return (obGameMaster.turnNumber >= 1);
 	}
 	return false;
 }
@@ -112,4 +171,76 @@ function scTileMoveClick()
 	var _unit = obGameMaster.activePlayer.selectedUnit;
 	if _unit == noone { return; }
 	scCommand({ type: "move", seat: scSeat(obGameMaster.activePlayer), unit: _unit.uid, col: scHexCol(x), row: scHexRow(x, y) });
+}
+
+/// A seat's home base (obPlayer1Base / obPlayer2Base), or noone.
+function scSeatBase(_seat)
+{
+	var _obj = (_seat == 1) ? obPlayer2Base : obPlayer1Base;
+	return instance_exists(_obj) ? instance_find(_obj, 0) : noone;
+}
+
+/// Energy cost of an upgrade flag ("T1AUp" costs 1, "T2BUp" 2...), or 0 if it isn't one.
+function scUpgradeCost(_flag)
+{
+	static _flags = ["T1AUp", "T1BUp", "T1CUp", "T2AUp", "T2BUp", "T3AUp", "T3BUp"];
+	if !is_string(_flag) || array_get_index(_flags, _flag) < 0 { return 0; }
+	return real(string_char_at(_flag, 2));
+}
+
+// --- attack / heal: the attacker's own reach and damage rules live in scAttack / scHeal
+
+/// A unit the attack or heal can be aimed at: alive, not already being hit, not in a deploy zone.
+function scCmdTargetOk(_target)
+{
+	return (_target != noone && _target.state == "idle" && _target.target == false && _target.tile != "D");
+}
+
+function scCmdAttackValid(_cmd, _player)
+{
+	var _unit = scUnitByUid(_cmd.unit);
+	var _target = scUnitByUid(_cmd.target);
+	if _unit == noone || _unit.pController != _player || !scCmdTargetOk(_target) { return false; }
+	return (_target.pController != _player && _unit.attacks >= 1);
+}
+
+function scCmdHealValid(_cmd, _player)
+{
+	var _unit = scUnitByUid(_cmd.unit);
+	var _target = scUnitByUid(_cmd.target);
+	if _unit == noone || _unit.pController != _player || !scCmdTargetOk(_target) { return false; }
+	if _target.pController != _player || _target == _unit { return false; }
+	return (_unit.healer == true && _unit.attacks >= 1 && _unit.healCount > 0 && _unit.tile != "D"
+		&& scHexDistance(_target, _unit) <= 1 && _target.BHV != _target.MHV);
+}
+
+// --- deploy: a picked unit onto one of the side's empty deploy tiles
+
+/// Is this tile one of the seat's deploy tiles?
+function scIsDeployTile(_tile, _seat)
+{
+	return (_tile.object_index == ((_seat == 1) ? obTileP2D : obTileP1D));
+}
+
+function scCmdDeployValid(_cmd, _player)
+{
+	var _tile = scHexTileAt(_cmd.col, _cmd.row);
+	if _tile == noone || !scIsDeployTile(_tile, _cmd.seat) || _tile.occupied == true { return false; }
+	if _cmd.tier < 1 || _cmd.tier > 3 { return false; }
+	var _all = scSelectorUnits();
+	var _units = _all[$ _player.faction];
+	if is_undefined(_units) || array_get_index(_units[_cmd.tier - 1], _cmd.name) < 0 { return false; }
+	var _costs = [1, 3, 5];
+	var _counts = [_player.T1Count, _player.T2Count, _player.T3Count];
+	var _caps = [_player.T1Cap, _player.T2Cap, _player.T3Cap];
+	return (_player.enAv >= _costs[_cmd.tier - 1] && _counts[_cmd.tier - 1] < _caps[_cmd.tier - 1]);
+}
+
+function scCmdRedeployValid(_cmd, _player)
+{
+	var _unit = scUnitByUid(_cmd.unit);
+	var _tile = scHexTileAt(_cmd.col, _cmd.row);
+	if _unit == noone || _tile == noone || _unit.pController != _player { return false; }
+	if !scIsDeployTile(_tile, _cmd.seat) || _tile.occupied == true || _tile.occupier != noone { return false; }
+	return (_unit.tile == "D");
 }

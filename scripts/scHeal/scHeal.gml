@@ -1,6 +1,8 @@
 // Script assets have changed for v2.3.0 see
 // https://help.yoyogames.com/hc/en-us/articles/360005277377 for more information
-function scHeal(healerTier){
+/// Heal this unit with healer (run in the patient's scope). See scCmdHealValid.
+function scHeal(healer){
+	var healerTier = healer.Tier;
 	var healVal = 0;
 	switch (healerTier)
 	{
@@ -16,19 +18,14 @@ function scHeal(healerTier){
 			healVal = scRoll(2, 3);
 		break;
 	}
-	var healerDist = scHexDistance(id, obGameMaster.activePlayer.selectedUnit);
-	if healerDist <= 1 && BHV != MHV && obGameMaster.activePlayer.selectedUnit.healCount > 0 && obGameMaster.activePlayer.selectedUnit.tile != "D"
-	{
-		sfx(snHeal);
-		obGameMaster.activePlayer.selectedUnit.attacks -= 1;
-		obGameMaster.activePlayer.selectedUnit.healCount--;
-		obGameMaster.activePlayer.selectedUnit.state = "attacking";
-		obGameMaster.activePlayer.selectedUnit.image_index = 0;
-		obGameMaster.activePlayer.selectedUnit.alarm[5] = 30;
-		heal = healVal;
-		target = true;
-		alarm[7] = 60;
-		alarm[8] = 30;
-	}
-	else { scUnitSelect(); }
+	sfx(snHeal);
+	healer.attacks -= 1;
+	healer.healCount--;
+	healer.state = "attacking";
+	healer.image_index = 0;
+	healer.alarm[5] = 30;
+	heal = healVal;
+	target = true;
+	alarm[7] = 60;
+	alarm[8] = 30;
 }
