@@ -23,8 +23,8 @@
 ///  - Energy: Tier 3 whenever it can afford one, otherwise it only spends what
 ///    would be wasted next turn (or anything when it needs units or is under
 ///    attack). Picks unit types for their stats and traits and to keep a mix of
-///    ranged units and a healer. Energizes idle units, buys upgrades for the unit
-///    types it fields most, names a Commander.
+///    ranged units and a healer. Energizes idle units, buys an upgrade for the
+///    unit it will deploy next (upgrades go to one unit), names a Commander.
 /// Difficulty (obGameMaster.aiLevel): Easy adds a lot of noise to every score and
 /// barely fears your units; Normal a little noise; Hard plays its best.
 /// An action that was tried and didn't happen isn't tried again that turn, so the
@@ -684,7 +684,17 @@ function scAiDeploy(_ctx)
 		if t == 3 || _urgent || _waste >= _cost || !_canT3 { _tier = t; break; }
 	}
 	if _tier == 0 { return false; }
-	//Which unit of that tier
+	//Which unit of that tier: one whose upgrade is waiting, otherwise its favourite
+	var _pick = scAiUpgradedPick(_me, _units, _tier);
+	if is_undefined(_pick) { _pick = scAiPreferred(_ctx, _units, _tier); }
+	var _c = scHexCol(_tile.x), _r = scHexRow(_tile.x, _tile.y);
+	var _cmd = { type: "deploy", seat: _seat, name: _pick, tier: _tier, col: _c, row: _r };
+	return scCommandValid(_cmd) && scAiTry(_cmd);
+}
+
+/// The unit of a tier the bot would deploy now (scAiTypeScore, with its difficulty noise).
+function scAiPreferred(_ctx, _units, _tier)
+{
 	var _ranged = 0, _healers = 0;
 	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{
@@ -700,36 +710,61 @@ function scAiDeploy(_ctx)
 		var _s = is_struct(_e) ? scAiTypeScore(_e, _ranged, _healers, array_length(_ctx.mine)) : random(1);
 		if _s > _pickScore { _pickScore = _s; _pick = _names[i]; }
 	}
-	var _c = scHexCol(_tile.x), _r = scHexRow(_tile.x, _tile.y);
-	var _cmd = { type: "deploy", seat: _seat, name: _pick, tier: _tier, col: _c, row: _r };
-	return scCommandValid(_cmd) && scAiTry(_cmd);
+	return _pick;
 }
 
-/// Upgrade the unit type it fields most, with energy it isn't keeping for a Tier 3.
+/// The bot's upgrade flags, by tier and selector slot (slot s upgrades _units[tier][s]).
+function scAiUpgradeFlags()
+{
+	static _flags = [["T1AUp", "T1BUp", "T1CUp"], ["T2AUp", "T2BUp"], ["T3AUp", "T3BUp"]];
+	return _flags;
+}
+
+/// A unit of this tier whose upgrade the bot has bought and not used yet, or undefined.
+function scAiUpgradedPick(_me, _units, _tier)
+{
+	var _flags = scAiUpgradeFlags();
+	var _names = _units[_tier - 1];
+	for (var s = 0; s < array_length(_flags[_tier - 1]) && s < array_length(_names); s++)
+	{
+		if scHasUpgrade(_me, _flags[_tier - 1][s]) { return _names[s]; }
+	}
+	return undefined;
+}
+
+/// Upgrade the unit it will deploy next. An upgrade only goes to the next unit of that
+/// type deployed (see the unit Step events), so it buys one for the unit it would pick
+/// in a tier it still has room in, and deploys that unit next (scAiDeploy). Cheapest
+/// tier first, one waiting upgrade per tier, and only with energy that would otherwise
+/// go to waste next turn, so upgrades never cost it a unit or a saved-up Tier 3.
 function scAiUpgrade(_ctx)
 {
 	var _me = _ctx.me;
 	var _all = scSelectorUnits();
 	var _units = _all[$ _me.faction];
 	if is_undefined(_units) { return false; }
-	static _flags = [["T1AUp", "T1BUp", "T1CUp"], ["T2AUp", "T2BUp"], ["T3AUp", "T3BUp"]];
+	if obGameMaster.upgradesOn != true { return false; } //upgrades switched off in the game settings
+	var _flags = scAiUpgradeFlags();
 	static _turns = [8, 10, 12];
 	var _keep = (_me.T3Count < _me.T3Cap && _me.enMa >= 5 && _ctx.intruder == noone) ? 5 : 0;
-	var _best = undefined, _bestN = 0;
+	var _counts = [_me.T1Count, _me.T2Count, _me.T3Count];
+	var _caps = [_me.T1Cap, _me.T2Cap, _me.T3Cap];
+	var _cap = (_me.enTo < _me.enMa) ? _me.enTo + 1 : _me.enTo;
+	var _waste = max(0, _me.enAv + obGameMaster.pCharge - _cap); //energy over next turn's cap
 	for (var t = 0; t < 3; t++)
 	{
-		if _me.turnCount < _turns[t] { continue; }
-		for (var s = 0; s < array_length(_flags[t]) && s < array_length(_units[t]); s++)
-		{
-			var _flag = _flags[t][s];
-			if scHasUpgrade(_me, _flag) || _me.enAv < scUpgradeCost(_flag) { continue; }
-			if _keep > 0 && _me.enAv - scUpgradeCost(_flag) < _keep { continue; } //saving for a Tier 3
-			var _n = 0;
-			for (var i = 0; i < array_length(_ctx.mine); i++) { if _ctx.mine[i].name == _units[t][s] { _n++; } }
-			if _n > _bestN { _bestN = _n; _best = _flag; }
-		}
+		if _me.turnCount < _turns[t] || _counts[t] >= _caps[t] { continue; }
+		if !is_undefined(scAiUpgradedPick(_me, _units, t + 1)) { continue; } //one already waiting
+		var _pick = scAiPreferred(_ctx, _units, t + 1);
+		var _s = array_get_index(_units[t], _pick);
+		if _s < 0 || _s >= array_length(_flags[t]) { continue; }
+		var _flag = _flags[t][_s];
+		var _cost = scUpgradeCost(_flag);
+		if _me.enAv < _cost || _waste < _cost { continue; }
+		if _keep > 0 && _me.enAv - _cost < _keep { continue; } //saving for a Tier 3
+		if scAiTry({ type: "upgrade", seat: _ctx.seat, flag: _flag }) { return true; }
 	}
-	return !is_undefined(_best) && scAiTry({ type: "upgrade", seat: _ctx.seat, flag: _best });
+	return false;
 }
 
 /// Every tile on the map by "col,row".
