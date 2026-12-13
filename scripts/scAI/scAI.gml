@@ -1,17 +1,32 @@
 /// vs AI: a bot plays one seat (obGameMaster.aiPlayer, Player 2 / the Defender).
 /// The bot is just another player: it only acts through scCommand, the same
-/// commands a person's clicks send, so every rule check applies to it too. It
-/// only reacts to enemy units its own units can see (fog of war, see scFog).
+/// commands a person's clicks send, so every rule check applies to it too, and it
+/// only knows about enemy units its own units can see (fog of war, see scFog).
 ///
 /// One action at a time: obGameMaster Step calls scAiStep() every step; the bot
-/// waits for moves and attacks to finish playing, picks the next action, and ends
-/// its turn when it has nothing left to do. Priorities each time:
-///  1. attack a base or a unit in reach (the weakest one)
-///  2. heal a hurt neighbour
-///  3. move a unit one hex along a path towards the nearest enemy it can see, or
-///     the enemy base (ranged units stop two hexes away)
-///  4. name a Commander, deploy units (strongest it can afford), buy upgrades
-///  5. end the turn
+/// waits for moves and attacks to finish playing, then picks its next action and
+/// ends its turn when nothing is worth doing. Each pick works from scores:
+///  - Attacks: expected damage and the chance to kill (using the real damage
+///    rolls, armour and undying), minus the counter-hit a melee defender deals
+///    back, weighted by how valuable each unit is. Hitting a hurt unit scores
+///    higher, so units naturally gang up to finish things off. Base hits score
+///    high, a killing blow on the base highest of all.
+///  - Moves: every tile a unit can reach this turn is scored for how close it is
+///    to the current objective, how much damage the visible enemy could deal to
+///    it next turn (and whether that would kill it), terrain (forest, hills, mud,
+///    bog), staying near friends, and an attack it could make after arriving. The
+///    unit then steps towards the best tile.
+///  - Plan: while its army is weaker than what it can see, the bot gathers at a
+///    rally point instead of trickling in; when it's strong enough it attacks. If
+///    enemies come near its base, everyone defends. Badly hurt units pull back to
+///    a healer or the base; healers follow the army.
+///  - Energy: Tier 3 whenever it can afford one, otherwise it only spends what
+///    would be wasted next turn (or anything when it needs units or is under
+///    attack). Picks unit types for their stats and traits and to keep a mix of
+///    ranged units and a healer. Energizes idle units, buys upgrades for the unit
+///    types it fields most, names a Commander.
+/// Difficulty (obGameMaster.aiLevel): Easy adds a lot of noise to every score and
+/// barely fears your units; Normal a little noise; Hard plays its best.
 /// An action that was tried and didn't happen isn't tried again that turn, so the
 /// bot can't get stuck.
 
@@ -77,6 +92,125 @@ function scAiDraw()
 	draw_set_valign(fa_top);
 }
 
+/// Run a command unless it was already tried this turn. True if it was applied.
+function scAiTry(_cmd)
+{
+	var _key = json_stringify(_cmd);
+	if variable_struct_exists(obGameMaster.aiTried, _key) { return false; }
+	var _tried = obGameMaster.aiTried;
+	_tried[$ _key] = true;
+	return scCommand(_cmd);
+}
+
+/// Difficulty names (1 Easy, 2 Normal, 3 Hard).
+function scAiLevelName(_lvl)
+{
+	var _pt = (obGameMaster.lang == "brazilian");
+	switch (_lvl)
+	{
+		case 1: return _pt ? "Fácil" : "Easy";
+		case 3: return _pt ? "Difícil" : "Hard";
+	}
+	return "Normal";
+}
+
+/// The title screen's difficulty switch under the vs AI button.
+function scAiLevelRect()
+{
+	return [640 - 96, 1030 - 22, 640 + 96, 1030 + 22];
+}
+
+/// Score noise and how much the bot fears losing units, by difficulty.
+function scAiNoise() { static _n = [0, 2.5, 0.6, 0]; return _n[clamp(obGameMaster.aiLevel, 1, 3)]; }
+function scAiCaution() { static _c = [0, 0.3, 0.85, 1]; return _c[clamp(obGameMaster.aiLevel, 1, 3)]; }
+function scAiJitter() { var _n = scAiNoise(); return (_n > 0) ? random_range(-_n, _n) : 0; }
+
+/// What a unit is worth to its side.
+function scAiValue(_u)
+{
+	var _v = _u.Tier * 3 + _u.AV + _u.MHV * 0.5;
+	if _u.healer == true { _v += 2; }
+	if _u.ranged == true { _v += 1; }
+	if _u.commander == true { _v += 6; }
+	return _v;
+}
+
+/// A unit's hit: lowest and highest damage (minimum = Tier, +1 upgraded; if that's
+/// above AV the two swap, as in scAttack).
+function scAiDmgRange(_u)
+{
+	var _min = _u.Tier + ((_u.upTrig == true) ? 1 : 0);
+	return [min(_min, _u.AV), max(_min, _u.AV)];
+}
+
+function scAiArmored(_t) { return variable_instance_exists(_t, "armored") && _t.armored == true; }
+
+/// Expected damage of _u's hit on _t (armour: 2 in 3 chance of 1 less, min 1).
+function scAiExpDmg(_u, _t)
+{
+	var _r = scAiDmgRange(_u);
+	var _arm = scAiArmored(_t);
+	var _sum = 0;
+	for (var d = _r[0]; d <= _r[1]; d++) { _sum += (_arm && d > 1) ? d - 2 / 3 : d; }
+	return _sum / (_r[1] - _r[0] + 1);
+}
+
+/// Chance _u's hit takes _t from _hv to 0.
+function scAiKillChance(_u, _t, _hv)
+{
+	var _r = scAiDmgRange(_u);
+	var _arm = scAiArmored(_t);
+	var _p = 0;
+	for (var d = _r[0]; d <= _r[1]; d++)
+	{
+		if !_arm { if d >= _hv { _p += 1; } }
+		else
+		{
+			if d >= _hv { _p += 1 / 3; }
+			if max(1, d - 1) >= _hv { _p += 2 / 3; }
+		}
+	}
+	_p /= (_r[1] - _r[0] + 1);
+	if variable_instance_exists(_t, "undying") && _t.undying == true && _t.deathCount == 0 { _p *= 0.5; }
+	return _p;
+}
+
+/// Value of a hit that deals _exp with kill chance _kill to _t.
+function scAiHitValue(_t, _exp, _kill)
+{
+	var _val = scAiValue(_t);
+	return _kill * _val + (1 - _kill) * min(_exp, _t.HV) / max(1, _t.MHV) * _val * 0.8;
+}
+
+/// Could _u, standing at (_fx, _fy), hit _t? (_fromD: that spot is in its deploy zone)
+function scAiReachFrom(_u, _fx, _fy, _t, _fromD)
+{
+	if _t == noone { return false; }
+	var _d = scHexDistanceXY(_fx, _fy, _t.x, _t.y);
+	if _u.ranged == true { return (_d > 1 && _d <= scUnitRange(_u) && !_fromD); }
+	return (_d <= 1);
+}
+
+/// Score of _u attacking unit _t: what the hit is worth, minus the counter-hit a
+/// melee defender deals back to a melee attacker.
+function scAiAttackScore(_u, _t)
+{
+	var _score = scAiHitValue(_t, scAiExpDmg(_u, _t), scAiKillChance(_u, _t, _t.HV));
+	if _u.ranged != true && _t.ranged != true
+	{
+		_score -= scAiCaution() * scAiHitValue(_u, scAiExpDmg(_t, _u), scAiKillChance(_t, _u, _u.HV));
+	}
+	if _u.slow == true || _u.cripple == true || _u.wound == true { _score += 0.3; }
+	return _score;
+}
+
+/// Score of _u hitting the enemy base.
+function scAiBaseScore(_u, _base)
+{
+	var _exp = scAiExpDmg(_u, _base);
+	return _exp * 2.5 + scAiKillChance(_u, _base, _base.HV) * 100;
+}
+
 /// Called every step by obGameMaster.
 function scAiStep()
 {
@@ -105,135 +239,398 @@ function scAiStep()
 	scCommand({ type: "endTurn", seat: _seat });
 }
 
-/// Run a command unless it was already tried this turn. True if it was applied.
-function scAiTry(_cmd)
+/// What the bot knows this action: its units, the enemy units it can see, the
+/// bases, the plan and the map.
+function scAiContext(_me, _seat)
 {
-	var _key = json_stringify(_cmd);
-	if variable_struct_exists(obGameMaster.aiTried, _key) { return false; }
-	var _tried = obGameMaster.aiTried;
-	_tried[$ _key] = true;
-	return scCommand(_cmd);
+	var _ctx = {
+		me: _me, seat: _seat, foeSeat: 1 - _seat,
+		base: scSeatBase(_seat), foeBase: scSeatBase(1 - _seat),
+		mine: [], field: [], foes: [], targets: [], map: scAiTileMap(),
+		mode: "attack", objective: noone, rallyX: 0, rallyY: 0, intruder: noone
+	};
+	var _src = [];
+	with (obAbsoluteUnit)
+	{
+		if pController == _me && dying == false
+		{
+			array_push(_ctx.mine, id);
+			if tile != "D" { array_push(_ctx.field, id); }
+			array_push(_src, [x, y, scUnitRange(id)]);
+		}
+	}
+	array_sort(_ctx.mine, function(_a, _b) { return _a.uid - _b.uid; });
+	with (obAbsoluteUnit)
+	{
+		if pController != _me && dying == false && scFogSees(_src, x, y)
+		{
+			array_push(_ctx.foes, id); //everything we can see can threaten us...
+			if tile != "D" { array_push(_ctx.targets, id); } //...but only these can be hit
+		}
+	}
+	//Plan: defend, gather, or attack
+	var _myPow = 0, _foePow = 0;
+	for (var i = 0; i < array_length(_ctx.field); i++) { _myPow += scAiValue(_ctx.field[i]); }
+	for (var i = 0; i < array_length(_ctx.foes); i++)
+	{
+		var _f = _ctx.foes[i];
+		_foePow += scAiValue(_f);
+		if _ctx.base != noone && scHexDistance(_f, _ctx.base) <= 5
+		{
+			if _ctx.intruder == noone || scHexDistance(_f, _ctx.base) < scHexDistance(_ctx.intruder, _ctx.base) { _ctx.intruder = _f; }
+		}
+	}
+	if _ctx.intruder != noone { _ctx.mode = "defend"; _ctx.objective = _ctx.intruder; }
+	else if obGameMaster.aiLevel > 1 && obGameMaster.turnNumber < 40
+		&& (array_length(_ctx.field) < 3 || _myPow < _foePow * 1.3)
+	{
+		_ctx.mode = "gather";
+	}
+	if _ctx.objective == noone { _ctx.objective = _ctx.foeBase; }
+	//Rally point: a third of the way from our base to theirs
+	if _ctx.base != noone && _ctx.foeBase != noone
+	{
+		_ctx.rallyX = lerp(_ctx.base.x, _ctx.foeBase.x, 0.35);
+		_ctx.rallyY = lerp(_ctx.base.y, _ctx.foeBase.y, 0.35);
+	}
+	return _ctx;
 }
 
 /// Take one action. True if something was done.
 function scAiAct(_me, _seat)
 {
-	var _foeSeat = 1 - _seat;
-	var _foeBase = scSeatBase(_foeSeat);
-	var _mine = [];
-	var _src = [];
-	with (obAbsoluteUnit)
-	{
-		if pController == _me && dying == false { array_push(_mine, id); array_push(_src, [x, y, scUnitRange(id)]); }
-	}
-	array_sort(_mine, function(_a, _b) { return _a.uid - _b.uid; });
-	//Enemy units we can see (and could hit: not in their deploy zone)
-	var _foes = [];
-	with (obAbsoluteUnit)
-	{
-		if pController != _me && dying == false && tile != "D" && scFogSees(_src, x, y) { array_push(_foes, id); }
-	}
+	var _ctx = scAiContext(_me, _seat);
+	if scAiBestAttack(_ctx) { return true; }
+	if scAiHeal(_ctx) { return true; }
+	if scAiBestMove(_ctx) { return true; }
+	if scAiEnergize(_ctx) { return true; }
+	if scAiCommander(_ctx) { return true; }
+	if scAiDeploy(_ctx) { return true; }
+	if scAiUpgrade(_ctx) { return true; }
+	return false;
+}
 
-	//1. Attacks: the enemy base first, then the weakest unit in reach
-	for (var i = 0; i < array_length(_mine); i++)
+/// The best attack any unit can make from where it stands, if it's worth it.
+function scAiBestAttack(_ctx)
+{
+	var _best = undefined, _bestScore = 0.25;
+	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{
-		var _u = _mine[i];
-		if _u.attacks < 1 || (_u.tile == "D" && _u.ranged) { continue; }
-		if scAiInReach(_u, _foeBase)
+		var _u = _ctx.mine[i];
+		if _u.attacks < 1 { continue; }
+		var _inD = (_u.tile == "D");
+		if scAiReachFrom(_u, _u.x, _u.y, _ctx.foeBase, _inD)
 		{
-			if scAiTry({ type: "baseAttack", seat: _seat, unit: _u.uid, base: _foeSeat }) { return true; }
+			var _s = scAiBaseScore(_u, _ctx.foeBase) + scAiJitter();
+			if _s > _bestScore { _bestScore = _s; _best = { type: "baseAttack", seat: _ctx.seat, unit: _u.uid, base: _ctx.foeSeat }; }
 		}
-		var _best = noone;
-		for (var j = 0; j < array_length(_foes); j++)
+		for (var j = 0; j < array_length(_ctx.targets); j++)
 		{
-			var _f = _foes[j];
-			if !scAiInReach(_u, _f) { continue; }
-			if _best == noone || _f.HV < _best.HV { _best = _f; }
-		}
-		if _best != noone
-		{
-			if scAiTry({ type: "attack", seat: _seat, unit: _u.uid, target: _best.uid }) { return true; }
+			var _t = _ctx.targets[j];
+			if !scAiReachFrom(_u, _u.x, _u.y, _t, _inD) { continue; }
+			var _s = scAiAttackScore(_u, _t) + scAiJitter();
+			if _s > _bestScore { _bestScore = _s; _best = { type: "attack", seat: _ctx.seat, unit: _u.uid, target: _t.uid }; }
 		}
 	}
+	return !is_undefined(_best) && scAiTry(_best);
+}
 
-	//2. Heals
-	for (var i = 0; i < array_length(_mine); i++)
+/// Heal the most hurt neighbour a healer can reach.
+function scAiHeal(_ctx)
+{
+	var _best = undefined, _bestNeed = 0;
+	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{
-		var _u = _mine[i];
-		if _u.healer != true || _u.attacks < 1 { continue; }
-		for (var j = 0; j < array_length(_mine); j++)
+		var _u = _ctx.mine[i];
+		if _u.healer != true || _u.attacks < 1 || _u.tile == "D" { continue; }
+		for (var j = 0; j < array_length(_ctx.mine); j++)
 		{
-			var _f = _mine[j];
-			if _f == _u || _f.HV >= _f.MHV || scHexDistance(_u, _f) > 1 { continue; }
-			if scAiTry({ type: "heal", seat: _seat, unit: _u.uid, target: _f.uid }) { return true; }
+			var _f = _ctx.mine[j];
+			if _f == _u || _f.tile == "D" || _f.HV >= _f.MHV || scHexDistance(_u, _f) > 1 { continue; }
+			var _need = (_f.MHV - _f.HV) * scAiValue(_f) / max(1, _f.MHV);
+			if _need > _bestNeed { _bestNeed = _need; _best = { type: "heal", seat: _ctx.seat, unit: _u.uid, target: _f.uid }; }
 		}
 	}
+	return !is_undefined(_best) && scAiTry(_best);
+}
 
-	//3. Moves
-	var _map = scAiTileMap();
-	for (var i = 0; i < array_length(_mine); i++)
+/// Damage the visible enemy could deal to _u standing on _tile next turn.
+/// Melee units can step once and hit (2 hexes); ranged units shoot from where they
+/// are (exactly 2 hexes). Nothing can hit into our deploy zone.
+function scAiThreat(_ctx, _u, _tile)
+{
+	if scIsDeployTile(_tile, _ctx.seat) { return 0; }
+	var _dmg = 0;
+	for (var i = 0; i < array_length(_ctx.foes); i++)
 	{
-		var _u = _mine[i];
+		var _f = _ctx.foes[i];
+		var _d = scHexDistance(_f, _tile);
+		var _hits = (_f.ranged == true) ? (_d == 2 && _f.tile != "D") : (_d <= 2);
+		if _hits { _dmg += scAiExpDmg(_f, _u); }
+	}
+	return _dmg;
+}
+
+/// How good it is for _u to end up on _tile, _steps moves from where it is.
+function scAiTileScore(_ctx, _u, _tile, _steps)
+{
+	var _score = 0;
+	var _hurt = (_u.HV <= max(1, _u.MHV / 3)) && _u.MHV > 1;
+	//Objective
+	var _ox, _oy, _w = 1;
+	if _hurt || (_ctx.mode == "gather" && _u.healer != true)
+	{
+		if _hurt
+		{
+			//Pull back: to a healer, or home
+			var _heal = noone;
+			for (var i = 0; i < array_length(_ctx.mine); i++) { var _m = _ctx.mine[i]; if _m.healer == true && _m != _u && _m.tile != "D" { _heal = _m; } }
+			if _heal != noone { _ox = _heal.x; _oy = _heal.y; } else { _ox = _ctx.base.x; _oy = _ctx.base.y; }
+			_w = 1.2;
+		}
+		else { _ox = _ctx.rallyX; _oy = _ctx.rallyY; _w = 0.8; }
+	}
+	else if _u.healer == true && array_length(_ctx.field) > 1
+	{
+		//Healers stay with the army: aim for the friend furthest forward
+		var _front = noone;
+		for (var i = 0; i < array_length(_ctx.field); i++)
+		{
+			var _m = _ctx.field[i];
+			if _m == _u { continue; }
+			if _front == noone || scHexDistance(_m, _ctx.objective) < scHexDistance(_front, _ctx.objective) { _front = _m; }
+		}
+		if _front != noone { _ox = _front.x; _oy = _front.y; } else { _ox = _ctx.objective.x; _oy = _ctx.objective.y; }
+		_w = 0.8;
+	}
+	else { _ox = _ctx.objective.x; _oy = _ctx.objective.y; }
+	var _dObj = scHexDistanceXY(_tile.x, _tile.y, _ox, _oy);
+	if _hurt || _ctx.mode == "gather" { _score -= _w * max(0, _dObj - 1); }
+	else { _score -= _w * max(0, _dObj - ((_u.ranged == true) ? 2 : 1)); }
+	//In attack mode, also close in on enemies we can see
+	if _ctx.mode != "gather" && !_hurt && array_length(_ctx.targets) > 0
+	{
+		var _near = 99;
+		for (var i = 0; i < array_length(_ctx.targets); i++) { _near = min(_near, scHexDistance(_ctx.targets[i], _tile)); }
+		_score -= 0.3 * max(0, _near - ((_u.ranged == true) ? 2 : 1));
+	}
+	//Danger next turn
+	var _threat = scAiThreat(_ctx, _u, _tile);
+	var _death = (_threat >= _u.HV) ? 1 : _threat / max(1, _u.HV);
+	_score -= scAiCaution() * (_hurt ? 2 : 1) * (_death * scAiValue(_u) * 0.6 + _threat * 0.4);
+	//Terrain
+	var _ter = variable_instance_exists(_tile, "terrain") ? _tile.terrain : "none";
+	switch (_ter)
+	{
+		case "forest": _score += 0.8; break;
+		case "forhills": _score += 1.2; break;
+		case "hills": _score += 0.6; break;
+		case "mud": if _u.flying != true { _score -= 0.6; } break;
+		case "bog": if _u.flying != true { _score -= 0.8; } break;
+	}
+	//Friends close by
+	var _friends = 0;
+	for (var i = 0; i < array_length(_ctx.field); i++)
+	{
+		var _m = _ctx.field[i];
+		if _m != _u && scHexDistance(_m, _tile) <= 2 { _friends++; }
+	}
+	_score += 0.4 * min(_friends, 3);
+	//An attack it could still make from there this turn
+	var _canHit = _u.attacks >= 1 && ((_u.ranged == true) ? (_steps == 0) : (_u.moved + _steps <= 1));
+	if _canHit
+	{
+		var _fromD = scIsDeployTile(_tile, _ctx.seat);
+		var _bestHit = 0;
+		if scAiReachFrom(_u, _tile.x, _tile.y, _ctx.foeBase, _fromD) { _bestHit = max(_bestHit, scAiBaseScore(_u, _ctx.foeBase)); }
+		for (var i = 0; i < array_length(_ctx.targets); i++)
+		{
+			var _t = _ctx.targets[i];
+			if scAiReachFrom(_u, _tile.x, _tile.y, _t, _fromD) { _bestHit = max(_bestHit, scAiAttackScore(_u, _t)); }
+		}
+		_score += _bestHit;
+	}
+	return _score;
+}
+
+/// Move the unit that gains the most by moving, one hex towards its best tile.
+function scAiBestMove(_ctx)
+{
+	var _bestGain = 0.3, _bestCmd = undefined;
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
 		if _u.moves < 1 || _u.moving == true { continue; }
-		//A ranged unit that can still shoot something stays put
-		if _u.ranged && _u.attacks >= 1 && scAiCanHitAny(_u, _foes, _foeBase) { continue; }
-		var _goal = scAiNearest(_u, _foes);
-		if _goal == noone { _goal = _foeBase; }
-		var _step = scAiStepTowards(_u, _goal, _map);
-		if is_array(_step)
+		var _c0 = scHexCol(_u.x), _r0 = scHexRow(_u.x, _u.y);
+		var _here = _ctx.map[$ string(_c0) + "," + string(_r0)];
+		if is_undefined(_here) { continue; }
+		var _stay = scAiTileScore(_ctx, _u, _here, 0);
+		//Every tile it can reach with the moves it has left
+		var _depth = min(_u.moves, 3);
+		var _seen = {};
+		_seen[$ string(_c0) + "," + string(_r0)] = true;
+		var _frontier = [[_c0, _r0, undefined]];
+		for (var _step = 1; _step <= _depth; _step++)
 		{
-			if scAiTry({ type: "move", seat: _seat, unit: _u.uid, col: _step[0], row: _step[1] }) { return true; }
+			var _next = [];
+			for (var k = 0; k < array_length(_frontier); k++)
+			{
+				var _n = _frontier[k];
+				var _adj = scAiNeighbours(_n[0], _n[1], _ctx.map);
+				for (var a = 0; a < array_length(_adj); a++)
+				{
+					var _t = _adj[a];
+					var _c = scHexCol(_t.x), _r = scHexRow(_t.x, _t.y);
+					var _key = string(_c) + "," + string(_r);
+					if variable_struct_exists(_seen, _key) { continue; }
+					_seen[$ _key] = true;
+					if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
+					var _first = is_undefined(_n[2]) ? [_c, _r] : _n[2];
+					var _gain = scAiTileScore(_ctx, _u, _t, _step) - _stay + scAiJitter() * 0.5;
+					if _gain > _bestGain
+					{
+						_bestGain = _gain;
+						_bestCmd = { type: "move", seat: _ctx.seat, unit: _u.uid, col: _first[0], row: _first[1] };
+					}
+					array_push(_next, [_c, _r, _first]);
+				}
+			}
+			_frontier = _next;
 		}
 	}
+	return !is_undefined(_bestCmd) && scAiTry(_bestCmd);
+}
 
-	//4. Spend energy: Commander, then units, then upgrades
-	if obGameMaster.commanderOn == true && _me.command == false && _me.enAv >= 3 && obGameMaster.turnNumber >= 25
+/// Energize units with nothing better to do (no enemy close, energy to gain).
+function scAiEnergize(_ctx)
+{
+	var _me = _ctx.me;
+	if _me.enAv >= _me.enMa { return false; }
+	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{
-		var _cmdr = noone;
-		for (var i = 0; i < array_length(_mine); i++)
-		{
-			var _u = _mine[i];
-			if _u.tile == "D" { continue; }
-			if _cmdr == noone || _u.Tier > _cmdr.Tier { _cmdr = _u; }
-		}
-		if _cmdr != noone && scAiTry({ type: "commander", seat: _seat, unit: _cmdr.uid }) { return true; }
-	}
-	if scAiDeploy(_me, _seat, _foeBase) { return true; }
-	static _ups = [["T1AUp", 8], ["T1BUp", 8], ["T1CUp", 8], ["T2AUp", 10], ["T2BUp", 10], ["T3AUp", 12], ["T3BUp", 12]];
-	for (var i = 0; i < array_length(_ups); i++)
-	{
-		if _me.turnCount < _ups[i][1] { continue; }
-		if scAiTry({ type: "upgrade", seat: _seat, flag: _ups[i][0] }) { return true; }
+		var _u = _ctx.mine[i];
+		if _u.energize != true || _u.attacks < 1 || _u.moves < 1 || _u.tile == "D" { continue; }
+		var _close = false;
+		for (var j = 0; j < array_length(_ctx.foes); j++) { if scHexDistance(_ctx.foes[j], _u) <= 3 { _close = true; } }
+		if _close { continue; }
+		if scAiTry({ type: "energize", seat: _ctx.seat, unit: _u.uid }) { return true; }
 	}
 	return false;
 }
 
-/// Can _u attack _target (a unit or base) from where it stands?
-function scAiInReach(_u, _target)
+/// Name the most valuable unit in the field Commander.
+function scAiCommander(_ctx)
 {
-	if _target == noone { return false; }
-	var _d = scHexDistance(_u, _target);
-	if _u.ranged { return (_d > 1 && _d <= scUnitRange(_u) && _u.tile != "D"); }
-	return (_d <= 1);
-}
-
-function scAiCanHitAny(_u, _foes, _base)
-{
-	if scAiInReach(_u, _base) { return true; }
-	for (var j = 0; j < array_length(_foes); j++) { if scAiInReach(_u, _foes[j]) { return true; } }
-	return false;
-}
-
-/// The closest of _list to _u, or noone.
-function scAiNearest(_u, _list)
-{
-	var _best = noone, _bd = 0;
-	for (var j = 0; j < array_length(_list); j++)
+	var _me = _ctx.me;
+	if obGameMaster.commanderOn != true || _me.command == true || _me.enAv < 3 || obGameMaster.turnNumber < 25 { return false; }
+	var _best = noone;
+	for (var i = 0; i < array_length(_ctx.field); i++)
 	{
-		var _d = scHexDistance(_u, _list[j]);
-		if _best == noone || _d < _bd { _best = _list[j]; _bd = _d; }
+		var _u = _ctx.field[i];
+		if _best == noone || scAiValue(_u) > scAiValue(_best) { _best = _u; }
 	}
-	return _best;
+	return _best != noone && scAiTry({ type: "commander", seat: _ctx.seat, unit: _best.uid });
+}
+
+/// How much a unit type (scUnitStats entry) fits the army right now.
+function scAiTypeScore(_e, _ranged, _healers, _army)
+{
+	var _s = _e.AV + _e.HV * 0.6;
+	static _traits = ["armored", "doubleStrike", "flying", "frenzy", "undying", "vampirism", "slow", "cripple", "wound", "energyDrain", "energize", "recycle"];
+	static _worth = [1.5, 1.5, 0.6, 0.5, 0.8, 0.5, 0.5, 0.5, 0.5, 0.6, 0.3, 0.3];
+	for (var i = 0; i < array_length(_traits); i++)
+	{
+		if variable_struct_exists(_e, _traits[i]) && _e[$ _traits[i]] == true { _s += _worth[i]; }
+	}
+	if _e.maxMoves > 1 { _s += 0.6; }
+	if _e.ranged == true { _s += (_ranged < max(1, _army * 0.35)) ? 2 : -1; }
+	if _e.healer == true { _s += (_healers == 0 && _army >= 3) ? 2.5 : -1.5; }
+	return _s + scAiJitter();
+}
+
+/// Deploy a unit if it's a good time: Tier 3 whenever it can, otherwise only
+/// energy that would go to waste next turn, unless it's short of units or under
+/// attack (or on Easy).
+function scAiDeploy(_ctx)
+{
+	var _me = _ctx.me;
+	var _seat = _ctx.seat;
+	var _all = scSelectorUnits();
+	var _units = _all[$ _me.faction];
+	if is_undefined(_units) { return false; }
+	//Where: the free deploy tile nearest the trouble (or the enemy base)
+	var _aim = (_ctx.intruder != noone) ? _ctx.intruder : _ctx.foeBase;
+	var _tileObj = (_seat == 1) ? obTileP2D : obTileP1D;
+	var _tile = noone, _td = 0;
+	with (_tileObj)
+	{
+		if occupied == true || occupier != noone { continue; }
+		var _d = (_aim != noone) ? scHexDistance(id, _aim) : 0;
+		if _tile == noone || _d < _td { _tile = id; _td = _d; }
+	}
+	if _tile == noone { return false; }
+	//How much to spend
+	var _cap = (_me.enTo < _me.enMa) ? _me.enTo + 1 : _me.enTo;
+	var _waste = max(0, _me.enAv + obGameMaster.pCharge - _cap);
+	var _urgent = (_ctx.intruder != noone) || array_length(_ctx.mine) < 3 || obGameMaster.aiLevel == 1;
+	var _counts = [_me.T1Count, _me.T2Count, _me.T3Count];
+	var _caps = [_me.T1Cap, _me.T2Cap, _me.T3Cap];
+	var _costs = [1, 3, 5];
+	var _canT3 = _counts[2] < _caps[2] && _me.enMa >= 5;
+	var _tier = 0;
+	for (var t = 3; t >= 1; t--)
+	{
+		var _cost = _costs[t - 1];
+		if _me.enAv < _cost || _counts[t - 1] >= _caps[t - 1] { continue; }
+		if t == 3 || _urgent || _waste >= _cost || !_canT3 { _tier = t; break; }
+	}
+	if _tier == 0 { return false; }
+	//Which unit of that tier
+	var _ranged = 0, _healers = 0;
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		if _ctx.mine[i].ranged == true { _ranged++; }
+		if _ctx.mine[i].healer == true { _healers++; }
+	}
+	var _stats = scUnitStats();
+	var _names = _units[_tier - 1];
+	var _pick = undefined, _pickScore = -999;
+	for (var i = 0; i < array_length(_names); i++)
+	{
+		var _e = _stats[$ _names[i]];
+		var _s = is_struct(_e) ? scAiTypeScore(_e, _ranged, _healers, array_length(_ctx.mine)) : random(1);
+		if _s > _pickScore { _pickScore = _s; _pick = _names[i]; }
+	}
+	var _c = scHexCol(_tile.x), _r = scHexRow(_tile.x, _tile.y);
+	var _cmd = { type: "deploy", seat: _seat, name: _pick, tier: _tier, col: _c, row: _r };
+	return scCommandValid(_cmd) && scAiTry(_cmd);
+}
+
+/// Upgrade the unit type it fields most, with energy it isn't keeping for a Tier 3.
+function scAiUpgrade(_ctx)
+{
+	var _me = _ctx.me;
+	var _all = scSelectorUnits();
+	var _units = _all[$ _me.faction];
+	if is_undefined(_units) { return false; }
+	static _flags = [["T1AUp", "T1BUp", "T1CUp"], ["T2AUp", "T2BUp"], ["T3AUp", "T3BUp"]];
+	static _turns = [8, 10, 12];
+	var _keep = (_me.T3Count < _me.T3Cap && _me.enMa >= 5 && _ctx.intruder == noone) ? 5 : 0;
+	var _best = undefined, _bestN = 0;
+	for (var t = 0; t < 3; t++)
+	{
+		if _me.turnCount < _turns[t] { continue; }
+		for (var s = 0; s < array_length(_flags[t]) && s < array_length(_units[t]); s++)
+		{
+			var _flag = _flags[t][s];
+			if scHasUpgrade(_me, _flag) || _me.enAv < scUpgradeCost(_flag) { continue; }
+			if _keep > 0 && _me.enAv - scUpgradeCost(_flag) < _keep { continue; } //saving for a Tier 3
+			var _n = 0;
+			for (var i = 0; i < array_length(_ctx.mine); i++) { if _ctx.mine[i].name == _units[t][s] { _n++; } }
+			if _n > _bestN { _bestN = _n; _best = _flag; }
+		}
+	}
+	return !is_undefined(_best) && scAiTry({ type: "upgrade", seat: _ctx.seat, flag: _best });
 }
 
 /// Every tile on the map by "col,row".
@@ -260,74 +657,4 @@ function scAiNeighbours(_c, _r, _map)
 		}
 	}
 	return _out;
-}
-
-/// First hex [col, row] of a path that takes _u to where it can hit _goal (melee:
-/// next to it, ranged: two hexes away), or as close as it can get. undefined if
-/// no move gets it any closer.
-function scAiStepTowards(_u, _goal, _map)
-{
-	if _goal == noone { return undefined; }
-	var _want = _u.ranged ? 2 : 1;
-	var _gx = _goal.x, _gy = _goal.y;
-	var _c0 = scHexCol(_u.x), _r0 = scHexRow(_u.x, _u.y);
-	var _bestScore = abs(scHexDistanceXY(_u.x, _u.y, _gx, _gy) - _want);
-	if _bestScore == 0 { return undefined; }
-	var _bestFirst = undefined;
-	var _bestSteps = 0;
-	//Breadth-first over empty tiles this unit can stand on
-	var _seen = {};
-	_seen[$ string(_c0) + "," + string(_r0)] = true;
-	var _queue = [[_c0, _r0, undefined, 0]];
-	var _head = 0;
-	while (_head < array_length(_queue) && _head < 400)
-	{
-		var _n = _queue[_head]; _head++;
-		var _next = scAiNeighbours(_n[0], _n[1], _map);
-		for (var k = 0; k < array_length(_next); k++)
-		{
-			var _t = _next[k];
-			var _c = scHexCol(_t.x), _r = scHexRow(_t.x, _t.y);
-			var _key = string(_c) + "," + string(_r);
-			if variable_struct_exists(_seen, _key) { continue; }
-			_seen[$ _key] = true;
-			if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
-			var _first = is_undefined(_n[2]) ? [_c, _r] : _n[2];
-			var _steps = _n[3] + 1;
-			var _score = abs(scHexDistanceXY(_t.x, _t.y, _gx, _gy) - _want);
-			if _score < _bestScore || (_score == _bestScore && !is_undefined(_bestFirst) && _steps < _bestSteps)
-			{
-				_bestScore = _score; _bestFirst = _first; _bestSteps = _steps;
-			}
-			array_push(_queue, [_c, _r, _first, _steps]);
-		}
-	}
-	return _bestFirst;
-}
-
-/// Deploy the strongest unit the bot can afford on its free deploy tile closest to
-/// the enemy base. True if one was deployed.
-function scAiDeploy(_me, _seat, _foeBase)
-{
-	var _all = scSelectorUnits();
-	var _units = _all[$ _me.faction];
-	if is_undefined(_units) { return false; }
-	var _tileObj = (_seat == 1) ? obTileP2D : obTileP1D;
-	var _tile = noone, _td = 0;
-	with (_tileObj)
-	{
-		if occupied == true { continue; }
-		var _d = (_foeBase != noone) ? scHexDistance(id, _foeBase) : 0;
-		if _tile == noone || _d < _td { _tile = id; _td = _d; }
-	}
-	if _tile == noone { return false; }
-	var _c = scHexCol(_tile.x), _r = scHexRow(_tile.x, _tile.y);
-	for (var _tier = 3; _tier >= 1; _tier--)
-	{
-		var _names = _units[_tier - 1];
-		var _name = _names[irandom(array_length(_names) - 1)];
-		var _cmd = { type: "deploy", seat: _seat, name: _name, tier: _tier, col: _c, row: _r };
-		if scCommandValid(_cmd) && scAiTry(_cmd) { return true; }
-	}
-	return false;
 }

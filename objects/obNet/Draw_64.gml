@@ -12,6 +12,7 @@ switch (state)
 		{
 			draw_sprite(spVS, 0, 640, 960);
 			draw_text(640, 955, (obGameMaster.lang == "brazilian") ? "vs IA" : "vs AI");
+			draw_text_transformed(640, 1030, "< " + scAiLevelName(obGameMaster.aiLevel) + " >", 0.5, 0.5, 0); //click to change
 			draw_sprite(spVS, 0, 960, 960);
 			draw_text(960, 955, scNetText("button"));
 			draw_sprite(spVS, 0, 1280, 960);
