@@ -68,6 +68,31 @@ function scCampaignLevel()
 				[ [["Raider", 16, 6, "raid"], ["Raider", 16, 7, "midS"]] ]
 			]
 		};
+		//H3, the Orc Stronghold: destroy the stronghold (obOrcStrongholdH3)
+		_levels[$ "rmLevelH3"] = {
+			//Paths end next to your base (at 10, 6)
+			paths: {
+				ridge: [[13, 5], [12, 5], [11, 6]],
+				south: [[15, 7], [14, 6], [13, 7], [12, 7], [11, 7]],
+				north: [[15, 7], [14, 6], [13, 6], [12, 6], [11, 6]],
+				raidN: [[15, 7], [14, 6], [13, 6], [12, 5], [11, 6]],
+				ogre: [[15, 7], [14, 6], [13, 7], [12, 6], [11, 7]],
+				harpyN: [[15, 6], [14, 5], [13, 5], [12, 5], [11, 6]],
+				harpyS: [[14, 8], [13, 8], [12, 7], [11, 7]]
+			},
+			//The Shamans, Centaurs, Troll, Ogre and the other Raider guard (not listed)
+			units: [
+				{ at: [14, 4], behaviour: "path", path: "ridge" }
+			],
+			spawner: obOrcStrongholdH3,
+			spawns: [
+				[ [["Raider", 16, 7, "south"]] ],
+				[ [["Harpy", 15, 9, "harpyS"]], [["Goblin", 16, 7, "south"]], [["Harpy", 16, 6, "harpyN"]] ],
+				[ [["Ogre", 16, 7, "ogre"]] ],
+				[ [["Harpy", 15, 9, "harpyS"]], [["Goblin", 16, 7, "north"]], [["Harpy", 16, 6, "harpyN"]] ],
+				[ [["Raider", 16, 7, "raidN"]] ]
+			]
+		};
 	}
 	var _l = _levels[$ room_get_name(room)];
 	return is_struct(_l) ? _l : undefined;
