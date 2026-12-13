@@ -1,7 +1,7 @@
 // Script assets have changed for v2.3.0 see
 // https://help.yoyogames.com/hc/en-us/articles/360005277377 for more information
 function scRandomPass(){
-	tileType = choose(1, 2);
+	tileType = scRoll(1, 2);
 	if tileType == 1
 	{
 		terrain = "none";
@@ -173,7 +173,7 @@ function scRandomPass(){
 	}
 	if tileType == 2
 	{
-		passType = irandom_range(1, 10);
+		passType = scRoll(1, 10);
 		switch (passType)
 		{
 			case 1:

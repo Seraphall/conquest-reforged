@@ -9,11 +9,11 @@ function scHealNPC(healerTier, unit){
 		break;
 		
 		case 2:
-			healVal = irandom_range(1, 2);
+			healVal = scRoll(1, 2);
 		break;
 		
 		case 3:
-			healVal = irandom_range(2, 3);
+			healVal = scRoll(2, 3);
 		break;
 	}
 	var healerDist = distance_to_object(unit);

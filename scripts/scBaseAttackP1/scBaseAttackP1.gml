@@ -18,31 +18,31 @@ function scBaseAttackP1(unit){
 					case 1:
 						if unit.upTrig == false
 						{
-							HV -= irandom_range(1, unit.AV);
+							HV -= scRoll(1, unit.AV);
 						}
 						else
 						{
-							HV -= irandom_range(2, unit.AV);	
+							HV -= scRoll(2, unit.AV);	
 						}
 						break;
 					case 2:
 						if unit.upTrig == false
 						{
-							HV -= irandom_range(2, unit.AV);
+							HV -= scRoll(2, unit.AV);
 						}
 						else
 						{
-							HV -= irandom_range(3, unit.AV);	
+							HV -= scRoll(3, unit.AV);	
 						}
 						break;
 					case 3:
 						if  unit.upTrig == false
 						{
-							HV -= irandom_range(3, unit.AV);
+							HV -= scRoll(3, unit.AV);
 						}
 						else
 						{
-							HV -= irandom_range(4, unit.AV);	
+							HV -= scRoll(4, unit.AV);	
 						}
 						break;
 				}
@@ -66,13 +66,13 @@ function scBaseAttackP1(unit){
 				switch (unit.Tier)
 				{
 					case 1:
-						HV -= irandom_range(1, unit.AV);
+						HV -= scRoll(1, unit.AV);
 						break;
 					case 2:
-						HV -= irandom_range(2, unit.AV);
+						HV -= scRoll(2, unit.AV);
 						break;
 					case 3:
-						HV -= irandom_range(3, unit.AV);
+						HV -= scRoll(3, unit.AV);
 						break;
 				}
 			}

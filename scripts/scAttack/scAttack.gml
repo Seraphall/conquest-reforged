@@ -4,18 +4,18 @@ function scAttack(attacker){
 	switch (attacker.Tier)
 	{
 		case 1:
-			if attacker.upTrig == false { dam = irandom_range(1, attacker.AV); }
-			else { dam = irandom_range(2, attacker.AV); }
+			if attacker.upTrig == false { dam = scRoll(1, attacker.AV); }
+			else { dam = scRoll(2, attacker.AV); }
 		break;
 		
 		case 2:
-			if attacker.upTrig == false { dam = irandom_range(2, attacker.AV); }
-			else { dam = irandom_range(3, attacker.AV); }
+			if attacker.upTrig == false { dam = scRoll(2, attacker.AV); }
+			else { dam = scRoll(3, attacker.AV); }
 		break;
 		
 		case 3:
-			if attacker.upTrig == false { dam = irandom_range(3, attacker.AV); }
-			else { dam = irandom_range(4, attacker.AV); }
+			if attacker.upTrig == false { dam = scRoll(3, attacker.AV); }
+			else { dam = scRoll(4, attacker.AV); }
 		break;
 	}
 	attackerDist = distance_to_object(attacker);
@@ -174,11 +174,11 @@ function scAttack(attacker){
 				switch (Tier)
 				{
 					case 1:
-						if upTrig == false { attacker.recoil = irandom_range(1, AV); }
-						else { attacker.recoil = irandom_range(2, AV); }
+						if upTrig == false { attacker.recoil = scRoll(1, AV); }
+						else { attacker.recoil = scRoll(2, AV); }
 						if vampirism == true 
 						{ 
-							var bite = irandom_range(1, 2);
+							var bite = scRoll(1, 2);
 							if bite == 1
 							{
 								if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -193,11 +193,11 @@ function scAttack(attacker){
 						}
 						break;
 					case 2:
-						if upTrig == false { attacker.recoil = irandom_range(2, AV); }
-						else { attacker.recoil = irandom_range(3, AV); }
+						if upTrig == false { attacker.recoil = scRoll(2, AV); }
+						else { attacker.recoil = scRoll(3, AV); }
 						if vampirism == true 
 						{ 
-							var bite = irandom_range(1, 2);
+							var bite = scRoll(1, 2);
 							if bite == 1
 							{
 								if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -212,11 +212,11 @@ function scAttack(attacker){
 						}
 						break;
 					case 3:
-						if upTrig == false { attacker.recoil = irandom_range(3, AV); }
-						else { attacker.recoil = irandom_range(4, AV); }
+						if upTrig == false { attacker.recoil = scRoll(3, AV); }
+						else { attacker.recoil = scRoll(4, AV); }
 						if vampirism == true 
 						{ 
-							var bite = irandom_range(1, 2);
+							var bite = scRoll(1, 2);
 							if bite == 1
 							{
 								if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -244,7 +244,7 @@ function scAttack(attacker){
 				alarm[2] = 60;
 				if attacker.vampirism == true 
 				{ 
-					var bite = irandom_range(1, 2);
+					var bite = scRoll(1, 2);
 					if bite == 1
 					{
 						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -276,7 +276,7 @@ function scAttack(attacker){
 				alarm[2] = 60;
 				if attacker.vampirism == true 
 				{ 
-					var bite = irandom_range(1, 2);
+					var bite = scRoll(1, 2);
 					if bite == 1
 					{
 						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -358,11 +358,11 @@ function scAttack(attacker){
 					switch (Tier)
 					{
 						case 1:
-							if upTrig == false { attacker.recoil = irandom_range(1, AV); }
-							else { attacker.recoil = irandom_range(2, AV); }
+							if upTrig == false { attacker.recoil = scRoll(1, AV); }
+							else { attacker.recoil = scRoll(2, AV); }
 							if vampirism == true 
 							{ 
-								var bite = irandom_range(1, 2);
+								var bite = scRoll(1, 2);
 								if bite == 1
 								{
 									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -377,11 +377,11 @@ function scAttack(attacker){
 							}
 							break;
 						case 2:
-							if upTrig == false { attacker.recoil = irandom_range(2, AV); }
-							else { attacker.recoil = irandom_range(3, AV); }
+							if upTrig == false { attacker.recoil = scRoll(2, AV); }
+							else { attacker.recoil = scRoll(3, AV); }
 							if vampirism == true 
 							{ 
-								var bite = irandom_range(1, 2);
+								var bite = scRoll(1, 2);
 								if bite == 1
 								{
 									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -396,11 +396,11 @@ function scAttack(attacker){
 							}
 							break;
 						case 3:
-							if upTrig == false { attacker.recoil = irandom_range(3, AV); }
-							else { attacker.recoil = irandom_range(4, AV); }
+							if upTrig == false { attacker.recoil = scRoll(3, AV); }
+							else { attacker.recoil = scRoll(4, AV); }
 							if vampirism == true 
 							{ 
-								var bite = irandom_range(1, 2);
+								var bite = scRoll(1, 2);
 								if bite == 1
 								{
 									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -428,7 +428,7 @@ function scAttack(attacker){
 					alarm[2] = 60;
 					if attacker.vampirism == true 
 					{ 
-						var bite = irandom_range(1, 2);
+						var bite = scRoll(1, 2);
 						if bite == 1
 						{
 							if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -459,7 +459,7 @@ function scAttack(attacker){
 					alarm[2] = 60;
 					if attacker.vampirism == true 
 					{ 
-						var bite = irandom_range(1, 2);
+						var bite = scRoll(1, 2);
 						if bite == 1
 						{
 							if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -539,11 +539,11 @@ function scAttack(attacker){
 					switch (Tier)
 					{
 						case 1:
-							if upTrig == false { attacker.recoil = irandom_range(1, AV); }
-							else { attacker.recoil = irandom_range(2, AV); }
+							if upTrig == false { attacker.recoil = scRoll(1, AV); }
+							else { attacker.recoil = scRoll(2, AV); }
 							if vampirism == true 
 							{ 
-								var bite = irandom_range(1, 2);
+								var bite = scRoll(1, 2);
 								if bite == 1
 								{
 									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -558,11 +558,11 @@ function scAttack(attacker){
 							}
 							break;
 						case 2:
-							if upTrig == false { attacker.recoil = irandom_range(2, AV); }
-							else { attacker.recoil = irandom_range(3, AV); }
+							if upTrig == false { attacker.recoil = scRoll(2, AV); }
+							else { attacker.recoil = scRoll(3, AV); }
 							if vampirism == true 
 							{ 
-								var bite = irandom_range(1, 2);
+								var bite = scRoll(1, 2);
 								if bite == 1
 								{
 									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -577,11 +577,11 @@ function scAttack(attacker){
 							}
 							break;
 						case 3:
-							if upTrig == false { attacker.recoil = irandom_range(3, AV); }
-							else { attacker.recoil = irandom_range(4, AV); }
+							if upTrig == false { attacker.recoil = scRoll(3, AV); }
+							else { attacker.recoil = scRoll(4, AV); }
 							if vampirism == true 
 							{ 
-								var bite = irandom_range(1, 2);
+								var bite = scRoll(1, 2);
 								if bite == 1
 								{
 									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -609,7 +609,7 @@ function scAttack(attacker){
 					alarm[2] = 60;
 					if attacker.vampirism == true 
 					{ 
-						var bite = irandom_range(1, 2);
+						var bite = scRoll(1, 2);
 						if bite == 1
 						{
 							if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
@@ -640,7 +640,7 @@ function scAttack(attacker){
 					alarm[2] = 60;
 					if attacker.vampirism == true 
 					{ 
-						var bite = irandom_range(1, 2);
+						var bite = scRoll(1, 2);
 						if bite == 1
 						{
 							if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }

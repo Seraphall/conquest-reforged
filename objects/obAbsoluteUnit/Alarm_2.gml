@@ -3,7 +3,7 @@ var block = 0;
 var blocked = false;
 if armored == true
 {
-	block = irandom_range(1, 3);
+	block = scRoll(1, 3);
 	if block != 3 { blocked = true; }
 }
 

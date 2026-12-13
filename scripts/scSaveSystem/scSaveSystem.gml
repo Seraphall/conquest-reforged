@@ -123,6 +123,7 @@ function scCaptureState()
 		version   : SAVE_VERSION,
 		room      : room_get_name(room),
 		turnTime  : global.turnTime,
+		gameRandom: variable_global_exists("gameRandomState") ? global.gameRandomState : undefined,
 		background: undefined,
 		instances : []
 	};
@@ -287,6 +288,7 @@ function scRestoreState(_state)
 
 	//Globals and room visuals
 	if (variable_struct_exists(_state, "turnTime")) { global.turnTime = _state.turnTime; }
+	if (variable_struct_exists(_state, "gameRandom") && is_numeric(_state.gameRandom)) { scRandomSeed(_state.gameRandom); }
 	if (is_string(_state.background))
 	{
 		var _lay = layer_get_id("Background");

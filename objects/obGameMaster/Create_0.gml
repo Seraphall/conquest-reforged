@@ -4,6 +4,10 @@ if instance_number(obGameMaster) > 1 { instance_destroy(self); }
 //Randomize the seed
 randomize();
 
+//Seed the gameplay random generator (see scGameRandom). Online play will
+//replace this with a seed both players share.
+scRandomSeed(irandom(2147483646) + 1);
+
 //Set the cursor
 window_set_cursor(cr_none);
 cursor_sprite = spDefaultCursor;

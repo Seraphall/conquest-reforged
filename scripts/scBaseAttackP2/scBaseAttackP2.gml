@@ -18,31 +18,31 @@ function scBaseAttackP2(){
 					case 1:
 						if obGameMaster.activePlayer.selectedUnit.upTrig == false
 						{
-							HV -= irandom_range(1, obGameMaster.activePlayer.selectedUnit.AV);
+							HV -= scRoll(1, obGameMaster.activePlayer.selectedUnit.AV);
 						}
 						else
 						{
-							HV -= irandom_range(2, obGameMaster.activePlayer.selectedUnit.AV);	
+							HV -= scRoll(2, obGameMaster.activePlayer.selectedUnit.AV);	
 						}
 						break;
 					case 2:
 						if obGameMaster.activePlayer.selectedUnit.upTrig == false
 						{
-							HV -= irandom_range(2, obGameMaster.activePlayer.selectedUnit.AV);
+							HV -= scRoll(2, obGameMaster.activePlayer.selectedUnit.AV);
 						}
 						else
 						{
-							HV -= irandom_range(3, obGameMaster.activePlayer.selectedUnit.AV);	
+							HV -= scRoll(3, obGameMaster.activePlayer.selectedUnit.AV);	
 						}
 						break;
 					case 3:
 						if  obGameMaster.activePlayer.selectedUnit.upTrig == false
 						{
-							HV -= irandom_range(3, obGameMaster.activePlayer.selectedUnit.AV);
+							HV -= scRoll(3, obGameMaster.activePlayer.selectedUnit.AV);
 						}
 						else
 						{
-							HV -= irandom_range(4, obGameMaster.activePlayer.selectedUnit.AV);	
+							HV -= scRoll(4, obGameMaster.activePlayer.selectedUnit.AV);	
 						}
 						break;
 				}
@@ -66,13 +66,13 @@ function scBaseAttackP2(){
 				switch (obGameMaster.activePlayer.selectedUnit.Tier)
 				{
 					case 1:
-						HV -= irandom_range(1, obGameMaster.activePlayer.selectedUnit.AV);
+						HV -= scRoll(1, obGameMaster.activePlayer.selectedUnit.AV);
 						break;
 					case 2:
-						HV -= irandom_range(2, obGameMaster.activePlayer.selectedUnit.AV);
+						HV -= scRoll(2, obGameMaster.activePlayer.selectedUnit.AV);
 						break;
 					case 3:
-						HV -= irandom_range(3, obGameMaster.activePlayer.selectedUnit.AV);
+						HV -= scRoll(3, obGameMaster.activePlayer.selectedUnit.AV);
 						break;
 				}
 			}
