@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"scP1Theme",
+  "%Name":"scPlayerTileDraw",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"scP1Theme",
+  "name":"scPlayerTileDraw",
   "parent":{
-    "name":"Player Themes",
-    "path":"folders/Scripts/Player Themes.yy",
+    "name":"Tile Drawing",
+    "path":"folders/Scripts/Tile Drawing.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

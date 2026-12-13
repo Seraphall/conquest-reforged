@@ -1,8 +1,7 @@
-// Script assets have changed for v2.3.0 see
-// https://help.yoyogames.com/hc/en-us/articles/360005277377 for more information
-function scP2TileDraw()
+/// Give a side's home tile its faction's ground art (one of two variants).
+function scPlayerTileDraw(_player)
 {
-	switch (obPlayer2.faction)
+	switch (_player.faction)
 	{
 		case "Empire":
 			sprite = irandom_range(1, 2);

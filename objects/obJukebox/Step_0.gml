@@ -8,7 +8,7 @@ if obGameMaster.gameType == "SP"
 	if room == rmMission { _track = snStartMenu; }
 	else if room == rmLevelH1 || room == rmLevelH2 || room == rmLevelH3 || room == rmLevelH4 || room == rmLevelH5 || room == rmLevelTemplate
 	{
-		if is_undefined(p1theme) { scP1Theme(obPlayer1.faction); }
+		if is_undefined(p1theme) { scPlayerTheme(obPlayer1); }
 		p2theme = p1theme; //One theme for the whole mission, so turn changes don't fade it out
 		_track = p1theme;
 	}

@@ -8,14 +8,10 @@ function scUnitSelect(){
 		obGameMaster.activePlayer.selectedUnit.selected = false;
 		obGameMaster.activePlayer.selectedUnit = noone; 
 	}
-	if pController == obPlayer1 && obGameMaster.activePlayer == obPlayer1
+	//Only the side whose turn it is can select its own units
+	if pController == obGameMaster.activePlayer && (pController == obPlayer1 || pController == obPlayer2)
 	{
 		selected = true;
-		obPlayer1.selectedUnit = self;
-	}
-	else if pController == obPlayer2 && obGameMaster.activePlayer == obPlayer2
-	{
-		selected = true;
-		obPlayer2.selectedUnit = self;	
+		pController.selectedUnit = self;
 	}
 }
