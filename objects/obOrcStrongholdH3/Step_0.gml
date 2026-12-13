@@ -16,30 +16,4 @@ if HV <= 0 && dead == false
 	room_goto(rmMission);
 }
 
-if obGameMaster.activePlayer == obPlayer2 && myTurn == obNPCTurnTracker.actionTurn && turnTaken == false
-{
-	turnTaken = true;
-	switch (turnCounter)
-	{
-		case 0:
-			alarm[1] = 1;
-		break;
-		
-		case 1:
-			alarm[2] = 1;
-		break;
-		
-		case 2:
-			alarm[3] = 1;
-		break;
-		
-		case 3:
-			alarm[4] = 1;
-		break;
-		
-		case 4:
-			alarm[5] = 1;
-		break;
-	}
-	obNPCTurnTracker.alarm[0] = 30;
-}
+//Its spawns and the enemy turn are run by the campaign director (see scCampaign)

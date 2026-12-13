@@ -2,7 +2,7 @@
 ///
 /// Every unit's starting stats, in one place. A unit object's Create event calls
 /// scApplyUnitStats("Key") instead of setting each stat itself, and campaign copies of
-/// a unit (obGoblinH3A, obRaiderH3B...) use the same entry as the original, so a balance
+/// a unit (obSlasherH4A, obWurmH4B...) use the same entry as the original, so a balance
 /// change is made once here. Each entry holds exactly the variables the Create events
 /// used to set (moves is the moves a unit starts with when deployed).
 ///
