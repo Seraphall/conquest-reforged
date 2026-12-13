@@ -3,7 +3,7 @@ if !scTileClickOwner() { exit; }
 
 if obGameMaster.deployment == true && obGameMaster.activePlayer == obPlayer2 && occupied == false && obGameMaster.activePlayer.deployingUnit != "none"
 {
-	scP2Deploy(obGameMaster.deployTier);	
+	scDeploy(obPlayer2, obGameMaster.deployTier);	
 }
 else if obGameMaster.activePlayer == obPlayer2 && occupied == false && occupier == noone && obGameMaster.activePlayer.deployingUnit == "none"
 {

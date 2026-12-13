@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"scBaseAttackP2",
+  "%Name":"scBaseAttack",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"scBaseAttackP2",
+  "name":"scBaseAttack",
   "parent":{
-    "name":"Attacking",
-    "path":"folders/Scripts/Attacking.yy",
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",
