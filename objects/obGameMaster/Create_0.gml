@@ -32,6 +32,13 @@ handoffOn = true; //Local: show "pass the controls" between turns
 handoff = false; //true while that screen is up
 handoffReady = false; //the click that ended the turn has been let go
 
+//vs AI (see scAI)
+aiPlayer = noone; //the seat the bot plays, noone = no bot
+aiTurn = -1; //the turn the bot last started
+aiTried = {}; //commands it tried this turn
+aiWait = 0; //steps to wait before its next action
+aiBusy = 0; //steps spent waiting for animations
+
 //Set default game parameters
 pHealth = 10;
 pEnergy = 10;

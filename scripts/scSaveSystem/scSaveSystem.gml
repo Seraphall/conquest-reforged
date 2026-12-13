@@ -18,7 +18,7 @@ function __scSaveSkipVars(_objName)
 {
 	switch (_objName)
 	{
-		case "obGameMaster":  return ["sfxVol", "bgmVol", "lang", "confirmAction", "localPlayer", "handoff", "handoffReady", "cursorSprite"];
+		case "obGameMaster":  return ["sfxVol", "bgmVol", "lang", "confirmAction", "localPlayer", "handoff", "handoffReady", "cursorSprite", "aiTurn", "aiTried", "aiWait", "aiBusy"];
 		case "obJukebox":     return ["on"];
 		case "obMusicToggle": return ["bv"];
 		case "obSFXToggle":   return ["sv"];
@@ -300,6 +300,7 @@ function scRestoreState(_state)
 			if (_bg != -1) { layer_background_sprite(_bg, asset_get_index(_state.background)); }
 		}
 	}
+	if (instance_exists(obGameMaster)) { scAiAfterLoad(); }
 	if (instance_exists(obGameMaster) && obGameMaster.activePlayer != noone && instance_exists(obGameMaster.activePlayer))
 	{
 		scSetCursor(obGameMaster.activePlayer.faction);

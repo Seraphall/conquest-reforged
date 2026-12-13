@@ -10,10 +10,12 @@ switch (state)
 	case "off":
 		if room == rmTitleScreen
 		{
-			draw_sprite(spVS, 0, 800, 960);
-			draw_text(800, 955, scNetText("button"));
-			draw_sprite(spVS, 0, 1120, 960);
-			draw_text(1120, 955, scNetText("lanButton"));
+			draw_sprite(spVS, 0, 640, 960);
+			draw_text(640, 955, (obGameMaster.lang == "brazilian") ? "vs IA" : "vs AI");
+			draw_sprite(spVS, 0, 960, 960);
+			draw_text(960, 955, scNetText("button"));
+			draw_sprite(spVS, 0, 1280, 960);
+			draw_text(1280, 955, scNetText("lanButton"));
 		}
 		break;
 	case "creating": case "hosting": case "joining": case "waiting": case "lost": case "nosteam": case "lanmenu":

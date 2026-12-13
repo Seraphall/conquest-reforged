@@ -76,3 +76,13 @@ if handoff && !mouse_check_button(mb_left) { handoffReady = true; }
 
 //Fog of war, once per step for the whole board
 scFogUpdate();
+
+//vs AI: the bot takes its turn
+scAiStep();
+
+//Title screen vs AI button
+if room == rmTitleScreen && mouse_check_button_pressed(mb_left) && instance_exists(obNet) && obNet.state == "off"
+{
+	var _r = scAiButtonRect();
+	if point_in_rectangle(mouse_x, mouse_y, _r[0], _r[1], _r[2], _r[3]) { scAiStart(); }
+}
