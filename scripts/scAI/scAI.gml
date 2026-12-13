@@ -25,8 +25,16 @@
 ///    attack). Picks unit types for their stats and traits and to keep a mix of
 ///    ranged units and a healer. Energizes idle units, buys an upgrade for the
 ///    unit it will deploy next (upgrades go to one unit), names a Commander.
-/// Difficulty (obGameMaster.aiLevel): Easy adds a lot of noise to every score and
-/// barely fears your units; Normal a little noise; Hard plays its best.
+/// Difficulty (obGameMaster.aiLevel), see scAiSkill:
+///  - Easy plays like someone new to the game: a lot of noise in every score, little
+///    fear of your units, spends energy as soon as it has it, never buys upgrades, and
+///    forgets about some of its units each turn.
+///  - Normal plays like an average player: a little noise, gathers before attacking,
+///    and pushes on once its army is clearly stronger than what it can see.
+///  - Hard plays its best: no noise, bold, spends all its energy, pushes as soon as
+///    it's ahead, and names its toughest hitter Commander.
+/// Every level keeps its deploy zone and the tiles just outside it clear, so units
+/// don't pile up at home with no way out (they used to on BetweenHardPlaces).
 /// An action that was tried and didn't happen isn't tried again that turn, so the
 /// bot can't get stuck.
 
@@ -123,7 +131,32 @@ function scAiLevelRect()
 /// Score noise and how much the bot fears losing units, by difficulty.
 /// (The campaign's enemies are bolder and a little erratic.)
 function scAiNoise() { static _n = [0, 2.5, 0.6, 0]; if obGameMaster.gameType == "SP" { return 0.3; } return _n[clamp(obGameMaster.aiLevel, 1, 3)]; }
-function scAiCaution() { static _c = [0, 0.3, 0.4, 0.4]; if obGameMaster.gameType == "SP" { return 0.4; } return _c[clamp(obGameMaster.aiLevel, 1, 3)]; }
+function scAiCaution()
+{
+	if obGameMaster.aiCautionNow >= 0 { return obGameMaster.aiCautionNow; } //set while scoring moves (scAiBestMove)
+	static _c = [0, 0.3, 0.4, 0.15];
+	if obGameMaster.gameType == "SP" { return 0.4; }
+	return _c[clamp(obGameMaster.aiLevel, 1, 3)];
+}
+
+/// The rest of a difficulty level's play style (vs AI only; the campaign's enemies use none).
+///  zonePen: how much a unit dislikes standing in its own deploy zone (doubled when the zone is full)
+///  doorPen: how much it dislikes the tiles just outside the zone while units wait inside
+///  push: once its army is this many times stronger than what it can see, it stops gathering
+///  pushCaution: and its caution is multiplied by this while it pushes
+///  idle: chance each unit sits out a turn (a new player forgetting units)
+function scAiSkill(_key)
+{
+	static _t = {
+		zonePen: [0, 1.5, 1.5, 3],
+		doorPen: [0, 1, 1, 2],
+		push: [0, 0, 1.5, 1.2],
+		pushCaution: [1, 1, 0.5, 0.3],
+		idle: [0, 0.1, 0, 0],
+	};
+	if obGameMaster.gameType == "SP" { return (_key == "pushCaution") ? 1 : 0; }
+	return _t[$ _key][clamp(obGameMaster.aiLevel, 1, 3)];
+}
 function scAiJitter() { var _n = scAiNoise(); return (_n > 0) ? random_range(-_n, _n) : 0; }
 
 /// What a unit is worth to its side.
@@ -313,6 +346,56 @@ function scAiContext(_me, _seat)
 		_ctx.mode = "gather";
 	}
 	if _ctx.objective == noone { _ctx.objective = _ctx.foeBase; }
+	//Pushing: clearly stronger than everything it can see, so stop gathering and be bolder
+	_ctx.caution = scAiCaution();
+	var _push = scAiSkill("push");
+	if _push > 0
+	{
+		var _allPow = 0;
+		for (var i = 0; i < array_length(_ctx.mine); i++) { _allPow += scAiValue(_ctx.mine[i]); }
+		if _ctx.mode == "gather" && _allPow >= _push * max(1, _foePow) && array_length(_ctx.mine) >= 4 { _ctx.mode = "attack"; }
+		if _ctx.mode == "attack" && _myPow >= _push * max(1, _foePow) && array_length(_ctx.field) >= 3 { _ctx.caution *= scAiSkill("pushCaution"); }
+	}
+	//Deploy zone: free tiles, units waiting in it, and the tiles just outside its exits
+	_ctx.zoneFree = 0;
+	_ctx.zoneUnits = 0;
+	_ctx.door = {};
+	for (var i = 0; i < array_length(_ctx.mine); i++) { if _ctx.mine[i].tile == "D" { _ctx.zoneUnits++; } }
+	var _zoneObj = (_seat == 1) ? obTileP2D : obTileP1D;
+	var _zctx = _ctx;
+	with (_zoneObj)
+	{
+		if occupied != true && occupier == noone { _zctx.zoneFree++; }
+		var _adj = scAiNeighbours(scHexCol(x), scHexRow(x, y), _zctx.map);
+		for (var a = 0; a < array_length(_adj); a++)
+		{
+			var _t = _adj[a];
+			if !scIsDeployTile(_t, 0) && !scIsDeployTile(_t, 1) { _zctx.door[$ string(scHexCol(_t.x)) + "," + string(scHexRow(_t.x, _t.y))] = true; }
+		}
+	}
+	//Easy: a new player forgets about some of their units each turn
+	var _idle = scAiSkill("idle");
+	if _idle > 0
+	{
+		var _gm = obGameMaster;
+		if _gm.aiIdleTurn != _gm.turnNumber
+		{
+			_gm.aiIdleTurn = _gm.turnNumber;
+			_gm.aiIdle = {};
+			var _idleSet = _gm.aiIdle;
+			for (var i = 0; i < array_length(_ctx.mine); i++) { if random(1) < _idle { _idleSet[$ string(_ctx.mine[i].uid)] = true; } }
+		}
+		var _keep = [], _keepField = [];
+		for (var i = 0; i < array_length(_ctx.mine); i++)
+		{
+			var _u = _ctx.mine[i];
+			if variable_struct_exists(_gm.aiIdle, string(_u.uid)) { continue; }
+			array_push(_keep, _u);
+			if _u.tile != "D" { array_push(_keepField, _u); }
+		}
+		_ctx.mine = _keep;
+		_ctx.field = _keepField;
+	}
 	//Rally point: a third of the way from our base to theirs
 	if _ctx.base != noone && _ctx.foeBase != noone
 	{
@@ -543,6 +626,14 @@ function scAiTileScore(_ctx, _u, _tile, _steps)
 		}
 		_score += _bestHit;
 	}
+	//Keep the deploy zone and its doorway clear (not while defending the base)
+	if _ctx.mode != "defend"
+	{
+		var _zp = scAiSkill("zonePen");
+		if _zp > 0 && scIsDeployTile(_tile, _ctx.seat) { _score -= _zp * ((_ctx.zoneFree <= 1) ? 2 : 1); }
+		var _dp = scAiSkill("doorPen");
+		if _dp > 0 && _ctx.zoneUnits > 0 && variable_struct_exists(_ctx.door, string(scHexCol(_tile.x)) + "," + string(scHexRow(_tile.x, _tile.y))) { _score -= _dp; }
+	}
 	return _score;
 }
 
@@ -550,6 +641,7 @@ function scAiTileScore(_ctx, _u, _tile, _steps)
 function scAiBestMove(_ctx)
 {
 	var _bestGain = 0.3, _bestCmd = undefined;
+	obGameMaster.aiCautionNow = variable_struct_exists(_ctx, "caution") ? _ctx.caution : -1; //bolder while pushing
 	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{
 		var _u = _ctx.mine[i];
@@ -592,6 +684,7 @@ function scAiBestMove(_ctx)
 			_frontier = _next;
 		}
 	}
+	obGameMaster.aiCautionNow = -1;
 	return !is_undefined(_bestCmd) && scAiTry(_bestCmd);
 }
 
@@ -617,11 +710,19 @@ function scAiCommander(_ctx)
 {
 	var _me = _ctx.me;
 	if obGameMaster.commanderOn != true || _me.command == true || _me.enAv < 3 || obGameMaster.turnNumber < scCommanderTurn(_me) { return false; }
-	var _best = noone;
+	var _best = noone, _bestV = -1;
+	var _hard = (obGameMaster.gameType != "SP" && obGameMaster.aiLevel == 3);
 	for (var i = 0; i < array_length(_ctx.field); i++)
 	{
 		var _u = _ctx.field[i];
-		if _best == noone || scAiValue(_u) > scAiValue(_best) { _best = _u; }
+		var _v = scAiValue(_u);
+		if _hard
+		{
+			//Hard: the unit that gains most from the aura: average hit x health (x2 for double strike)
+			var _r = scAiDmgRange(_u);
+			_v = (_r[0] + _r[1]) / 2 * _u.HV * ((_u.doubleStrike == true) ? 2 : 1) * ((_u.healer == true) ? 1.3 : 1);
+		}
+		if _best == noone || _v > _bestV { _best = _u; _bestV = _v; }
 	}
 	return _best != noone && scAiTry({ type: "commander", seat: _ctx.seat, unit: _best.uid });
 }
@@ -676,7 +777,8 @@ function scAiDeploy(_ctx)
 	//How much to spend
 	var _cap = (_me.enTo < _me.enMa) ? _me.enTo + 1 : _me.enTo;
 	var _waste = max(0, _me.enAv + obGameMaster.pCharge - _cap);
-	var _urgent = (_ctx.intruder != noone) || array_length(_ctx.mine) < 3 || obGameMaster.aiLevel == 1;
+	var _urgent = (_ctx.intruder != noone) || array_length(_ctx.mine) < 3 || obGameMaster.aiLevel == 1
+		|| (obGameMaster.gameType != "SP" && obGameMaster.aiLevel == 3); //Hard spends all its energy
 	var _counts = [_me.T1Count, _me.T2Count, _me.T3Count];
 	var _caps = [_me.T1Cap, _me.T2Cap, _me.T3Cap];
 	var _costs = [1, 3, 5];
@@ -749,6 +851,7 @@ function scAiUpgrade(_ctx)
 	var _units = _all[$ _me.faction];
 	if is_undefined(_units) { return false; }
 	if obGameMaster.upgradesOn != true { return false; } //upgrades switched off in the game settings
+	if obGameMaster.gameType != "SP" && obGameMaster.aiLevel == 1 { return false; } //Easy: a new player doesn't buy upgrades
 	var _flags = scAiUpgradeFlags();
 	static _turns = [8, 10, 12];
 	var _keep = (_me.T3Count < _me.T3Cap && _me.enMa >= 5 && _ctx.intruder == noone) ? 5 : 0;
