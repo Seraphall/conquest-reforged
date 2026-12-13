@@ -11,9 +11,9 @@ if roomType = "menu"
 }
 else if roomType = "briefing"
 {
-	//Below the mission text, above the Start button
-	x = 960;
-	y = 760;
+	//To the right of the Start button (spButtonS is 256px wide, centred at 960, 960)
+	x = 1170;
+	y = 950;
 	sprite_index = spInfo;
 }
 else if roomType = "game"
