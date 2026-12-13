@@ -3,10 +3,6 @@
 function scTurnNPC(level){
 	switch (level)
 	{
-		case rmLevelH2:
-			obOrcCampH2.alarm[0] = 10;
-		break;
-		
 		case rmLevelH3:
 			obOrcStrongholdH3.alarm[0] = 10;
 		break;
