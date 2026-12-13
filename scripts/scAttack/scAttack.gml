@@ -8,7 +8,7 @@
 ///     cripple, wound, energy drain, vampirism) and its damage roll happen then, so a defender
 ///     killed by the attack never strikes back.
 function scAttack(attacker){
-	if attacker.npc == true { attacker.battler = true; }
+	attacker.battler = true; //show the attacker's stats until the exchange is over (Alarm_7)
 	//Damage roll: from the unit's tier (+1 when upgraded) up to its AV
 	dam = scAttackRoll(attacker);
 	attackerDist = scHexDistance(id, attacker);
@@ -55,7 +55,11 @@ function scAttack(attacker){
 /// Strike back at the unit that attacked us (Alarm_9). Runs on the defender.
 function scRetaliate(_foe)
 {
-	if !instance_exists(_foe) || dying == true || _foe.dying == true { exit; }
+	if !instance_exists(_foe) || dying == true || _foe.dying == true
+	{
+		if instance_exists(_foe) { _foe.alarm[7] = 30; } //no strike back after all: the attacker is done
+		exit;
+	}
 	scAttackSound();
 	state = "attacking";
 	image_index = 0;

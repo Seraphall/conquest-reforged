@@ -130,7 +130,7 @@ if selected == true
 	if ranged == true { draw_sprite(spRangedIcon, 0, x + 30, y + 5); }
 	if energyDrain == true && attacks > 0 { draw_sprite(spHealerIconEn, 0, x + 30, y + 5); }
 }
-else if target == true
+else if target == true || battler == true //being attacked, or attacking (enemy units included)
 {
 	//Draw AV
 	if commander == false { draw_sprite(spAttackIcon, 0, x - 15, y + 35); }
