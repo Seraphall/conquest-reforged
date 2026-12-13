@@ -60,11 +60,12 @@ function scCommand(_cmd, _remote = false)
 	if !scCommandValid(_cmd) { return false; }
 	if !_remote { _cmd.turn = obGameMaster.turnNumber; }
 	if scNetOnline() && !_remote { scNetSend(NET.cmd, json_stringify(_cmd)); }
-	//The other player's actions out of sight play without sound
-	global.sfxMuted = _remote && !scCommandSeen(_cmd);
+	var _player = scSeatPlayer(_cmd.seat);
+	//The other player's actions out of sight play without sound (online, and the vs AI bot)
+	var _theirs = _remote || (obGameMaster.localPlayer != noone && _player != obGameMaster.localPlayer);
+	global.sfxMuted = _theirs && !scCommandSeen(_cmd);
 	if !variable_global_exists("commandLog") { global.commandLog = []; }
 	array_push(global.commandLog, _cmd);
-	var _player = scSeatPlayer(_cmd.seat);
 	var _unit = variable_struct_exists(_cmd, "unit") ? scUnitByUid(_cmd.unit) : noone;
 	var _tile = variable_struct_exists(_cmd, "col") ? scHexTileAt(_cmd.col, _cmd.row) : noone;
 	switch (_cmd.type)

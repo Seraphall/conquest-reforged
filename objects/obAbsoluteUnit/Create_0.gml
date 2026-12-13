@@ -56,4 +56,7 @@ depth = -1000;
 //If Player Controller is Player 2, flip sprite
 if pController == obPlayer2 { image_xscale = -1; }
 fogMine = true; //Set by scFogUpdate: one of the viewer's own units
+//Online / vs AI: start hidden, so a unit deployed in the fog isn't drawn before
+//the next fog update (scFogUpdate shows it again if the viewer can see it)
+if obGameMaster.localPlayer != noone { visible = false; }
 uid = scUnitUidNext(); //Match-wide id used by commands (see scCommands)

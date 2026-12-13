@@ -46,11 +46,11 @@ if dying == true && deathRattle == false
 	if obGameMaster.sfxVol > 0 
 	{ 
 		var deathSound = irandom_range(1, 5);
-		if deathSound == 1 { audio_play_sound_on(global.SfxEmitter, snDeath1, false, 7); }
-		else if deathSound == 2 { audio_play_sound_on(global.SfxEmitter, snDeath2, false, 7); }
-		else if deathSound == 3 { audio_play_sound_on(global.SfxEmitter, snDeath3, false, 7); }
-		else if deathSound == 4 { audio_play_sound_on(global.SfxEmitter, snDeath4, false, 7); }
-		else if deathSound == 5 { audio_play_sound_on(global.SfxEmitter, snDeath5, false, 7); }
+		if deathSound == 1 { sfx(snDeath1); }
+		else if deathSound == 2 { sfx(snDeath2); }
+		else if deathSound == 3 { sfx(snDeath3); }
+		else if deathSound == 4 { sfx(snDeath4); }
+		else if deathSound == 5 { sfx(snDeath5); }
 	}	
 }
 
