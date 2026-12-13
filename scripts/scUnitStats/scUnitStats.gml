@@ -90,6 +90,12 @@ function scUnitStats()
 
 		//Campaign
 		_t[$ "MegaWurm"] = { name : "Wurm", Tier : 1, cost : 1, moves : 1, maxMoves : 2, attacks : 1, BAV : 2, AV : 2, BHV : 6, HV : 6, MHV : 6, ranged : false, flying : true, healer : false, doubleStrike : true };
+		//H5 custom undead (Voranthos' guard and the waves' leaders)
+		_t[$ "Revenant"] = { name : "Revenant", Tier : 2, cost : 2, moves : 0, maxMoves : 1, BAV : 4, AV : 4, BHV : 4, HV : 4, MHV : 4, ranged : false, flying : false, healer : false, wound : true };
+		_t[$ "Ghoul"] = { name : "Ghoul", Tier : 2, cost : 2, moves : 0, maxMoves : 1, BAV : 3, AV : 3, BHV : 6, HV : 6, MHV : 6, ranged : false, flying : false, healer : false, slow : true };
+		_t[$ "Necromonger"] = { name : "Necromonger", Tier : 2, cost : 2, moves : 0, maxMoves : 1, BAV : 3, AV : 3, BHV : 5, HV : 5, MHV : 5, ranged : false, flying : false, healer : true, cripple : true };
+		_t[$ "Vigil Knight"] = { name : "Vigil Knight", Tier : 3, cost : 3, moves : 0, maxMoves : 1, BAV : 6, AV : 6, BHV : 9, HV : 9, MHV : 9, ranged : false, flying : false, healer : false, armored : true };
+		_t[$ "Banshee"] = { name : "Banshee", Tier : 2, cost : 2, moves : 0, maxMoves : 1, BAV : 4, AV : 4, BHV : 5, HV : 5, MHV : 5, ranged : false, flying : true, healer : false, energyDrain : true };
 
 		global.unitStats = _t;
 	}

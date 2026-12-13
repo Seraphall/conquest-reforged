@@ -444,6 +444,11 @@
   },
   "name":"Conquest Reforged",
   "resources":[
+    {"id":{"name":"obBanshee","path":"objects/obBanshee/obBanshee.yy",},},
+    {"id":{"name":"obGhoul","path":"objects/obGhoul/obGhoul.yy",},},
+    {"id":{"name":"obNecromonger","path":"objects/obNecromonger/obNecromonger.yy",},},
+    {"id":{"name":"obRevenant","path":"objects/obRevenant/obRevenant.yy",},},
+    {"id":{"name":"obVigilKnight","path":"objects/obVigilKnight/obVigilKnight.yy",},},
     {"id":{"name":"Steamworks","path":"extensions/Steamworks/Steamworks.yy",},},
     {"id":{"name":"fnAudioButtons","path":"fonts/fnAudioButtons/fnAudioButtons.yy",},},
     {"id":{"name":"fnAudioButtons2","path":"fonts/fnAudioButtons2/fnAudioButtons2.yy",},},

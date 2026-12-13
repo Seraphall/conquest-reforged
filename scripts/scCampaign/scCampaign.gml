@@ -6,6 +6,7 @@
 ///      "path":  walk a named path of hexes, hitting anything in reach on the way;
 ///               at the end it keeps hitting what it reaches (usually your base)
 ///      "guard": stay put and hit anything in reach
+///      "hold":  like guard, but never called away (H5's Voranthos)
 ///      "hunt":  go after your weakest, most isolated unit (the vs AI bot's moves)
 ///      "pair":  wait at the building for a partner, then split down the pairLanes
 ///      "wave":  wait at the building (with a path) until a "hunt" unit spawns to
@@ -18,7 +19,8 @@
 ///      "ambush": sit still (in the fog) until one of your units comes within its
 ///               radius (2), then strike and hunt
 ///  - A unit entry can add watch: [c, r], radius: n (for "leash" and "ambush"),
-///    stay: true (a "support" healer that never follows the push out) and
+///    stay: true (a "support" healer that never follows the push out), tend: n
+///    (it only heals friends within n hexes of its post) and
 ///    huntOnSight: true (turns "hunt" as soon as the priority unit is seen).
 ///  - priority: a unit name (Ryelius) every enemy hits first and hunters go for.
 ///  - siegeHex/siegeRadius: while one of your units is that close to the hex, new
@@ -74,6 +76,7 @@ function scCampaignLevel()
 			//order. A turn is a list of units; each unit is a list of options
 			//[type, column, row, path], and the first option whose hex is free is used
 			//(all taken: the nearest free hex within 2, with the first option's orders).
+			//A 5th entry "up" spawns it upgraded (see scCampaignUpgrade).
 			//In place of a path, "guard", "hunt" or "pair" gives the unit that behaviour,
 			//and a list of paths picks one of them at random.
 			spawner: obOrcCampH1,
@@ -210,10 +213,48 @@ function scCampaignLevel()
 				[ [["MegaWurm", 15, 7, "hunt"]] ]
 			]
 		};
-		//H5 isn't built yet: no enemy units or spawns, so the enemy turn just ends
+		//H5, Voranthos: kill Voranthos (Ryelius must survive). Every undead under his
+		//command has Undying; he waits in the north-east corner, walled in by his guard,
+		//while Skeleton and Zombie waves march on your base.
 		_levels[$ "rmLevelH5"] = {
-			paths: {},
-			units: []
+			//Paths end next to your base (at 10, 6)
+			paths: {
+				north: [[14, 5], [13, 5], [12, 5], [11, 6]],
+				middle: [[15, 6], [14, 6], [13, 6], [12, 6], [11, 6]],
+				south: [[17, 7], [16, 7], [15, 8], [14, 8], [13, 8], [12, 7], [11, 7]]
+			},
+			//Only two ground hexes touch Voranthos (the mountains cover the rest):
+			//Necromongers stand on them and heal, Vigil Knights in front of them and
+			//the Banshees on the mountains hit what comes close, then step back.
+			units: [
+				{ at: [18, 4], behaviour: "hold" }, //Voranthos never leaves his corner
+				{ at: [17, 4], behaviour: "support", stay: true, tend: 2 }, //Necromonger
+				{ at: [19, 5], behaviour: "support", stay: true, tend: 2 }, //Necromonger
+				{ at: [16, 4], behaviour: "leash", radius: 2 }, //Vigil Knight
+				{ at: [19, 6], behaviour: "leash", radius: 2 }, //Vigil Knight
+				{ at: [17, 5], behaviour: "leash", radius: 2 }, //Banshee
+				{ at: [18, 5], behaviour: "leash", radius: 2 } //Banshee
+			],
+			undying: true, //every enemy unit has Undying...
+			undyingExcept: ["Voranthos"], //...but him
+			priority: "Ryelius",
+			//Come at Voranthos and his guard closes up around him
+			defend: [obVoranthos],
+			defendRadius: 3,
+			spawner: obVoranthos,
+			//A wave every 2 enemy turns, Skeletons then Zombies, on the 5 plain necrotic
+			//tiles in front of him: plain units on the outside, upgraded ones ("up")
+			//next in, the custom leader in the middle hunting (Ryelius first)
+			spawns: [
+				[ [["Skeleton", 15, 5, "north"]], [["Skeleton", 19, 7, "south"]],
+				  [["Skeleton", 16, 5, "middle", "up"]], [["Skeleton", 18, 6, "middle", "up"]],
+				  [["Revenant", 17, 6, "hunt"]] ],
+				[],
+				[ [["Zombie", 15, 5, "north"]], [["Zombie", 19, 7, "south"]],
+				  [["Zombie", 16, 5, "middle", "up"]], [["Zombie", 18, 6, "middle", "up"]],
+				  [["Ghoul", 17, 6, "hunt"]] ],
+				[]
+			]
 		};
 	}
 	var _l = _levels[$ room_get_name(room)];
@@ -242,6 +283,14 @@ function scCampaignAdopt(_u, _behaviour, _path)
 	_u.aiRadius = 0; //"leash": how far from it (the level's leashRadius if 0)
 	_u.aiStay = false; //"support": never follow the push out
 	_u.aiHuntOnSight = false; //turn "hunt" once the level's priority unit is seen
+	_u.aiTend = 0; //"support": only heal friends this close to its post (0: anyone near)
+	//The level gives every enemy unit Undying (H5: Voranthos' command)
+	var _l = scCampaignLevel();
+	if is_struct(_l) && variable_struct_exists(_l, "undying") && _l.undying == true
+	{
+		var _except = variable_struct_exists(_l, "undyingExcept") ? _l.undyingExcept : [];
+		if !array_contains(_except, _u.name) { _u.undying = true; }
+	}
 }
 
 /// "pair" units wait at their building for a partner, then split one down each of
@@ -316,6 +365,7 @@ function scCampaignRoomStart(_loaded)
 			if variable_struct_exists(_entry, "radius") { aiRadius = _entry.radius; }
 			if variable_struct_exists(_entry, "stay") { aiStay = _entry.stay; }
 			if variable_struct_exists(_entry, "huntOnSight") { aiHuntOnSight = _entry.huntOnSight; }
+			if variable_struct_exists(_entry, "tend") { aiTend = _entry.tend; }
 		}
 	}
 }
@@ -358,11 +408,22 @@ function scCampaignSpawn(_l)
 			//Your units are at the gate: hold it instead
 			_u.aiBehaviour = "leash"; _u.aiWatch = _l.siegeHex; _u.aiRadius = 1;
 		}
+		if array_length(_o) > 4 && _o[4] == "up" { scCampaignUpgrade(_u); }
 		_u.visible = false; //until the fog update says otherwise
 		array_push(_used, _t);
 		array_push(_spawned, _u);
 	}
 	return _spawned;
+}
+
+/// A spawn marked "up": the unit comes upgraded, as if its side had bought the upgrade
+/// (higher minimum damage, the upgraded sprites and the upgrade's ability).
+function scCampaignUpgrade(_u)
+{
+	static _ability = { Skeleton: "recycle", Zombie: "undying", Ghost: "undying", Necromancer: "cripple", Darkrider: "cripple" };
+	_u.upTrig = true;
+	var _a = _ability[$ _u.name];
+	if !is_undefined(_a) { variable_instance_set(_u, _a, true); }
 }
 
 /// Where a spawn goes: [option, tile] for the first option whose hex is free; if
@@ -638,14 +699,16 @@ function scCampaignLeash(_ctx, _l, _u)
 function scCampaignSupport(_ctx, _u)
 {
 	var _follow = noone, _bestNeed = 0;
+	var _stay = variable_instance_exists(_u, "aiStay") && _u.aiStay == true;
+	var _hx = scHexX(_u.aiHome[0]), _hy = scHexY(_u.aiHome[0], _u.aiHome[1]);
 	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{
 		var _f = _ctx.mine[i];
 		if _f == _u || _f.HV >= _f.MHV || scHexDistance(_u, _f) > 4 { continue; }
+		if variable_instance_exists(_u, "aiTend") && _u.aiTend > 0 && scHexDistanceXY(_f.x, _f.y, _hx, _hy) > _u.aiTend { continue; } //only tends its post
 		var _need = _f.MHV - _f.HV;
 		if _need > _bestNeed { _bestNeed = _need; _follow = _f; }
 	}
-	var _stay = variable_instance_exists(_u, "aiStay") && _u.aiStay == true;
 	if _follow == noone && _ctx.foeBase != noone && !_stay
 	{
 		//The friend on the move closest to your base
