@@ -324,11 +324,15 @@ function scBeginLoad(_state)
 	return true;
 }
 
-/// Multiplayer save slot file: vs AI games have their own slots (aiN.json),
-/// Local and online games share saveN.json.
+/// Multiplayer save slot file. Each mode has its own slots, so a Load button only
+/// ever finds a save of the mode you're in: Local VS saveN.json, vs AI aiN.json,
+/// online (Steam) onlineN.json, LAN lanN.json. (The campaign uses campaignN.json.)
 function scMpSaveFile(_slot)
 {
-	return (scAiActive() ? "ai" : "save") + string(_slot) + ".json";
+	var _mode = "save";
+	if scAiActive() { _mode = "ai"; }
+	else if scNetConnected() { _mode = (obNet.transport == "lan") ? "lan" : "online"; }
+	return _mode + string(_slot) + ".json";
 }
 
 /// Write the current game to a file. Returns true on success.
