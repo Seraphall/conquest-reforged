@@ -65,7 +65,11 @@ function scHexDistance(_a, _b)
 /// The tile instance at a hex, or noone
 function scHexTileAt(_c, _r)
 {
-	return instance_position(scHexX(_c), scHexY(_c, _r), obTile);
+	//Nearest tile origin, not instance_position: tile masks overlap their neighbours
+	var _x = scHexX(_c), _y = scHexY(_c, _r);
+	var _t = instance_nearest(_x, _y, obTile);
+	if _t == noone || point_distance(_x, _y, _t.x, _t.y) > 20 { return noone; }
+	return _t;
 }
 
 /// How far a unit can see and shoot, in hexes.
