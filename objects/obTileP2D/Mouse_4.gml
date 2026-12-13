@@ -1,3 +1,6 @@
+//Ignore clicks meant for a unit or for an overlapping neighbour tile
+if !scTileClickOwner() { exit; }
+
 if obGameMaster.deployment == true && obGameMaster.activePlayer == obPlayer2 && occupied == false && obGameMaster.activePlayer.deployingUnit != "none"
 {
 	scP2Deploy(obGameMaster.deployTier);	

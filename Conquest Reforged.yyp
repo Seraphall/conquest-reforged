@@ -1000,6 +1000,7 @@
     {"id":{"name":"scT3S2","path":"scripts/scT3S2/scT3S2.yy",},},
     {"id":{"name":"scT3Up1","path":"scripts/scT3Up1/scT3Up1.yy",},},
     {"id":{"name":"scT3Up2","path":"scripts/scT3Up2/scT3Up2.yy",},},
+    {"id":{"name":"scTileClickOwner","path":"scripts/scTileClickOwner/scTileClickOwner.yy",},},
     {"id":{"name":"scTileCheck","path":"scripts/scTileCheck/scTileCheck.yy",},},
     {"id":{"name":"scTurnNPC","path":"scripts/scTurnNPC/scTurnNPC.yy",},},
     {"id":{"name":"scUnitReset","path":"scripts/scUnitReset/scUnitReset.yy",},},
