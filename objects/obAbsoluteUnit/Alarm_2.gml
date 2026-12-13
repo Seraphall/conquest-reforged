@@ -99,6 +99,6 @@ else
 		}
 	}
 	recoil = 0;
-	if npc == true { alarm[7] = 30; }
+	alarm[7] = 30; //the exchange is over: stop showing the attacker's stats
 }
 attacked = false;
