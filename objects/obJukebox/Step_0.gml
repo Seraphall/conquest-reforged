@@ -1,4 +1,7 @@
 /// @description Tune
+//A decided match handles its own music (fade out, then the victory theme: see scMatchEnd)
+if scMatchEnded() { exit; }
+
 //Campaign: there is no Start button, so gameStart stays false and only currentTrack plays.
 //The briefing plays the map select music; a mission plays the player's faction theme (the song
 //changer picks a new p1theme, which this follows too).
@@ -23,7 +26,7 @@ if obGameMaster.gameType == "SP"
 if on == true
 {
 	//Play Current Track
-	if !audio_is_playing(currentTrack) && gameStart == false
+	if !audio_is_playing(currentTrack) && gameStart == false && room != rmGameOver //(the game over screen plays the victory theme)
 	{
 		audio_play_sound_on(global.BgmEmitter, currentTrack, true, 7);
 	}

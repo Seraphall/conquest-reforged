@@ -26,6 +26,9 @@ if confirmAction != "none"
 	}
 }
 
+//A decided match: let it play out, show the result, move on on a click
+scMatchEndStep();
+
 //Hidden: Ctrl+Shift+S exports the match stats (see scStats)
 scStatsKeys();
 
@@ -51,8 +54,7 @@ if limitTurns == true
 	if turnNumber == turnLimit + 1 && limitTrig == false
 	{ 
 		limitTrig = true;
-		scStatsEnd("none", "turnLimit"); //match stats
-		room_goto(rmGameOver); 
+		scMatchEnd("none", "turnLimit", "gameover", 30); //short pause, banner, then the game over screen
 	}
 }
 

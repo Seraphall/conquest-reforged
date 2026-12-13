@@ -725,7 +725,7 @@ function scCampaignRaid(_ctx, _u)
 /// Called every step by obGameMaster: play the enemy turn.
 function scCampaignStep()
 {
-	if !scCampaignActive() { return; }
+	if !scCampaignActive() || scMatchEnded() { return; }
 	if !scAiReady(obPlayer2, false) { return; }
 	var _gm = obGameMaster;
 	if _gm.aiFresh

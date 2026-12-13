@@ -814,6 +814,7 @@
     {"id":{"name":"scHeal","path":"scripts/scHeal/scHeal.yy",},},
     {"id":{"name":"scHex","path":"scripts/scHex/scHex.yy",},},
     {"id":{"name":"scLevelCleanUp","path":"scripts/scLevelCleanUp/scLevelCleanUp.yy",},},
+    {"id":{"name":"scMatchEnd","path":"scripts/scMatchEnd/scMatchEnd.yy",},},
     {"id":{"name":"scMove","path":"scripts/scMove/scMove.yy",},},
     {"id":{"name":"scMoveSound","path":"scripts/scMoveSound/scMoveSound.yy",},},
     {"id":{"name":"scNet","path":"scripts/scNet/scNet.yy",},},
