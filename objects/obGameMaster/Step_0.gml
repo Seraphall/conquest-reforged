@@ -1,6 +1,15 @@
 ///@desc Track/Set Parameters
 steam_update();
 
+//Online: hide the cursor while this window doesn't have focus (two windows on one PC
+//would otherwise both draw it where the shared mouse is)
+if localPlayer != noone
+{
+	var _cursor = window_has_focus() ? cursorSprite : -1;
+	if cursor_sprite != _cursor { cursor_sprite = _cursor; }
+}
+else if cursor_sprite != cursorSprite { cursor_sprite = cursorSprite; }
+
 //Quit/Restart confirmation: Y (or S for "Sim") / Enter confirms, N / Escape cancels
 if confirmAction != "none"
 {
