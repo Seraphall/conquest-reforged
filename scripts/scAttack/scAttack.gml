@@ -18,10 +18,10 @@ function scAttack(attacker){
 			else { dam = scRoll(4, attacker.AV); }
 		break;
 	}
-	attackerDist = distance_to_object(attacker);
+	attackerDist = scHexDistance(id, attacker);
 	if attacker.ranged == false
 	{
-		if attackerDist <= 55
+		if attackerDist <= 1
 		{
 			if obGameMaster.sfxVol > 0
 			{
@@ -296,7 +296,7 @@ function scAttack(attacker){
 	{
 		if attacker.name == "Spider" && attacker.upTrig == false
 		{
-			if attackerDist > 55 && attackerDist <= 140 && attacker.tile != "D"
+			if attackerDist > 1 && attackerDist <= scUnitRange(attacker) && attacker.tile != "D"
 			{
 				if obGameMaster.sfxVol > 0
 				{
@@ -477,7 +477,7 @@ function scAttack(attacker){
 		}
 		else
 		{
-			if attackerDist > 55 && attackerDist <= 130 && attacker.tile != "D"
+			if attackerDist > 1 && attackerDist <= scUnitRange(attacker) && attacker.tile != "D"
 			{
 				if obGameMaster.sfxVol > 0
 				{

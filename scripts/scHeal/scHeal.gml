@@ -16,8 +16,8 @@ function scHeal(healerTier){
 			healVal = scRoll(2, 3);
 		break;
 	}
-	var healerDist = distance_to_object(obGameMaster.activePlayer.selectedUnit);
-	if healerDist <= 55 && BHV != MHV && obGameMaster.activePlayer.selectedUnit.healCount > 0 && obGameMaster.activePlayer.selectedUnit.tile != "D"
+	var healerDist = scHexDistance(id, obGameMaster.activePlayer.selectedUnit);
+	if healerDist <= 1 && BHV != MHV && obGameMaster.activePlayer.selectedUnit.healCount > 0 && obGameMaster.activePlayer.selectedUnit.tile != "D"
 	{
 		sfx(snHeal);
 		obGameMaster.activePlayer.selectedUnit.attacks -= 1;

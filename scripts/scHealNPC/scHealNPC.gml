@@ -16,8 +16,8 @@ function scHealNPC(healerTier, unit){
 			healVal = scRoll(2, 3);
 		break;
 	}
-	var healerDist = distance_to_object(unit);
-	if healerDist <= 55 && BHV != MHV && unit.healCount > 0 && unit.attacks > 0 && unit.tile != "D"
+	var healerDist = scHexDistance(id, unit);
+	if healerDist <= 1 && BHV != MHV && unit.healCount > 0 && unit.attacks > 0 && unit.tile != "D"
 	{
 		sfx(snHeal);
 		unit.attacks -= 1;
