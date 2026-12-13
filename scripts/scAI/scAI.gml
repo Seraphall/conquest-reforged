@@ -302,6 +302,7 @@ function scAiAct(_me, _seat)
 	var _ctx = scAiContext(_me, _seat);
 	if scAiBestAttack(_ctx) { return true; }
 	if scAiHeal(_ctx) { return true; }
+	if scAiRedeploy(_ctx) { return true; }
 	if scAiBestMove(_ctx) { return true; }
 	if scAiEnergize(_ctx) { return true; }
 	if scAiCommander(_ctx) { return true; }
@@ -329,6 +330,7 @@ function scAiBestAttack(_ctx)
 			var _t = _ctx.targets[j];
 			if !scAiReachFrom(_u, _u.x, _u.y, _t, _inD) { continue; }
 			var _s = scAiAttackScore(_u, _t) + scAiJitter();
+			if _ctx.base != noone && scHexDistance(_t, _ctx.base) <= 2 { _s += 3; } //threatening our base
 			if _s > _bestScore { _bestScore = _s; _best = { type: "attack", seat: _ctx.seat, unit: _u.uid, target: _t.uid }; }
 		}
 	}
@@ -352,6 +354,61 @@ function scAiHeal(_ctx)
 		}
 	}
 	return !is_undefined(_best) && scAiTry(_best);
+}
+
+/// Where a unit wants to head: the rally point while gathering, else its objective.
+function scAiAimXY(_ctx)
+{
+	if _ctx.mode == "gather" { return [_ctx.rallyX, _ctx.rallyY]; }
+	return [_ctx.objective.x, _ctx.objective.y];
+}
+
+/// The free tile just outside the deploy zone that a unit on deploy tile _d could
+/// walk onto, closest to (_ax, _ay); noone if there isn't one.
+function scAiZoneExit(_ctx, _u, _d, _ax, _ay)
+{
+	var _best = noone, _bd = 0;
+	var _adj = scAiNeighbours(scHexCol(_d.x), scHexRow(_d.x, _d.y), _ctx.map);
+	for (var a = 0; a < array_length(_adj); a++)
+	{
+		var _t = _adj[a];
+		if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+		if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
+		var _dist = scHexDistanceXY(_t.x, _t.y, _ax, _ay);
+		if _best == noone || _dist < _bd { _best = _t; _bd = _dist; }
+	}
+	return _best;
+}
+
+/// Units in the deploy zone can only walk out from its edge, so shuffle them
+/// (redeploy is free) onto the edge tile with the best way out. This also keeps
+/// the zone from clogging up with units that can never leave.
+function scAiRedeploy(_ctx)
+{
+	var _aim = scAiAimXY(_ctx);
+	var _tileObj = (_ctx.seat == 1) ? obTileP2D : obTileP1D;
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if _u.tile != "D" || _u.moving == true { continue; }
+		var _c0 = scHexCol(_u.x), _r0 = scHexRow(_u.x, _u.y);
+		var _here = _ctx.map[$ string(_c0) + "," + string(_r0)];
+		if is_undefined(_here) { continue; }
+		var _hereExit = scAiZoneExit(_ctx, _u, _here, _aim[0], _aim[1]);
+		var _hereScore = (_hereExit == noone) ? 999 : scHexDistanceXY(_hereExit.x, _hereExit.y, _aim[0], _aim[1]);
+		var _best = noone, _bestScore = _hereScore;
+		with (_tileObj)
+		{
+			if id == _here || occupied == true || occupier != noone { continue; }
+			var _exit = scAiZoneExit(_ctx, _u, id, _aim[0], _aim[1]);
+			if _exit == noone { continue; }
+			var _s = scHexDistanceXY(_exit.x, _exit.y, _aim[0], _aim[1]);
+			if _s < _bestScore - 0.5 { _best = id; _bestScore = _s; }
+		}
+		if _best == noone { continue; }
+		if scAiTry({ type: "redeploy", seat: _ctx.seat, unit: _u.uid, col: scHexCol(_best.x), row: scHexRow(_best.x, _best.y) }) { return true; }
+	}
+	return false;
 }
 
 /// Damage the visible enemy could deal to _u standing on _tile next turn.
@@ -562,11 +619,21 @@ function scAiDeploy(_ctx)
 	//Where: the free deploy tile nearest the trouble (or the enemy base)
 	var _aim = (_ctx.intruder != noone) ? _ctx.intruder : _ctx.foeBase;
 	var _tileObj = (_seat == 1) ? obTileP2D : obTileP1D;
+	//(edge tiles with a free way out first, so new units aren't boxed in)
 	var _tile = noone, _td = 0;
+	var _ctxRef = _ctx;
 	with (_tileObj)
 	{
 		if occupied == true || occupier != noone { continue; }
 		var _d = (_aim != noone) ? scHexDistance(id, _aim) : 0;
+		var _out = false;
+		var _adj = scAiNeighbours(scHexCol(x), scHexRow(x, y), _ctxRef.map);
+		for (var a = 0; a < array_length(_adj); a++)
+		{
+			var _t = _adj[a];
+			if !scIsDeployTile(_t, 0) && !scIsDeployTile(_t, 1) && _t.occupied != true && _t.occupier == noone { _out = true; }
+		}
+		if !_out { _d += 50; }
 		if _tile == noone || _d < _td { _tile = id; _td = _d; }
 	}
 	if _tile == noone { return false; }
