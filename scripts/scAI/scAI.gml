@@ -280,10 +280,35 @@ function scAiReady(_me, _needBases)
 	}
 	if _gm.aiWait > 0 { _gm.aiWait--; return false; }
 	var _busy = false;
-	with (obAbsoluteUnit) { if moving == true || target == true || state != "idle" { _busy = true; } }
-	if _busy && _gm.aiBusy < 600 { _gm.aiBusy++; return false; }
+	with (obAbsoluteUnit) { if dying == false && (moving == true || target == true || state != "idle") { _busy = true; } }
+	if _busy && _gm.aiBusy < 240 { _gm.aiBusy++; return false; }
+	if _busy { scAiUnstick(); } //4 seconds and still busy: something is stuck, don't wait on it every action
 	_gm.aiBusy = 0;
 	return true;
+}
+
+/// A unit has looked busy (moving, targeted or not idle) for 4 seconds: report it in
+/// the Output window and in ai_stuck.txt in the save folder, then settle it so the bot
+/// (and the end-turn button) stop waiting for it.
+function scAiUnstick()
+{
+	var _lines = "";
+	with (obAbsoluteUnit)
+	{
+		if dying == true || (moving == false && target == false && state == "idle") { continue; }
+		var _line = "turn " + string(obGameMaster.turnNumber) + " " + name + " uid " + string(uid)
+			+ " seat " + string(scSeat(pController)) + " hex " + string(scHexCol(x)) + "," + string(scHexRow(x, y))
+			+ " state=" + string(state) + " moving=" + string(moving) + " target=" + string(target)
+			+ " visible=" + string(visible) + " alarms=" + string([alarm[2], alarm[3], alarm[5], alarm[6], alarm[7], alarm[9]]);
+		show_debug_message("[AI stuck] " + _line);
+		_lines += _line + "\n";
+		if moving == true && alarm[6] < 0 { x = destX; y = destY; moving = false; speed = 0; }
+		if moving == false && alarm[3] < 0 && alarm[5] < 0 && alarm[6] < 0 && alarm[9] < 0 { state = "idle"; }
+		if target == true && alarm[2] < 0 && alarm[7] < 0 && alarm[9] < 0 { target = false; battler = false; }
+	}
+	if _lines == "" { exit; }
+	var _f = file_text_open_append("ai_stuck.txt");
+	if _f >= 0 { file_text_write_string(_f, _lines); file_text_close(_f); }
 }
 
 /// Called every step by obGameMaster.
