@@ -11,6 +11,7 @@ scRandomSeed(irandom(2147483646) + 1);
 //Set the cursor
 window_set_cursor(cr_none);
 cursor_sprite = spDefaultCursor;
+cursorSprite = spDefaultCursor; //the cursor to show while the window has focus (scSetCursor)
 
 //Register current room
 gmRoom = room;

@@ -18,7 +18,7 @@ function __scSaveSkipVars(_objName)
 {
 	switch (_objName)
 	{
-		case "obGameMaster":  return ["sfxVol", "bgmVol", "lang", "confirmAction", "localPlayer", "handoff", "handoffReady"];
+		case "obGameMaster":  return ["sfxVol", "bgmVol", "lang", "confirmAction", "localPlayer", "handoff", "handoffReady", "cursorSprite"];
 		case "obJukebox":     return ["on"];
 		case "obMusicToggle": return ["bv"];
 		case "obSFXToggle":   return ["sv"];
