@@ -327,7 +327,7 @@ function scMatchStartClick()
 /// The title screen's Online (Steam) and LAN buttons: left, top, right, bottom.
 function scNetButtonRect(_lan = false)
 {
-	var _x = _lan ? 1120 : 800;
+	var _x = _lan ? 1280 : 960; //(vs AI is at 640, see scAiButtonRect)
 	return [_x - 96, 960 - 32, _x + 96, 960 + 32];
 }
 

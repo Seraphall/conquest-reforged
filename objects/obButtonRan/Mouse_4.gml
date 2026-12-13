@@ -4,6 +4,7 @@ scRandomFaction(obGameMaster.activePlayer);
 if obGameMaster.activePlayer == obPlayer1
 { 
 	with(obJukebox) { scPlayerTheme(obPlayer1); }
+	if scAiPicksDefender() { exit; } //vs AI: the bot picks the Defender
 	obGameMaster.activePlayer = obPlayer2;
 }
 else if obGameMaster.activePlayer == obPlayer2

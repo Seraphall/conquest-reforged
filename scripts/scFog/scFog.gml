@@ -55,6 +55,8 @@ function scInputLocked()
 	if obGameMaster.handoff { return true; }
 	//Online: the board is yours only on your turn
 	if scNetOnline() && obGameMaster.activePlayer != obGameMaster.localPlayer { return true; }
+	//vs AI: hands off while the bot plays
+	if scAiActive() && obGameMaster.activePlayer == obGameMaster.aiPlayer { return true; }
 	return false;
 }
 

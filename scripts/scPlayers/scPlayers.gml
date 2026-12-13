@@ -353,6 +353,7 @@ function scChooseFaction()
 	with (obJukebox) { scPlayerTheme(_player); }
 	if _player == obPlayer1
 	{
+		if scAiPicksDefender() { return; } //vs AI: the bot picks the Defender
 		obGameMaster.activePlayer = obPlayer2;
 		scMenuUi("menu", "menu");
 		room_goto(rmStartMenu);

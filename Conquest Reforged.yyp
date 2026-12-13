@@ -862,6 +862,7 @@
     {"id":{"name":"rmTitleScreen","path":"rooms/rmTitleScreen/rmTitleScreen.yy",},},
     {"id":{"name":"rmTowerShowcase","path":"rooms/rmTowerShowcase/rmTowerShowcase.yy",},},
     {"id":{"name":"rmZigguratShowcase","path":"rooms/rmZigguratShowcase/rmZigguratShowcase.yy",},},
+    {"id":{"name":"scAI","path":"scripts/scAI/scAI.yy",},},
     {"id":{"name":"scAttack","path":"scripts/scAttack/scAttack.yy",},},
     {"id":{"name":"scAttackNPC","path":"scripts/scAttackNPC/scAttackNPC.yy",},},
     {"id":{"name":"scBaseAttack","path":"scripts/scBaseAttack/scBaseAttack.yy",},},

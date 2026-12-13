@@ -523,3 +523,4 @@ if confirmAction != "none"
 
 //Local multiplayer: hide the board between turns
 scHandoffDraw();
+scAiDraw();
