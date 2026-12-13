@@ -384,11 +384,11 @@ function scNetGuestPicked()
 	return true;
 }
 
-/// Load buttons: always offline; online only the host, on the VS setup screen
+/// Load buttons: always offline (Local VS and vs AI); online only the host, on the VS setup screen
 /// (the loaded game is then sent to the guest, see obGameMaster Room Start).
 function scNetCanLoad()
 {
-	if obGameMaster.localPlayer == noone { return true; }
+	if obGameMaster.localPlayer == noone || scAiActive() { return true; } //vs AI has a local seat too
 	return instance_exists(obNet) && obNet.state == "setup" && room == rmStartMenu && obGameMaster.localPlayer == obPlayer1;
 }
 
