@@ -30,7 +30,7 @@ function scBaseClick(_owner)
 				if !steam_get_achievement("HOLDING_OUT_FOR_A_HERO") steam_set_achievement("HOLDING_OUT_FOR_A_HERO");
 			}
 		}
-		else if _owner.command == false && _owner.enAv < 3 && obGameMaster.turnNumber >= 25
+		else if _owner.command == false && _owner.enAv < 3 && obGameMaster.turnNumber >= scCommanderTurn(_owner)
 		{
 			sfx(snError, 0);
 		}
@@ -296,7 +296,7 @@ function scBaseDraw(_owner)
 
 	draw_self();
 
-	if _owner.command == false && obGameMaster.turnNumber >= 25 && obGameMaster.commanderOn == true
+	if _owner.command == false && obGameMaster.turnNumber >= scCommanderTurn(_owner) && obGameMaster.commanderOn == true
 	{
 		if _owner.enAv >= 3 { draw_sprite(spCommanderUp, 0, x, y + 40); }
 		else { draw_sprite(spCommanderUpG, 0, x, y + 40); }
@@ -366,4 +366,13 @@ function scChooseFaction()
 		scMenuUi("game", "game");
 		room_goto(rmAroundTheMountain);
 	}
+}
+
+/// First turn number on which _player can name a Commander. Player 1 can from turn 25 (their 13th
+/// turn). Outside the campaign, Player 2 can from turn 24 (their 12th), one turn before Player 1,
+/// to offset the first-move advantage.
+function scCommanderTurn(_player)
+{
+	if obGameMaster.gameType != "SP" && _player == obPlayer2 { return 24; }
+	return 25;
 }

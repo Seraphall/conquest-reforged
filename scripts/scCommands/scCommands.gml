@@ -134,7 +134,7 @@ function scCommandValid(_cmd)
 			return (_cmd.base != _cmd.seat && _unit.attacks >= 1);
 		case "commander":
 			if _unit == noone || _unit.pController != _player { return false; }
-			return (obGameMaster.commanderOn == true && _player.command == false && _player.enAv >= 3 && obGameMaster.turnNumber >= 25 && _unit.tile != "D");
+			return (obGameMaster.commanderOn == true && _player.command == false && _player.enAv >= 3 && obGameMaster.turnNumber >= scCommanderTurn(_player) && _unit.tile != "D");
 		case "upgrade":
 			var _cost = scUpgradeCost(_cmd.flag);
 			return (_cost > 0 && scHasUpgrade(_player, _cmd.flag) == false && _player.enAv >= _cost);

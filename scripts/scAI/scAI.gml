@@ -613,7 +613,7 @@ function scAiEnergize(_ctx)
 function scAiCommander(_ctx)
 {
 	var _me = _ctx.me;
-	if obGameMaster.commanderOn != true || _me.command == true || _me.enAv < 3 || obGameMaster.turnNumber < 25 { return false; }
+	if obGameMaster.commanderOn != true || _me.command == true || _me.enAv < 3 || obGameMaster.turnNumber < scCommanderTurn(_me) { return false; }
 	var _best = noone;
 	for (var i = 0; i < array_length(_ctx.field); i++)
 	{
