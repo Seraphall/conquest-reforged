@@ -15,8 +15,9 @@ p1theme = undefined;
 p2theme = undefined;
 
 //Create Audio Emitters
-global.SfxEmitter = audio_emitter_create();
-global.BgmEmitter = audio_emitter_create();
+//(Reused after a restart instead of leaking new ones)
+if !variable_global_exists("SfxEmitter") || !audio_emitter_exists(global.SfxEmitter) { global.SfxEmitter = audio_emitter_create(); }
+if !variable_global_exists("BgmEmitter") || !audio_emitter_exists(global.BgmEmitter) { global.BgmEmitter = audio_emitter_create(); }
 
 //Play the title theme
 audio_play_sound_on(global.BgmEmitter, snTitle, true, 7);

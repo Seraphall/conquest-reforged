@@ -10,7 +10,7 @@ if obGameMaster.turnNumber >= 1 && room != rmInfoScreen
 		}
 	
 		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter,snSave, false, 7); }
-		game_save("Save3");
+		scSaveGame("save3.json");
 	}
 	else
 	{
@@ -23,7 +23,7 @@ if obGameMaster.turnNumber >= 1 && room != rmInfoScreen
 			}
 	
 			if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter,snSave, false, 7); }
-			game_save("Campaign3");
+			scSaveGame("campaign3.json");
 		}
 	}
 }
