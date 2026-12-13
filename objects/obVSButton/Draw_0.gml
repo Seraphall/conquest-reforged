@@ -1,4 +1,4 @@
-var lang = steam_current_game_language();
+var lang = obGameMaster.lang; //Normalized in obGameMaster Create
 draw_self();
 draw_set_font(fnMenu);
 draw_set_valign(fa_middle);
