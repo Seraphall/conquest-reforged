@@ -468,7 +468,9 @@ function scAiTileScore(_ctx, _u, _tile, _steps)
 			//Pull back: to a healer, or home
 			var _heal = noone;
 			for (var i = 0; i < array_length(_ctx.mine); i++) { var _m = _ctx.mine[i]; if _m.healer == true && _m != _u && _m.tile != "D" { _heal = _m; } }
-			if _heal != noone { _ox = _heal.x; _oy = _heal.y; } else { _ox = _ctx.base.x; _oy = _ctx.base.y; }
+			if _heal != noone { _ox = _heal.x; _oy = _heal.y; }
+			else if _ctx.base != noone { _ox = _ctx.base.x; _oy = _ctx.base.y; }
+			else { _ox = _u.x; _oy = _u.y; } //campaign: no base to fall back to
 			_w = 1.2;
 		}
 		else { _ox = _ctx.rallyX; _oy = _ctx.rallyY; _w = 0.8; }

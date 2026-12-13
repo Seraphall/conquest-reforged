@@ -6,7 +6,15 @@
 ///      "path":  walk a named path of hexes, hitting anything in reach on the way;
 ///               at the end it keeps hitting what it reaches (usually your base)
 ///      "guard": stay put and hit anything in reach
-///      "hunt":  go after your units like the vs AI bot does
+///      "hunt":  go after your weakest, most isolated unit (the vs AI bot's moves)
+///      "pair":  wait at the building for a partner, then split down the pairLanes
+///      "wave":  wait at the building (with a path) until a "hunt" unit spawns to
+///               lead it, or waveWait turns pass, then walk the path
+///      "raid":  walk a path, but turn aside for a soft target within 2 hexes
+///               (a ranged unit, a wounded unit, or your base when unguarded)
+///      "leash": hit anything within leashRadius of its post, then go back to it
+///      "support": a healer that follows the push one hex behind and heals
+///  - Buildings listed in defend call nearby waiting units to whoever hits them.
 ///  - On the enemy turn the director plays them one action at a time through
 ///    scCommand, the same commands (and rules) a player uses, then ends the turn.
 ///    It reuses the vs AI bot's attack and move scoring (see scAI).
@@ -64,20 +72,29 @@ function scCampaignLevel()
 				south: [[12, 8], [11, 8], [11, 7]],
 				midN: [[15, 6], [14, 5], [13, 6], [12, 5], [11, 6]],
 				midS: [[15, 7], [14, 7], [13, 7], [12, 7], [11, 7]],
-				raid: [[15, 6], [14, 5], [13, 6], [12, 6], [11, 6]],
 				harpyN: [[18, 4], [17, 4], [16, 4], [15, 5], [14, 4], [13, 4], [12, 4], [11, 5], [11, 6]],
 				harpyS: [[18, 8], [17, 9], [16, 8], [15, 9], [14, 8], [13, 9], [12, 8], [11, 8], [11, 7]]
 			},
-			//The Centaurs, Shaman and Raider around the camp guard (not listed)
+			//The flank Goblins on the hills charge your base from both sides; the
+			//Raider counter-attacks near the buildings; the Shaman supports the push.
+			//The Centaurs hold their posts (not listed: guard).
 			units: [
 				{ at: [13, 4], behaviour: "path", path: "north" },
-				{ at: [13, 9], behaviour: "path", path: "south" }
+				{ at: [13, 9], behaviour: "path", path: "south" },
+				{ at: [16, 5], behaviour: "leash" },
+				{ at: [17, 5], behaviour: "support" }
 			],
+			leashRadius: 3,
+			waveWait: 2,
+			//Hit one of these and the waiting orcs within defendRadius come for you
+			defend: [obOrcCampH2, obOrcBarracksH2],
+			defendRadius: 3,
 			spawner: obOrcCampH2,
+			//Goblin pairs wait for the Raider, then push together behind it
 			spawns: [
-				[ [["Goblin", 16, 6, "midN"]], [["Goblin", 16, 7, "midS"]] ],
-				[ [["Harpy", 18, 5, "harpyN"]], [["Harpy", 18, 7, "harpyS"]] ],
-				[ [["Raider", 16, 6, "raid"], ["Raider", 16, 7, "midS"]] ]
+				[ [["Goblin", 16, 6, "wave:midN"]], [["Goblin", 16, 7, "wave:midS"]] ],
+				[ [["Harpy", 18, 5, "raid:harpyN"]], [["Harpy", 18, 7, "raid:harpyS"]] ],
+				[ [["Raider", 16, 6, "hunt"], ["Raider", 16, 7, "hunt"]] ]
 			]
 		};
 		//H3, the Orc Stronghold: destroy the stronghold (obOrcStrongholdH3)
@@ -168,7 +185,9 @@ function scCampaignAdopt(_u, _behaviour, _path)
 	_u.aiBehaviour = _behaviour;
 	_u.aiPath = _path;
 	_u.aiStep = 0; //next waypoint on the path
-	_u.aiWaited = 0; //enemy turns spent waiting ("pair")
+	_u.aiWaited = 0; //enemy turns spent waiting ("pair", "wave")
+	_u.aiHome = [scHexCol(_u.x), scHexRow(_u.x, _u.y)]; //its post ("leash", "support")
+	_u.aiStepped = -1; //the enemy turn it last took a one-step move on
 }
 
 /// "pair" units wait at their building for a partner, then split one down each of
@@ -233,15 +252,16 @@ function scCampaignRoomStart(_loaded)
 	}
 }
 
-/// Spawn this enemy turn's units, if the spawner still stands.
+/// Spawn this enemy turn's units, if the spawner still stands. Returns the new units.
 function scCampaignSpawn(_l)
 {
-	if !variable_struct_exists(_l, "spawns") || array_length(_l.spawns) == 0 { return; }
-	if !instance_exists(_l.spawner) { return; }
+	if !variable_struct_exists(_l, "spawns") || array_length(_l.spawns) == 0 { return []; }
+	if !instance_exists(_l.spawner) { return []; }
 	var _b = instance_find(_l.spawner, 0);
-	if variable_instance_exists(_b, "dead") && _b.dead == true { return; }
+	if variable_instance_exists(_b, "dead") && _b.dead == true { return []; }
 	var _turn = _l.spawns[obGameMaster.campTurn mod array_length(_l.spawns)];
 	var _used = [];
+	var _spawned = [];
 	for (var g = 0; g < array_length(_turn); g++)
 	{
 		var _opts = _turn[g];
@@ -256,13 +276,191 @@ function scCampaignSpawn(_l)
 			var _u = instance_create_depth(_t.x, _t.y, 0, _obj);
 			var _how = _o[3];
 			if is_array(_how) { _how = _how[scRoll(0, array_length(_how) - 1)]; } //one of several paths
-			if _how == "guard" || _how == "hunt" || _how == "pair" { scCampaignAdopt(_u, _how, ""); }
+			var _colon = string_pos(":", _how);
+			if _colon > 0 { scCampaignAdopt(_u, string_copy(_how, 1, _colon - 1), string_delete(_how, 1, _colon)); } //"wave:midN"
+			else if _how == "guard" || _how == "hunt" || _how == "pair" || _how == "leash" || _how == "support" { scCampaignAdopt(_u, _how, ""); }
 			else { scCampaignAdopt(_u, "path", _how); }
 			_u.visible = false; //until the fog update says otherwise
 			array_push(_used, _t);
+			array_push(_spawned, _u);
 			break;
 		}
 	}
+	return _spawned;
+}
+
+/// "wave" units wait at their building until a "hunt" unit spawns to lead them, or
+/// they have waited waveWait enemy turns; then they walk their path. Runs once at
+/// the start of each enemy turn, after the spawns (_new: this turn's spawns).
+function scCampaignWaves(_l, _new)
+{
+	var _lead = false;
+	for (var i = 0; i < array_length(_new); i++) { if _new[i].aiBehaviour == "hunt" { _lead = true; } }
+	var _wait = variable_struct_exists(_l, "waveWait") ? _l.waveWait : 2;
+	with (obAbsoluteUnit)
+	{
+		if pController != obPlayer2 || dying == true || !variable_instance_exists(id, "aiBehaviour") || aiBehaviour != "wave" { continue; }
+		if array_contains(_new, id) && !_lead { continue; } //just arrived
+		aiWaited++;
+		if _lead || aiWaited > _wait { aiBehaviour = "path"; aiStep = 0; }
+	}
+}
+
+/// Move _u one hex towards (_c, _r), at most once per enemy turn (so a unit with two
+/// moves still keeps its attack). True if it moved.
+function scCampaignStepOnce(_u, _c, _r, _map)
+{
+	if _u.moves < 1 || _u.moving == true { return false; }
+	if variable_instance_exists(_u, "aiStepped") && _u.aiStepped == obGameMaster.campTurn { return false; }
+	var _step = scCampaignStepTo(_u, _c, _r, _map);
+	if !is_array(_step) { return false; }
+	if scAiTry({ type: "move", seat: 1, unit: _u.uid, col: _step[0], row: _step[1] })
+	{
+		_u.aiStepped = obGameMaster.campTurn;
+		return true;
+	}
+	return false;
+}
+
+/// The nearest of _list to _u (noone if empty), and only within _max hexes.
+function scCampaignNearest(_u, _list, _max)
+{
+	var _best = noone, _bestD = _max + 1;
+	for (var i = 0; i < array_length(_list); i++)
+	{
+		var _d = scHexDistance(_u, _list[i]);
+		if _d < _bestD { _bestD = _d; _best = _list[i]; }
+	}
+	return _best;
+}
+
+/// True if any of _ctx's visible foes is next to _u.
+function scCampaignEngaged(_ctx, _u)
+{
+	for (var i = 0; i < array_length(_ctx.foes); i++) { if scHexDistance(_u, _ctx.foes[i]) <= 1 { return true; } }
+	return false;
+}
+
+/// A building of the level's defend list is being hit: send waiting units within
+/// defendRadius of it at whoever hits it. True if someone moved.
+function scCampaignDefendCall(_ctx, _l)
+{
+	if !variable_struct_exists(_l, "defend") { return false; }
+	var _rad = variable_struct_exists(_l, "defendRadius") ? _l.defendRadius : 3;
+	static _responders = ["leash", "wave", "pair", "guard"];
+	for (var b = 0; b < array_length(_l.defend); b++)
+	{
+		if !instance_exists(_l.defend[b]) { continue; }
+		var _bld = instance_find(_l.defend[b], 0);
+		if variable_instance_exists(_bld, "dead") && _bld.dead == true { continue; }
+		var _attackers = [];
+		for (var i = 0; i < array_length(_ctx.foes); i++)
+		{
+			var _f = _ctx.foes[i];
+			if scHexDistance(_f, _bld) <= scUnitRange(_f) { array_push(_attackers, _f); }
+		}
+		if array_length(_attackers) == 0 { continue; }
+		for (var i = 0; i < array_length(_ctx.mine); i++)
+		{
+			var _u = _ctx.mine[i];
+			if !variable_instance_exists(_u, "aiBehaviour") || !array_contains(_responders, _u.aiBehaviour) { continue; }
+			if _u.aiBehaviour == "guard" && _u.ranged == true { continue; } //archers hold their posts
+			if scHexDistance(_u, _bld) > _rad || scCampaignEngaged(_ctx, _u) { continue; }
+			var _t = scCampaignNearest(_u, _attackers, 99);
+			if _t != noone && scCampaignStepOnce(_u, scHexCol(_t.x), scHexRow(_t.x, _t.y), _ctx.map) { return true; }
+		}
+	}
+	return false;
+}
+
+/// "leash": go at a foe within leashRadius of the post, else walk back to it.
+function scCampaignLeash(_ctx, _l, _u)
+{
+	var _rad = variable_struct_exists(_l, "leashRadius") ? _l.leashRadius : 3;
+	var _home = _u.aiHome;
+	var _hx = scHexX(_home[0]), _hy = scHexY(_home[0], _home[1]);
+	var _best = noone, _bestD = 999;
+	for (var i = 0; i < array_length(_ctx.targets); i++)
+	{
+		var _f = _ctx.targets[i];
+		if scHexDistanceXY(_f.x, _f.y, _hx, _hy) > _rad { continue; }
+		var _d = scHexDistance(_u, _f);
+		if _d < _bestD { _bestD = _d; _best = _f; }
+	}
+	if _best != noone
+	{
+		if _bestD <= 1 { return false; } //already on it: the attack step handles it
+		return scCampaignStepOnce(_u, scHexCol(_best.x), scHexRow(_best.x, _best.y), _ctx.map);
+	}
+	return scCampaignStepOnce(_u, _home[0], _home[1], _ctx.map);
+}
+
+/// "support": stay one hex behind the push (next to the most hurt friend, else the
+/// friend furthest forward), on the side away from the foe; else go home.
+function scCampaignSupport(_ctx, _u)
+{
+	var _follow = noone, _bestNeed = 0;
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _f = _ctx.mine[i];
+		if _f == _u || _f.HV >= _f.MHV || scHexDistance(_u, _f) > 4 { continue; }
+		var _need = _f.MHV - _f.HV;
+		if _need > _bestNeed { _bestNeed = _need; _follow = _f; }
+	}
+	if _follow == noone && _ctx.foeBase != noone
+	{
+		//The friend on the move closest to your base
+		var _bestD = 999;
+		for (var i = 0; i < array_length(_ctx.mine); i++)
+		{
+			var _f = _ctx.mine[i];
+			if _f == _u || !variable_instance_exists(_f, "aiBehaviour") { continue; }
+			if _f.aiBehaviour != "path" && _f.aiBehaviour != "hunt" && _f.aiBehaviour != "raid" { continue; }
+			if _f.flying == true { continue; } //can't keep up with flyers
+			var _d = scHexDistance(_f, _ctx.foeBase);
+			if _d < _bestD { _bestD = _d; _follow = _f; }
+		}
+	}
+	if _follow == noone { return scCampaignStepOnce(_u, _u.aiHome[0], _u.aiHome[1], _ctx.map); }
+	if scHexDistance(_u, _follow) <= 1 { return false; }
+	//The free hex next to _follow that is furthest from the foe
+	var _adj = scAiNeighbours(scHexCol(_follow.x), scHexRow(_follow.x, _follow.y), _ctx.map);
+	var _spot = noone, _spotScore = -999;
+	for (var a = 0; a < array_length(_adj); a++)
+	{
+		var _t = _adj[a];
+		if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
+		if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+		var _foe = scCampaignNearest(_t, _ctx.foes, 99);
+		var _sc = (_foe == noone ? 5 : min(5, scHexDistance(_t, _foe))) * 2 - scHexDistance(_u, _t);
+		if _sc > _spotScore { _spotScore = _sc; _spot = _t; }
+	}
+	if _spot == noone { return false; }
+	return scCampaignStepOnce(_u, scHexCol(_spot.x), scHexRow(_spot.x, _spot.y), _ctx.map);
+}
+
+/// "raid": a soft target within 2 hexes (a ranged unit, a wounded unit, or your
+/// base with none of your units next to it). True if it moved at one.
+function scCampaignRaid(_ctx, _u)
+{
+	var _best = noone, _bestS = 0;
+	for (var i = 0; i < array_length(_ctx.targets); i++)
+	{
+		var _f = _ctx.targets[i];
+		var _d = scHexDistance(_u, _f);
+		if _d > 2 || _d <= 1 { continue; }
+		var _s = (_f.ranged == true ? 2 : 0) + (_f.HV < _f.MHV ? 2 : 0) + (_f.healer == true ? 1 : 0);
+		if _s > _bestS { _bestS = _s; _best = _f; }
+	}
+	var _base = _ctx.foeBase;
+	if _best == noone && _base != noone && scHexDistance(_u, _base) == 2
+	{
+		var _guarded = false;
+		for (var i = 0; i < array_length(_ctx.foes); i++) { if scHexDistance(_ctx.foes[i], _base) <= 1 { _guarded = true; } }
+		if !_guarded { _best = _base; }
+	}
+	if _best == noone { return false; }
+	return scCampaignStepOnce(_u, scHexCol(_best.x), scHexRow(_best.x, _best.y), _ctx.map);
 }
 
 /// Called every step by obGameMaster: play the enemy turn.
@@ -275,8 +473,9 @@ function scCampaignStep()
 	{
 		//First action of the turn: buildings spawn
 		_gm.aiFresh = false;
-		scCampaignSpawn(scCampaignLevel());
+		var _new = scCampaignSpawn(scCampaignLevel());
 		scCampaignPairUp(scCampaignLevel());
+		scCampaignWaves(scCampaignLevel(), _new);
 		_gm.campTurn++;
 		_gm.aiWait = 15;
 		return;
@@ -292,11 +491,22 @@ function scCampaignAct()
 	var _l = scCampaignLevel();
 	if scAiBestAttack(_ctx) { return true; }
 	if scAiHeal(_ctx) { return true; }
-	//Path walkers: one hex towards their next waypoint
+	if scCampaignDefendCall(_ctx, _l) { return true; }
+	//Posts and support
 	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{
 		var _u = _ctx.mine[i];
-		if !variable_instance_exists(_u, "aiBehaviour") || _u.aiBehaviour != "path" { continue; }
+		if !variable_instance_exists(_u, "aiBehaviour") || _u.tile == "D" { continue; }
+		if !variable_instance_exists(_u, "aiHome") { _u.aiHome = [scHexCol(_u.x), scHexRow(_u.x, _u.y)]; } //older saves
+		if _u.aiBehaviour == "leash" && scCampaignLeash(_ctx, _l, _u) { return true; }
+		if _u.aiBehaviour == "support" && scCampaignSupport(_ctx, _u) { return true; }
+		if _u.aiBehaviour == "raid" && scCampaignRaid(_ctx, _u) { return true; }
+	}
+	//Path walkers (and raiders on their way): one hex towards their next waypoint
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if !variable_instance_exists(_u, "aiBehaviour") || (_u.aiBehaviour != "path" && _u.aiBehaviour != "raid") { continue; }
 		if _u.moves < 1 || _u.moving == true { continue; }
 		var _path = _l.paths[$ _u.aiPath];
 		if is_undefined(_path) { continue; }
@@ -322,6 +532,17 @@ function scCampaignAct()
 	{
 		_ctx.mode = "attack";
 		_ctx.mine = _hunters;
+		//Go for the weakest, most isolated unit in sight (else the base)
+		var _prey = noone, _preyS = -999;
+		for (var i = 0; i < array_length(_ctx.targets); i++)
+		{
+			var _f = _ctx.targets[i];
+			var _friends = 0;
+			for (var j = 0; j < array_length(_ctx.foes); j++) { if _ctx.foes[j] != _f && scHexDistance(_ctx.foes[j], _f) <= 2 { _friends++; } }
+			var _sc = -_f.HV - _friends * 2;
+			if _sc > _preyS { _preyS = _sc; _prey = _f; }
+		}
+		if _prey != noone { _ctx.objective = _prey; }
 		if scAiBestMove(_ctx) { return true; }
 	}
 	return false;
