@@ -217,3 +217,156 @@ function scDeployTileClick(_owner)
 		}
 	}
 }
+
+/// Base Create: faction sprite and its small position nudge, then health.
+function scBaseInit(_player)
+{
+	//faction: [sprite, x nudge, y nudge]
+	static _bases = {
+		Empire: [spEmpireBase, 7, 6],
+		Clan: [spClanBase, 8, 7],
+		Inferno: [spInfernoBase, 8, 5],
+		Ziggurat: [spZigguratBase, 8, 4],
+		Faeland: [spFaelandBase, 8, 5],
+		Tower: [spTowerBase, 8, 5],
+		Necropolis: [spNecropolisBase, 8, 5],
+		Mountain: [spMountainBase, 8, 5],
+	};
+	var _b = _bases[$ _player.faction];
+	if !is_undefined(_b)
+	{
+		sprite_index = _b[0];
+		x += (_player == obPlayer2 && _player.faction == "Empire") ? 9 : _b[1];
+		y -= _b[2];
+	}
+	MHV = obGameMaster.pHealth;
+	HV = obGameMaster.pHealth;
+	LHV = 0;
+	dead = false;
+	xOffset = 25;
+	depth = -1000;
+}
+
+/// Base Step: when a base falls, the other side wins.
+function scBaseStep(_owner)
+{
+	LHV = MHV - HV;
+	if LHV > 10 { LHV = 10; }
+	if HV <= 0 && dead == false
+	{
+		dead = true;
+		obEndMaster.winner = (_owner == obPlayer2) ? "P1" : "P2";
+		var _winnerBase = (_owner == obPlayer2) ? obPlayer1Base : obPlayer2Base;
+		if instance_exists(_winnerBase)
+		{
+			if _winnerBase.HV == 1
+			{
+				if !steam_get_achievement("NEAR_DEATH_EXPERIENCE") steam_set_achievement("NEAR_DEATH_EXPERIENCE");
+			}
+		}
+		room_goto(rmGameOver);
+	}
+}
+
+/// Base Draw: health and energy pips (growing away from the screen edge), the
+/// tier counters on its owner's turn, and the commander button.
+function scBaseDraw(_owner)
+{
+	if obGameMaster.turnNumber > 0
+	{
+		var _p2 = (_owner == obPlayer2);
+		var _step = _p2 ? 25 : -25;
+		var _hpX = _p2 ? x - 55 : x + 50;
+		var _enX = _p2 ? x - 42 : x + 38;
+		var _tierX = _p2 ? x - 2 : x;
+		for (var i = 0; i < MHV; i++) { draw_sprite(spHealthIcon, 0, _hpX + i * _step, y - 200); }
+		for (var i = 0; i < LHV; i++) { draw_sprite(spHealthIconEmpty, 0, _hpX + i * _step, y - 200); }
+		for (var i = 0; i < _owner.enTo; i++) { draw_sprite(spEnergyIconEmpty, 0, _enX + i * _step, y - 180); }
+		for (var i = 0; i < _owner.enAv; i++) { draw_sprite(spEnergyIcon, 0, _enX + i * _step, y - 180); }
+
+		if obGameMaster.activePlayer == _owner
+		{
+			draw_sprite(spIconBorderT1Small, 0, _tierX, y + 200);
+			draw_text(_tierX, y + 190, string(_owner.T1Count) + "/" + string(_owner.T1Cap))
+			draw_sprite(spIconBorderT2Small, 0, _tierX, y + 240);
+			draw_text(_tierX, y + 230, string(_owner.T2Count) + "/" + string(_owner.T2Cap))
+			draw_sprite(spIconBorderT3Small, 0, _tierX, y + 280);
+			draw_text(_tierX, y + 270, string(_owner.T3Count) + "/" + string(_owner.T3Cap))
+		}
+	}
+
+	draw_self();
+
+	if _owner.command == false && obGameMaster.turnNumber >= 25 && obGameMaster.commanderOn == true
+	{
+		if _owner.enAv >= 3 { draw_sprite(spCommanderUp, 0, x, y + 40); }
+		else { draw_sprite(spCommanderUpG, 0, x, y + 40); }
+	}
+}
+
+/// Deploy preview Draw: the unit being placed and its name, on its side's turn.
+function scDeployingDraw(_player)
+{
+	if obGameMaster.activePlayer == _player && _player.deployingUnit != "none"
+	{
+		scDeploymentVisual(_player.deployingUnit, _player);
+		if _player == obPlayer2 { image_xscale = -1; }
+		draw_self();
+		draw_set_font(fnDeploying);
+		draw_set_halign(fa_center);
+		draw_set_valign(fa_top);
+		scDeploymentName(_player.deployingUnit) 
+		draw_set_font(fnGame);
+	}
+}
+
+/// Deploy preview: a long right-click cancels the unit being placed.
+function scDeployingRelease(_player)
+{
+	if clickTime >= 15
+	{
+		if _player.deployingUnit != "none" { _player.deployingUnit = "none"; }
+	}
+	clickTime = 0;
+}
+
+/// Faction showcase "Choose" button. Player 1 picks first and goes back to the
+/// menu for Player 2; Player 2's faction also sets the map's tile theme.
+function scChooseFaction()
+{
+	var _faction = undefined, _tileTheme = undefined;
+	switch (room)
+	{
+		case rmEmpireShowcase:		_faction = "Empire";		_tileTheme = "grasslands";	break;
+		case rmClanShowcase:		_faction = "Clan";			_tileTheme = "dirt";		break;
+		case rmFaelandShowcase:		_faction = "Faeland";		_tileTheme = "faeland";		break;
+		case rmInfernoShowcase:		_faction = "Inferno";		_tileTheme = "scorched";	break;
+		case rmMountainShowcase:	_faction = "Mountain";		_tileTheme = "snowy";		break;
+		case rmNecropolisShowcase:	_faction = "Necropolis";	_tileTheme = "wasteland";	break;
+		case rmTowerShowcase:		_faction = "Tower";			_tileTheme = "desert";		break;
+		case rmZigguratShowcase:	_faction = "Ziggurat";		_tileTheme = "swamp";		break;
+	}
+	var _player = obGameMaster.activePlayer;
+	if _player != obPlayer1 && _player != obPlayer2 { return; }
+
+	if !is_undefined(_faction) { _player.faction = _faction; }
+	with (obJukebox) { scPlayerTheme(_player); }
+	obInfo.toggle = true;
+	if _player == obPlayer1
+	{
+		obInfo.roomType = "menu";
+		obGameMaster.activePlayer = obPlayer2;
+		obAudioMaster.placement = "menu";
+		room_goto(rmStartMenu);
+	}
+	else
+	{
+		if !is_undefined(_tileTheme) { obGameMaster.tileTheme = _tileTheme; }
+		obInfo.roomType = "game";
+		audio_stop_sound(obJukebox.currentTrack);
+		obJukebox.currentTrack = snMapSelect;
+		obGameMaster.activePlayer = obPlayer1;
+		obAudioMaster.placement = "game";
+		room_goto(rmAroundTheMountain);
+	}
+}
