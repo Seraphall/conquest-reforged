@@ -268,7 +268,7 @@ function scBaseStep(_owner)
 }
 
 /// Base Draw: health and energy pips (growing away from the screen edge), the
-/// tier counters on its owner's turn, and the commander button.
+/// tier counters (see below), and the commander button.
 function scBaseDraw(_owner)
 {
 	if obGameMaster.turnNumber > 0
@@ -283,7 +283,11 @@ function scBaseDraw(_owner)
 		for (var i = 0; i < _owner.enTo; i++) { draw_sprite(spEnergyIconEmpty, 0, _enX + i * _step, y - 180); }
 		for (var i = 0; i < _owner.enAv; i++) { draw_sprite(spEnergyIcon, 0, _enX + i * _step, y - 180); }
 
-		if obGameMaster.activePlayer == _owner
+		//Local VS: the player whose turn it is. Anywhere else (online, LAN, vs AI,
+		//campaign): always your own, never your opponent's.
+		var _gm = obGameMaster;
+		var _showTiers = (_gm.gameType == "MP" && _gm.localPlayer == noone) ? (_gm.activePlayer == _owner) : (scFogViewer() == _owner);
+		if _showTiers
 		{
 			draw_sprite(spIconBorderT1Small, 0, _tierX, y + 200);
 			draw_text(_tierX, y + 190, string(_owner.T1Count) + "/" + string(_owner.T1Cap))
