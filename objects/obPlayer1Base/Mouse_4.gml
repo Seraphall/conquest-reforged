@@ -1,6 +1,6 @@
 if obGameMaster.activePlayer.selectedUnit != noone && obGameMaster.activePlayer.selectedUnit.pController != obPlayer1
 {
-	if obGameMaster.activePlayer.selectedUnit.attacks >= 1 { scBaseAttackP1(obGameMaster.activePlayer.selectedUnit); }	
+	if obGameMaster.activePlayer.selectedUnit.attacks >= 1 { scBaseAttack(obGameMaster.activePlayer.selectedUnit); }	
 }
 
 if obGameMaster.activePlayer.selectedUnit != noone && obGameMaster.activePlayer.selectedUnit.pController == obPlayer1 && obGameMaster.commanderOn == true
