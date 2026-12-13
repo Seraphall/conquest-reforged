@@ -1,19 +1,5 @@
 event_inherited();
-//Stats
-name = "Ryelius";
-Tier = 3;
-cost = 3;
-moves = 0;
-maxMoves = 1;
-BAV = 8;
-AV = 8;
-BHV = 8;
-HV = 8;
-MHV = 8;
-ranged = false;
-flying = false;
-healer = true;
-armored = true;
+scApplyUnitStats("Ryelius"); //Stats: see scUnitStats
 commander = true;
 pController = obPlayer1;
 obPlayer1.T3Count++;
