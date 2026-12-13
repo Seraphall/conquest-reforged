@@ -25,6 +25,17 @@ switch (state)
 		draw_text_ext_transformed(_w / 2, _h / 2 - 30, _main, -1, 1400, 0.7, 0.7, 0);
 		draw_text_transformed(_w / 2, _h / 2 + 60, _sub, 0.5, 0.5, 0);
 		break;
+	case "setup":
+		if scNetHostWaitingPick()
+		{
+			draw_set_alpha(0.85);
+			draw_set_color(c_black);
+			draw_rectangle(0, 0, _w, _h, false);
+			draw_set_alpha(1);
+			draw_set_color(c_white);
+			draw_text_ext_transformed(_w / 2, _h / 2, scNetText("theirPick"), -1, 1400, 0.7, 0.7, 0);
+		}
+		break;
 	case "match":
 		if obGameMaster.turnNumber > 0 && obGameMaster.activePlayer != obGameMaster.localPlayer
 		{

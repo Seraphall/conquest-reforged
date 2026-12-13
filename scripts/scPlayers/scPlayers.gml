@@ -349,6 +349,7 @@ function scChooseFaction()
 	if _player != obPlayer1 && _player != obPlayer2 { return; }
 
 	if !is_undefined(_faction) { _player.faction = _faction; }
+	if _player == obPlayer2 && scNetGuestPicked() { return; } //Online guest: the host takes it from here
 	with (obJukebox) { scPlayerTheme(_player); }
 	obInfo.toggle = true;
 	if _player == obPlayer1

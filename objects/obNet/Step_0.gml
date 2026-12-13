@@ -14,6 +14,9 @@ if steam_initialised()
 }
 if state == "match" { scNetProcessInbox(); }
 
+//Host: the Attacker is picked, hand the Defender's pick to the guest
+if scNetHostWaitingPick() && !pickAsked { pickAsked = true; scNetSend(NET.pick, ""); }
+
 switch (state)
 {
 	case "off":
