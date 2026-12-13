@@ -10,7 +10,8 @@ function scUnitReset(){
 	{
 		if slowed > 0
 		{
-			moves -= slowed;
+			//Slow stacks, but only for this one turn: every stack costs a move, then it's gone
+			moves = max(0, moves - slowed);
 			slowed = 0;
 		}
 	}

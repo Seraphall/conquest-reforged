@@ -123,7 +123,7 @@ function scAiLevelRect()
 /// Score noise and how much the bot fears losing units, by difficulty.
 /// (The campaign's enemies are bolder and a little erratic.)
 function scAiNoise() { static _n = [0, 2.5, 0.6, 0]; if obGameMaster.gameType == "SP" { return 0.3; } return _n[clamp(obGameMaster.aiLevel, 1, 3)]; }
-function scAiCaution() { static _c = [0, 0.3, 0.85, 1]; if obGameMaster.gameType == "SP" { return 0.4; } return _c[clamp(obGameMaster.aiLevel, 1, 3)]; }
+function scAiCaution() { static _c = [0, 0.3, 0.4, 0.4]; if obGameMaster.gameType == "SP" { return 0.4; } return _c[clamp(obGameMaster.aiLevel, 1, 3)]; }
 function scAiJitter() { var _n = scAiNoise(); return (_n > 0) ? random_range(-_n, _n) : 0; }
 
 /// What a unit is worth to its side.
@@ -299,7 +299,7 @@ function scAiContext(_me, _seat)
 	{
 		var _f = _ctx.foes[i];
 		_foePow += scAiValue(_f);
-		if _ctx.base != noone && scHexDistance(_f, _ctx.base) <= 5
+		if _ctx.base != noone && scHexDistance(_f, _ctx.base) <= 3
 		{
 			if _ctx.intruder == noone || scHexDistance(_f, _ctx.base) < scHexDistance(_ctx.intruder, _ctx.base) { _ctx.intruder = _f; }
 		}
