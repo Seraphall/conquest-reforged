@@ -351,22 +351,18 @@ function scChooseFaction()
 	if !is_undefined(_faction) { _player.faction = _faction; }
 	if _player == obPlayer2 && scNetGuestPicked() { return; } //Online guest: the host takes it from here
 	with (obJukebox) { scPlayerTheme(_player); }
-	obInfo.toggle = true;
 	if _player == obPlayer1
 	{
-		obInfo.roomType = "menu";
 		obGameMaster.activePlayer = obPlayer2;
-		obAudioMaster.placement = "menu";
+		scMenuUi("menu", "menu");
 		room_goto(rmStartMenu);
 	}
 	else
 	{
 		if !is_undefined(_tileTheme) { obGameMaster.tileTheme = _tileTheme; }
-		obInfo.roomType = "game";
-		audio_stop_sound(obJukebox.currentTrack);
-		obJukebox.currentTrack = snMapSelect;
+		scJukeboxTrack(snMapSelect);
 		obGameMaster.activePlayer = obPlayer1;
-		obAudioMaster.placement = "game";
+		scMenuUi("game", "game");
 		room_goto(rmAroundTheMountain);
 	}
 }
