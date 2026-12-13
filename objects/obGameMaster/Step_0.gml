@@ -79,6 +79,8 @@ scFogUpdate();
 
 //vs AI: the bot takes its turn
 scAiStep();
+//Campaign: the enemy turn in data levels
+scCampaignStep();
 
 //Title screen vs AI button
 if room == rmTitleScreen && mouse_check_button_pressed(mb_left) && instance_exists(obNet) && obNet.state == "off"

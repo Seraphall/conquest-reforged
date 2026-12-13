@@ -1,4 +1,5 @@
 /// @desc
+if scCampaignActive() { exit; } //data levels: the campaign director runs the enemy turn (scCampaign)
 if actionTurn == actionCount + 2 { actionTurn = 0; }
 if actionTurn == 0
 {
