@@ -24,7 +24,9 @@
 ///  - siegeHex/siegeRadius: while one of your units is that close to the hex, new
 ///    ground spawns defend it ("leash" on the hex) instead of doing their job.
 ///      "support": a healer that follows the push one hex behind and heals
-///  - Buildings listed in defend call nearby waiting units to whoever hits them.
+///  - Buildings listed in defend call nearby waiting units to whoever hits them,
+///    and when your units come near one, free units next to it fill the empty
+///    hexes around it so there is nowhere to hit it from.
 ///  - On the enemy turn the director plays them one action at a time through
 ///    scCommand, the same commands (and rules) a player uses, then ends the turn.
 ///    It reuses the vs AI bot's attack and move scoring (see scAI).
@@ -58,6 +60,9 @@ function scCampaignLevel()
 			//each lane (alone after waiting pairWait enemy turns)
 			pairLanes: ["laneN", "laneS"],
 			pairWait: 3,
+			//Close in on the outpost and the orcs around it plug the gaps next to it
+			defend: [obOrcCampH1],
+			defendRadius: 3,
 			//Units placed in the room: which hex, and what they do
 			units: [
 				{ at: [13, 5], behaviour: "path", path: "ridge" }, //cheeky: straight at your base
@@ -461,6 +466,61 @@ function scCampaignRespond(_ctx, _attackers, _x, _y, _rad, _who)
 	return false;
 }
 
+/// Your units are closing in on a building of the level's defend list: free units
+/// near it step into the empty hexes next to it (nearest your units first), so there
+/// is nowhere to hit it from. True if someone moved.
+function scCampaignPlug(_ctx, _l)
+{
+	if !variable_struct_exists(_l, "defend") { return false; }
+	static _who = ["pair", "wave", "guard", "leash", "raid", "path", "hunt"];
+	for (var b = 0; b < array_length(_l.defend); b++)
+	{
+		if !instance_exists(_l.defend[b]) { continue; }
+		var _bld = instance_find(_l.defend[b], 0);
+		if variable_instance_exists(_bld, "dead") && _bld.dead == true { continue; }
+		//Who threatens it: a foe that could reach a hex next to it within two turns
+		var _threat = noone, _threatD = 999;
+		for (var i = 0; i < array_length(_ctx.foes); i++)
+		{
+			var _f = _ctx.foes[i];
+			var _d = scHexDistance(_f, _bld);
+			if _d <= 1 + 2 * max(1, _f.maxMoves) && _d < _threatD { _threatD = _d; _threat = _f; }
+		}
+		if _threat == noone { continue; }
+		//The empty hexes next to it
+		var _bc = scHexCol(_bld.x), _br = scHexRow(_bld.x, _bld.y);
+		var _adj = scAiNeighbours(_bc, _br, _ctx.map);
+		var _holes = [];
+		for (var a = 0; a < array_length(_adj); a++)
+		{
+			var _t = _adj[a];
+			if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _threat) { continue; } //only gaps the foe can use
+			if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+			array_push(_holes, _t);
+		}
+		if array_length(_holes) == 0 { continue; }
+		//Fill the hole nearest the threat first, with a free unit within 2 hexes of it
+		array_sort(_holes, method({ th: _threat }, function(_a, _b) { return scHexDistance(_a, th) - scHexDistance(_b, th); }));
+		for (var h = 0; h < array_length(_holes); h++)
+		{
+			var _hole = _holes[h];
+			var _best = noone, _bestD = 3;
+			for (var i = 0; i < array_length(_ctx.mine); i++)
+			{
+				var _u = _ctx.mine[i];
+				if !variable_instance_exists(_u, "aiBehaviour") || !array_contains(_who, _u.aiBehaviour) { continue; }
+				if _u.ranged == true || _u.healer == true { continue; } //they can't block a melee hit
+				if _u.moves < 1 || scHexDistance(_u, _bld) <= 1 || scCampaignEngaged(_ctx, _u) { continue; }
+				if !scTileWalkable(_hole, _u) { continue; }
+				var _d = scHexDistance(_u, _hole);
+				if _d < _bestD { _bestD = _d; _best = _u; }
+			}
+			if _best != noone && scCampaignStepOnce(_best, scHexCol(_hole.x), scHexRow(_hole.x, _hole.y), _ctx.map) { return true; }
+		}
+	}
+	return false;
+}
+
 /// "leash": go at a foe within leashRadius of the post, else walk back to it.
 function scCampaignLeash(_ctx, _l, _u)
 {
@@ -632,6 +692,7 @@ function scCampaignAct()
 	if scAiBestAttack(_ctx) { return true; }
 	if scAiHeal(_ctx) { return true; }
 	if scCampaignDefendCall(_ctx, _l) { return true; }
+	if scCampaignPlug(_ctx, _l) { return true; }
 	//Posts and support
 	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{

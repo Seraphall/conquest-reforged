@@ -117,6 +117,6 @@ obGameMaster.pEnergy = 5;
 obPlayer1.enMa = 5;
 obPlayer1.enAv = 5;
 obPlayer1.enTo = 5;
-with obJukebox { scP1Theme(obPlayer1.faction); }
+with obJukebox { scPlayerTheme(obPlayer1); }
 obPlayer2.faction = "Ziggurat";
-with obJukebox { scP2Theme(obPlayer2.faction); }
+with obJukebox { scPlayerTheme(obPlayer2); }
