@@ -57,6 +57,8 @@ function scInputLocked()
 	if scNetOnline() && obGameMaster.activePlayer != obGameMaster.localPlayer { return true; }
 	//vs AI: hands off while the bot plays
 	if scAiActive() && obGameMaster.activePlayer == obGameMaster.aiPlayer { return true; }
+	//Campaign: hands off during the enemy turn
+	if obGameMaster.gameType == "SP" && obGameMaster.activePlayer == obPlayer2 { return true; }
 	return false;
 }
 

@@ -62,7 +62,8 @@ function scCommand(_cmd, _remote = false)
 	if scNetOnline() && !_remote { scNetSend(NET.cmd, json_stringify(_cmd)); }
 	var _player = scSeatPlayer(_cmd.seat);
 	//The other player's actions out of sight play without sound (online, and the vs AI bot)
-	var _theirs = _remote || (obGameMaster.localPlayer != noone && _player != obGameMaster.localPlayer);
+	var _theirs = _remote || (obGameMaster.localPlayer != noone && _player != obGameMaster.localPlayer)
+		|| (obGameMaster.gameType == "SP" && _player == obPlayer2); //(campaign enemy)
 	global.sfxMuted = _theirs && !scCommandSeen(_cmd);
 	if !variable_global_exists("commandLog") { global.commandLog = []; }
 	array_push(global.commandLog, _cmd);

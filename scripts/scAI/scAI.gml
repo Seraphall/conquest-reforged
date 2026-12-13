@@ -121,8 +121,9 @@ function scAiLevelRect()
 }
 
 /// Score noise and how much the bot fears losing units, by difficulty.
-function scAiNoise() { static _n = [0, 2.5, 0.6, 0]; return _n[clamp(obGameMaster.aiLevel, 1, 3)]; }
-function scAiCaution() { static _c = [0, 0.3, 0.85, 1]; return _c[clamp(obGameMaster.aiLevel, 1, 3)]; }
+/// (The campaign's enemies are bolder and a little erratic.)
+function scAiNoise() { static _n = [0, 2.5, 0.6, 0]; if obGameMaster.gameType == "SP" { return 0.3; } return _n[clamp(obGameMaster.aiLevel, 1, 3)]; }
+function scAiCaution() { static _c = [0, 0.3, 0.85, 1]; if obGameMaster.gameType == "SP" { return 0.4; } return _c[clamp(obGameMaster.aiLevel, 1, 3)]; }
 function scAiJitter() { var _n = scAiNoise(); return (_n > 0) ? random_range(-_n, _n) : 0; }
 
 /// What a unit is worth to its side.
@@ -223,31 +224,42 @@ function scAiBaseScore(_u, _base)
 	return _exp * 2.5 + scAiKillChance(_u, _base, _base.HV) * 100;
 }
 
-/// Called every step by obGameMaster.
-function scAiStep()
+/// True when computer player _me may take its next action: it's its turn, the
+/// turn has finished changing over, the short pause is over and every move and
+/// attack has finished playing (it gives up waiting after 10 seconds). On the
+/// first call of a new turn it also clears the turn's memory and sets aiFresh.
+/// _needBases: stop once either base is gone (game over).
+function scAiReady(_me, _needBases)
 {
-	if !scAiActive() { return; }
 	var _gm = obGameMaster;
-	var _me = _gm.aiPlayer;
-	if _gm.turnNumber < 1 || _gm.activePlayer != _me || _gm.confirmAction != "none" { return; }
-	if _gm.alarm[0] > 0 { return; } //the turn is still changing over
-	var _seat = scSeat(_me);
-	if scSeatBase(0) == noone || scSeatBase(1) == noone { return; } //game over
+	if _gm.turnNumber < 1 || _gm.activePlayer != _me || _gm.confirmAction != "none" { return false; }
+	if _gm.alarm[0] > 0 { return false; } //the turn is still changing over
+	if _needBases && (scSeatBase(0) == noone || scSeatBase(1) == noone) { return false; }
 	if _gm.aiTurn != _gm.turnNumber
 	{
 		_gm.aiTurn = _gm.turnNumber;
 		_gm.aiTried = {};
-		_gm.aiWait = 40; //a short pause before the bot starts
+		_gm.aiWait = 40; //a short pause before it starts
 		_gm.aiBusy = 0;
+		_gm.aiFresh = true;
 	}
-	if _gm.aiWait > 0 { _gm.aiWait--; return; }
-	//Let moves and attacks finish playing first (give up waiting after 10 seconds)
+	if _gm.aiWait > 0 { _gm.aiWait--; return false; }
 	var _busy = false;
 	with (obAbsoluteUnit) { if moving == true || target == true || state != "idle" { _busy = true; } }
-	if _busy && _gm.aiBusy < 600 { _gm.aiBusy++; return; }
+	if _busy && _gm.aiBusy < 600 { _gm.aiBusy++; return false; }
 	_gm.aiBusy = 0;
+	return true;
+}
 
-	if scAiAct(_me, _seat) { _gm.aiWait = 15; return; }
+/// Called every step by obGameMaster.
+function scAiStep()
+{
+	if !scAiActive() { return; }
+	var _me = obGameMaster.aiPlayer;
+	if !scAiReady(_me, true) { return; }
+	obGameMaster.aiFresh = false;
+	var _seat = scSeat(_me);
+	if scAiAct(_me, _seat) { obGameMaster.aiWait = 15; return; }
 	scCommand({ type: "endTurn", seat: _seat });
 }
 
