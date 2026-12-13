@@ -476,6 +476,16 @@ else if room == rmMission
 					break;
 			}
 		break;
+		
+		case "H5":
+			//(Brazilian Portuguese: English until it is translated)
+			draw_text(xoff, 340, "The Undying Host");
+			draw_text(xoff, 390, "Objective: Kill Voranthos. Ryelius must survive.");
+			draw_text(xoff, 480, "The settlement holds, but the Undead keep rising from the wastes.");
+			draw_text(xoff, 520, "Our scouts have found their master: the Undead lord Voranthos, who lends his host the will to rise again.");
+			draw_text(xoff, 560, "Strike him down where he stands and his army will crumble.");
+			draw_text(xoff, 600, "Ryelius leads the charge. See to it he does not fall.");
+		break;
 	}
 	draw_set_color(c_white);
 }

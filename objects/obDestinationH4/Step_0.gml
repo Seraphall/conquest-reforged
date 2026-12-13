@@ -11,7 +11,7 @@ if HV <= 0 && dead == false
 		if !steam_get_achievement("NEAR_DEATH_EXPERIENCE") steam_set_achievement("NEAR_DEATH_EXPERIENCE");
 	}
 	obGameMaster.mission = "H5";
-	scMatchEnd("P1", "objective", "gameover"); //(H5 isn't ready: the game over screen for now, then "H5" here)
+	scMatchEnd("P1", "objective", "H5"); //the banner, then the H5 briefing
 }
 
 //Its spawns and the enemy turn are run by the campaign director (see scCampaign)
