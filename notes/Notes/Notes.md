@@ -1,7 +1,6 @@
 Notes
 /////
-Fix sudden-ness of game/levels ending
-Keep an eye on NCPTurnTracker and the turnExists function with relation to the NPC base spawning units and adding to the turnCount stack
+
 
 
 LH5 
@@ -16,7 +15,7 @@ Unit Changes
 
 Ideas
 /////
-Add unit stats to a control object to streamline the updating/display of unit stats
+
 
 Code Snips
 //////////
