@@ -19,20 +19,4 @@ if HV <= 0 && dead == false
 	}
 }
 
-if obGameMaster.activePlayer == obPlayer2 && myTurn == obNPCTurnTracker.actionTurn && turnTaken == false
-{
-	turnTaken = true;
-	if turnCounter == 0
-	{
-		alarm[1] = 1;
-	}
-	else if turnCounter == 1
-	{
-		alarm[2] = 1;
-	}
-	else if turnCounter == 2
-	{
-		alarm[3] = 1;	
-	}
-	obNPCTurnTracker.alarm[0] = 30;
-}
+//Its spawns and the enemy turn are run by the campaign director (see scCampaign)

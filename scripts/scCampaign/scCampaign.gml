@@ -35,12 +35,37 @@ function scCampaignLevel()
 				{ at: [13, 5], behaviour: "path", path: "ridge" },
 				{ at: [18, 6], behaviour: "guard" } //the Centaur (any unit not listed guards)
 			],
-			//Each enemy turn the outpost spawns the first option whose hex is free,
-			//going through the list of turns in order
+			//Each enemy turn the outpost spawns, going through the list of turns in
+			//order. A turn is a list of units; each unit is a list of options
+			//[type, column, row, path], and the first option whose hex is free is used.
 			spawner: obOrcCampH1,
 			spawns: [
-				[["Goblin", 17, 6, "south"], ["Goblin", 18, 5, "south"], ["Goblin", 16, 5, "south"]],
-				[["Harpy", 16, 5, "north"], ["Goblin", 18, 5, "south"], ["Goblin", 17, 6, "south"]]
+				[ [["Goblin", 17, 6, "south"], ["Goblin", 18, 5, "south"], ["Goblin", 16, 5, "south"]] ],
+				[ [["Harpy", 16, 5, "north"], ["Goblin", 18, 5, "south"], ["Goblin", 17, 6, "south"]] ]
+			]
+		};
+		//H2, the Orc War Camp: destroy the camp (obOrcCampH2) and the barracks
+		_levels[$ "rmLevelH2"] = {
+			//Paths end next to your base (at 10, 6)
+			paths: {
+				north: [[12, 4], [11, 5], [11, 6]],
+				south: [[12, 8], [11, 8], [11, 7]],
+				midN: [[15, 6], [14, 5], [13, 6], [12, 5], [11, 6]],
+				midS: [[15, 7], [14, 7], [13, 7], [12, 7], [11, 7]],
+				raid: [[15, 6], [14, 5], [13, 6], [12, 6], [11, 6]],
+				harpyN: [[18, 4], [17, 4], [16, 4], [15, 5], [14, 4], [13, 4], [12, 4], [11, 5], [11, 6]],
+				harpyS: [[18, 8], [17, 9], [16, 8], [15, 9], [14, 8], [13, 9], [12, 8], [11, 8], [11, 7]]
+			},
+			//The Centaurs, Shaman and Raider around the camp guard (not listed)
+			units: [
+				{ at: [13, 4], behaviour: "path", path: "north" },
+				{ at: [13, 9], behaviour: "path", path: "south" }
+			],
+			spawner: obOrcCampH2,
+			spawns: [
+				[ [["Goblin", 16, 6, "midN"]], [["Goblin", 16, 7, "midS"]] ],
+				[ [["Harpy", 18, 5, "harpyN"]], [["Harpy", 18, 7, "harpyS"]] ],
+				[ [["Raider", 16, 6, "raid"], ["Raider", 16, 7, "midS"]] ]
 			]
 		};
 	}
@@ -91,25 +116,32 @@ function scCampaignRoomStart(_loaded)
 	}
 }
 
-/// Spawn this enemy turn's unit, if the spawner still stands.
+/// Spawn this enemy turn's units, if the spawner still stands.
 function scCampaignSpawn(_l)
 {
 	if !variable_struct_exists(_l, "spawns") || array_length(_l.spawns) == 0 { return; }
 	if !instance_exists(_l.spawner) { return; }
 	var _b = instance_find(_l.spawner, 0);
 	if variable_instance_exists(_b, "dead") && _b.dead == true { return; }
-	var _opts = _l.spawns[obGameMaster.campTurn mod array_length(_l.spawns)];
-	for (var i = 0; i < array_length(_opts); i++)
+	var _turn = _l.spawns[obGameMaster.campTurn mod array_length(_l.spawns)];
+	var _used = [];
+	for (var g = 0; g < array_length(_turn); g++)
 	{
-		var _o = _opts[i];
-		var _t = scHexTileAt(_o[1], _o[2]);
-		if _t == noone || _t.occupied == true || _t.occupier != noone { continue; }
-		var _obj = asset_get_index("ob" + string_replace_all(_o[0], " ", ""));
-		if _obj == -1 { continue; }
-		var _u = instance_create_depth(_t.x, _t.y, 0, _obj);
-		scCampaignAdopt(_u, "path", _o[3]);
-		_u.visible = false; //until the fog update says otherwise
-		return;
+		var _opts = _turn[g];
+		for (var i = 0; i < array_length(_opts); i++)
+		{
+			var _o = _opts[i];
+			var _t = scHexTileAt(_o[1], _o[2]);
+			if _t == noone || _t.occupied == true || _t.occupier != noone { continue; }
+			if array_contains(_used, _t) { continue; } //taken by this turn's spawn
+			var _obj = asset_get_index("ob" + string_replace_all(_o[0], " ", ""));
+			if _obj == -1 { continue; }
+			var _u = instance_create_depth(_t.x, _t.y, 0, _obj);
+			scCampaignAdopt(_u, "path", _o[3]);
+			_u.visible = false; //until the fog update says otherwise
+			array_push(_used, _t);
+			break;
+		}
 	}
 }
 

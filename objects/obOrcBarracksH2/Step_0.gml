@@ -12,14 +12,7 @@ if HV <= 0 && dead == false
 		{
 			if !steam_get_achievement("NEAR_DEATH_EXPERIENCE") steam_set_achievement("NEAR_DEATH_EXPERIENCE");
 		}
-		obPlayer1.turnCount = 0;
-		obPlayer1.T1Count = 0;
-		obPlayer1.T2Count = 0;
-		obPlayer1.T3Count = 0;
-		obPlayer1.enAv = 0;
-		obPlayer1.enMa = 0;
-		obPlayer1.enTo = 0;
-		obGameMaster.turnNumber = 0;
+		scLevelCleanUp();
 		obGameMaster.mission = "H3";
 		if audio_is_playing(obJukebox.p1theme) { audio_stop_sound(obJukebox.p1theme); }
 		room_goto(rmMission);
