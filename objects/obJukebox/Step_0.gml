@@ -1,11 +1,11 @@
 /// @description Tune
 //Campaign: there is no Start button, so gameStart stays false and only currentTrack plays.
-//The briefing plays the menu music; a mission plays the player's faction theme (the song
+//The briefing plays the map select music; a mission plays the player's faction theme (the song
 //changer picks a new p1theme, which this follows too).
 if obGameMaster.gameType == "SP"
 {
 	var _track = currentTrack;
-	if room == rmMission { _track = snStartMenu; }
+	if room == rmMission { _track = snMapSelect; }
 	else if room == rmLevelH1 || room == rmLevelH2 || room == rmLevelH3 || room == rmLevelH4 || room == rmLevelH5 || room == rmLevelTemplate
 	{
 		if is_undefined(p1theme) { scPlayerTheme(obPlayer1); }

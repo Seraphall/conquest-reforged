@@ -197,8 +197,11 @@ function scRestoreState(_state)
 	var _names0 = variable_struct_get_names(_byId);
 	for (var i = 0; i < array_length(_names0); i++) { _map[$ _names0[i]] = _byId[$ _names0[i]]; }
 
-	//Stop menu music if we're loading into a game from the menus
-	with (obJukebox) { if (gameStart == false) { audio_stop_sound(currentTrack); } }
+	//Stop menu music if we're loading into a game from the menus (not when coming
+	//back from the Guide: that is the same screen, so its music keeps playing)
+	var _guideReturn = variable_global_exists("guideReturn") && global.guideReturn;
+	global.guideReturn = false;
+	if (!_guideReturn) { with (obJukebox) { if (gameStart == false) { audio_stop_sound(currentTrack); } } }
 
 	//Pass 1: persistent controllers (obGameMaster, obPlayer1/2...) - matched by object
 	for (var i = 0; i < _n; i++)
