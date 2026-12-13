@@ -331,6 +331,18 @@ function scMpSaveFile(_slot)
 	return (scAiActive() ? "ai" : "save") + string(_slot) + ".json";
 }
 
+/// The file the Load button of _slot reads on the VS menu: this mode's own slot
+/// (scMpSaveFile), or, if that slot is empty, the other mode's (a vs AI save
+/// loaded from the Local menu still plays vs AI: the save says so). Online only
+/// ever loads its own slot.
+function scMpLoadFile(_slot)
+{
+	var _file = scMpSaveFile(_slot);
+	if file_exists(_file) || scNetConnected() { return _file; }
+	var _other = (scAiActive() ? "save" : "ai") + string(_slot) + ".json";
+	return file_exists(_other) ? _other : _file;
+}
+
 /// Write the current game to a file. Returns true on success.
 function scSaveGame(_file)
 {

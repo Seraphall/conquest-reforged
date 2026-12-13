@@ -4,10 +4,10 @@ if scMenuLocked() { exit; } //Online: waiting on the other player
 if !scNetCanLoad() { exit; }
 if room == rmStartMenu
 {
-	if file_exists(scMpSaveFile(4))
+	if file_exists(scMpLoadFile(4))
 	{
 		sfx(snLoad);
-		if !scLoadGame(scMpSaveFile(4)) && obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snError, false, 7); }
+		if !scLoadGame(scMpLoadFile(4)) && obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snError, false, 7); }
 	}
 	else
 	{
