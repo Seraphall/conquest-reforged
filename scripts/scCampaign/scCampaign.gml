@@ -69,9 +69,12 @@ function scCampaignLevel()
 			//In place of a path, "guard", "hunt" or "pair" gives the unit that behaviour,
 			//and a list of paths picks one of them at random.
 			spawner: obOrcCampH1,
+			//Two units a turn: a Goblin pair, then a Harpy and a Goblin
 			spawns: [
-				[ [["Goblin", 17, 6, "pair"], ["Goblin", 18, 5, "pair"], ["Goblin", 16, 5, "pair"]] ],
-				[ [["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Goblin", 18, 5, "pair"], ["Goblin", 17, 6, "pair"]] ]
+				[ [["Goblin", 17, 6, "pair"], ["Goblin", 18, 5, "pair"], ["Goblin", 16, 5, "pair"]],
+				  [["Goblin", 18, 5, "pair"], ["Goblin", 16, 5, "pair"], ["Goblin", 17, 6, "pair"]] ],
+				[ [["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Goblin", 17, 6, "pair"]],
+				  [["Goblin", 17, 6, "pair"], ["Goblin", 18, 5, "pair"], ["Goblin", 16, 5, "pair"]] ]
 			]
 		};
 		//H2, the Orc War Camp: destroy the camp (obOrcCampH2) and the barracks
