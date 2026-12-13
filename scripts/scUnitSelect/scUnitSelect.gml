@@ -1,7 +1,7 @@
 // Script assets have changed for v2.3.0 see
 // https://help.yoyogames.com/hc/en-us/articles/360005277377 for more information
 function scUnitSelect(){	
-	if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSelect, false, 7); }
+	sfx(snSelect);
 	if obGameMaster.activePlayer.deployingUnit != "none" { obGameMaster.activePlayer.deployingUnit = "none"; }
 	if obGameMaster.activePlayer.selectedUnit != noone 
 	{ 

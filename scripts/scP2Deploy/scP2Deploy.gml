@@ -3,7 +3,7 @@
 function scP2Deploy(deployTier){
 	if obPlayer2.selecting == false
 	{
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snDeploy, false, 0); }
+		sfx(snDeploy, 0);
 		if deployTier == 1
 		{
 			//obPlayer2.enUs += 1;

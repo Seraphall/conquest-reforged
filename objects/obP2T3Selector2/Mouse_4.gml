@@ -1,6 +1,6 @@
 if obPlayer2.enAv >= 5 && obPlayer2.T3Count < obPlayer2.T3Cap
 {
-	if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSelect, false, 7); }
+	sfx(snSelect);
 	switch (obPlayer2.faction)
 	{
 		case "Empire":
@@ -63,7 +63,7 @@ if obPlayer2.enAv >= 5 && obPlayer2.T3Count < obPlayer2.T3Cap
 }
 else
 {
-	if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snError, false, 7); }
+	sfx(snError);
 	instance_destroy(obP2T3Selector1);
 	instance_destroy(obP2T3Selector2);
 	obPlayer2.selecting = false;

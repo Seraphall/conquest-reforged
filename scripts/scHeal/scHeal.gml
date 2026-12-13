@@ -9,17 +9,17 @@ function scHeal(healerTier){
 		break;
 		
 		case 2:
-			healVal = irandom_range(1, 2);
+			healVal = scRoll(1, 2);
 		break;
 		
 		case 3:
-			healVal = irandom_range(2, 3);
+			healVal = scRoll(2, 3);
 		break;
 	}
-	var healerDist = distance_to_object(obGameMaster.activePlayer.selectedUnit);
-	if healerDist <= 55 && BHV != MHV && obGameMaster.activePlayer.selectedUnit.healCount > 0 && obGameMaster.activePlayer.selectedUnit.tile != "D"
+	var healerDist = scHexDistance(id, obGameMaster.activePlayer.selectedUnit);
+	if healerDist <= 1 && BHV != MHV && obGameMaster.activePlayer.selectedUnit.healCount > 0 && obGameMaster.activePlayer.selectedUnit.tile != "D"
 	{
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snHeal, false, 7); }
+		sfx(snHeal);
 		obGameMaster.activePlayer.selectedUnit.attacks -= 1;
 		obGameMaster.activePlayer.selectedUnit.healCount--;
 		obGameMaster.activePlayer.selectedUnit.state = "attacking";

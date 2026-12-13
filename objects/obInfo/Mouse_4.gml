@@ -9,7 +9,7 @@ if toggle == true
 			obGameMaster.activePlayer.selectedUnit = noone; 
 		}
 	
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snOpenScroll, false, 0); }
+		sfx(snOpenScroll, 0);
 	
 		if room == rmStartMenu || room == rmStartMenuCampaign
 		{
@@ -36,7 +36,7 @@ if toggle == true
 				obGameMaster.activePlayer.selectedUnit = noone; 
 			}
 	
-			if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snOpenScroll, false, 0); }
+			sfx(snOpenScroll, 0);
 	
 			if room == rmStartMenu || room == rmStartMenuCampaign
 			{

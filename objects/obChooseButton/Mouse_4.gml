@@ -1,4 +1,4 @@
-if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snFactionSelect, false, 7); }
+sfx(snFactionSelect);
 if obGameMaster.activePlayer == obPlayer1
 { 
 	switch (room)

@@ -1,4 +1,4 @@
-if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snFactionSelect, false, 7); }
+sfx(snFactionSelect);
 scRandomFaction(obGameMaster.activePlayer);
 if obGameMaster.activePlayer == obPlayer1
 { 

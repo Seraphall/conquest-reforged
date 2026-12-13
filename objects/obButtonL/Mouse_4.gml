@@ -1,6 +1,6 @@
 if obGameMaster.turnNumber >= 1 && obGameMaster.activePlayer == obPlayer1
 {
-	if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snP1TurnEnd, false, 7); }
+	sfx(snP1TurnEnd);
 	obJukebox.alarm[0] = 1;
 	if obGameMaster.activePlayer.selectedUnit != noone
 	{

@@ -6,7 +6,7 @@ function scBaseAttackNPC(unit){
 	{
 		if attackerDist <= 45
 		{
-			if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snBaseHit, false, 0); }
+			sfx(snBaseHit, 0);
 			unit.attacks -= 1;
 			unit.image_index = 0;
 			unit.state = "attacking";
@@ -18,31 +18,31 @@ function scBaseAttackNPC(unit){
 					case 1:
 						if unit.upTrig == false
 						{
-							HV -= irandom_range(1, unit.AV);
+							HV -= scRoll(1, unit.AV);
 						}
 						else
 						{
-							HV -= irandom_range(2, unit.AV);	
+							HV -= scRoll(2, unit.AV);	
 						}
 						break;
 					case 2:
 						if unit.upTrig == false
 						{
-							HV -= irandom_range(2, unit.AV);
+							HV -= scRoll(2, unit.AV);
 						}
 						else
 						{
-							HV -= irandom_range(3, unit.AV);	
+							HV -= scRoll(3, unit.AV);	
 						}
 						break;
 					case 3:
 						if  unit.upTrig == false
 						{
-							HV -= irandom_range(3, unit.AV);
+							HV -= scRoll(3, unit.AV);
 						}
 						else
 						{
-							HV -= irandom_range(4, unit.AV);	
+							HV -= scRoll(4, unit.AV);	
 						}
 						break;
 				}
@@ -54,7 +54,7 @@ function scBaseAttackNPC(unit){
 	{
 		if attackerDist > 45 && attackerDist <= 120
 		{
-			if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snBaseHit, false, 0); }
+			sfx(snBaseHit, 0);
 			if !steam_get_achievement("SHOT_THROUGH_THE_BASE") steam_set_achievement("SHOT_THROUGH_THE_BASE");
 			unit.attacks -= 1;
 			unit.moves -= 1;
@@ -66,13 +66,13 @@ function scBaseAttackNPC(unit){
 				switch (unit.Tier)
 				{
 					case 1:
-						HV -= irandom_range(1, unit.AV);
+						HV -= scRoll(1, unit.AV);
 						break;
 					case 2:
-						HV -= irandom_range(2, unit.AV);
+						HV -= scRoll(2, unit.AV);
 						break;
 					case 3:
-						HV -= irandom_range(3, unit.AV);
+						HV -= scRoll(3, unit.AV);
 						break;
 				}
 			}

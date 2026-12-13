@@ -1,2 +1,2 @@
-if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snTwinkle, false, 7); }
+sfx(snTwinkle);
 room_goto(room);

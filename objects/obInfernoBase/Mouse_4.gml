@@ -5,7 +5,7 @@
 //If room is Start Menu, go to Faction Showcase for this faction
 if room == rmStartMenu
 {
-	if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snButtonClick, false, 7); }
+	sfx(snButtonClick);
 	obInfo.roomType = "showcase";
 	obAudioMaster.placement = "game";
 	room_goto(rmInfernoShowcase);
@@ -13,5 +13,5 @@ if room == rmStartMenu
 
 if room == rmStartMenuCampaign
 {
-	if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snError, false, 0); }	
+	sfx(snError, 0);	
 }

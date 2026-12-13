@@ -11,22 +11,7 @@ if obGameMaster.gameType == "MP"
 		{
 			if pController != other.pController
 			{
-					var dist = distance_to_object(other);
-					if ranged == false
-					{
-						if dist <= 55 { other.visible = true; }
-					}
-					else
-					{
-						if name == "Spider" && upTrig == false
-						{
-							if dist <= 140 { other.visible = true; }
-						}
-						else
-						{
-							if dist <= 130 { other.visible = true; }
-						}
-					}
+					if scHexDistance(id, other) <= scUnitRange(id) { other.visible = true; }
 			}
 		}
 	}
@@ -41,22 +26,7 @@ else
 		{
 			if pController != other.pController
 			{
-					var dist = distance_to_object(other);
-					if ranged == false
-					{
-						if dist <= 55 { other.visible = true; }
-					}
-					else
-					{
-						if name == "Spider" && upTrig == false
-						{
-							if dist <= 140 { other.visible = true; }
-						}
-						else
-						{
-							if dist <= 130 { other.visible = true; }
-						}
-					}
+					if scHexDistance(id, other) <= scUnitRange(id) { other.visible = true; }
 			}
 		}
 	}	
@@ -76,10 +46,10 @@ if HV <= 0 && dying == false && undying == false
 }
 else if HV <= 0 && dying == false && undying == true
 {
-	var didDie = irandom_range(1, 2);
+	var didDie = scRoll(1, 2);
 	if didDie == 1 && deathCount < 1
 	{
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snUndying, false, 0); }
+		sfx(snUndying, 0);
 		deathCount++;
 		BHV = 1;
 		HV = 1;

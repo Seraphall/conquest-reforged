@@ -49,7 +49,7 @@ if suddenDeath == true
 	if turnNumber == suddenTurn && suddenTrig == false
 	{
 		suddenTrig = true;
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSuddenDeath, false, 0); }
+		sfx(snSuddenDeath, 0);
 		obPlayer1Base.HV = 1;
 		obPlayer1Base.MHV = 1;
 		obPlayer2Base.HV = 1;

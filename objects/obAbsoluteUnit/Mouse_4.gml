@@ -11,7 +11,7 @@ if state == "idle" && target == false
 			if obGameMaster.activePlayer.enAv < obGameMaster.activePlayer.enMa && energize == true && attacks >= 1 && moves >= 1 && tile != "D"
 			{
 				//Energize
-				if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snEnergize, false, 7); }
+				sfx(snEnergize);
 				attacks--;
 				moves--;
 				obGameMaster.activePlayer.enAv++;

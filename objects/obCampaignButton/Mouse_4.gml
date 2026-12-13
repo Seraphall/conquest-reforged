@@ -1,5 +1,5 @@
 obGameMaster.gameType = "SP";
-if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snTwinkle, false, 7); }
+sfx(snTwinkle);
 audio_stop_sound(obJukebox.currentTrack);
 obJukebox.currentTrack = snStartMenu;
 obAudioMaster.placement = "menu";

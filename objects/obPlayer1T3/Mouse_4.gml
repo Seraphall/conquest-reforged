@@ -1,6 +1,6 @@
 if obGameMaster.activePlayer == obPlayer1 && obGameMaster.turnNumber > 0
 {
-	if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSelect, false, 7); }
+	sfx(snSelect);
 	obPlayer1.selecting = true;
 	obGameMaster.deployment = true;
 	scUnitSelectT3(obPlayer1);
