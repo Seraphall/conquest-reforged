@@ -28,7 +28,7 @@ if obGameMaster.activePlayer == obPlayer1
 			obPlayer1.faction = "Ziggurat";
 		break;
 	}
-	with(obJukebox) { scP1Theme(obPlayer1.faction); }
+	with(obJukebox) { scPlayerTheme(obPlayer1); }
 	obInfo.toggle = true;
 	obInfo.roomType = "menu";
 	obGameMaster.activePlayer = obPlayer2;
@@ -72,7 +72,7 @@ else if obGameMaster.activePlayer == obPlayer2
 			obGameMaster.tileTheme = "swamp";
 		break;
 	}
-	with(obJukebox) { scP2Theme(obPlayer2.faction); }
+	with(obJukebox) { scPlayerTheme(obPlayer2); }
 	obInfo.toggle = true;
 	obInfo.roomType = "game";
 	audio_stop_sound(obJukebox.currentTrack);

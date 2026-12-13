@@ -1,5 +1,5 @@
 /// @desc Init
 event_inherited();
-scP2TileDraw();
+scPlayerTileDraw(obPlayer2);
 terrain = "none";
 passable = "true";

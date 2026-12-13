@@ -1,4 +1,4 @@
-if obGameMaster.turnNumber == 0 { scP1TileDraw(); }
+if obGameMaster.turnNumber == 0 { scPlayerTileDraw(obPlayer1); }
 else
 {
 	if obGameMaster.activePlayer.selectedUnit != noone

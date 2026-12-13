@@ -48,18 +48,12 @@ function scAttack(attacker){
 					if attacker.commander == false
 					{
 						var roots = instance_create_depth(x, y, -9000, obRoots);
-						if attacker.pController == obPlayer2 
-						{ 
-							with (roots) { image_xscale = -1; }
-						}
+						roots.image_xscale = scFacing(attacker.pController);
 					}
 					else
 					{
 						var roots = instance_create_depth(x, y, -9000, obRootsC);
-						if attacker.pController == obPlayer2 
-						{ 
-							with (roots) { image_xscale = -1; }
-						}	
+						roots.image_xscale = scFacing(attacker.pController);
 					}
 				}
 				else 
@@ -67,18 +61,12 @@ function scAttack(attacker){
 					if attacker.commander == false
 					{
 						var roots = instance_create_depth(x, y, -9000, obRootsU);
-						if attacker.pController == obPlayer2 
-						{ 
-							with (roots) { image_xscale = -1; }
-						}
+						roots.image_xscale = scFacing(attacker.pController);
 					}
 					else
 					{
 						var roots = instance_create_depth(x, y, -9000, obRootsCU);
-						if attacker.pController == obPlayer2 
-						{ 
-							with (roots) { image_xscale = -1; }
-						}	
+						roots.image_xscale = scFacing(attacker.pController);
 					}
 				}
 			}
@@ -118,18 +106,12 @@ function scAttack(attacker){
 						if commander == false
 						{
 							var roots = instance_create_depth(attacker.x, attacker.y, -9000, obRoots);
-							if pController == obPlayer2 
-							{ 
-								with (roots) { image_xscale = -1; }
-							}
+							roots.image_xscale = scFacing(pController);
 						}
 						else
 						{
 							var roots = instance_create_depth(attacker.x, attacker.y, -9000, obRootsC);
-							if pController == obPlayer2 
-							{ 
-								with (roots) { image_xscale = -1; }
-							}	
+							roots.image_xscale = scFacing(pController);
 						}
 					}
 					else 
@@ -137,18 +119,12 @@ function scAttack(attacker){
 						if commander == false
 						{
 							var roots = instance_create_depth(attacker.x, attacker.y, -9000, obRootsU);
-							if pController == obPlayer2 
-							{ 
-								with (roots) { image_xscale = -1; }
-							}
+							roots.image_xscale = scFacing(pController);
 						}
 						else
 						{
 							var roots = instance_create_depth(attacker.x, attacker.y, -9000, obRootsCU);
-							if pController == obPlayer2 
-							{ 
-								with (roots) { image_xscale = -1; }
-							}	
+							roots.image_xscale = scFacing(pController);
 						}
 					}
 				}

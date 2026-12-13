@@ -1,5 +1,5 @@
 /// @desc Init
-scP2TileDraw();
+scPlayerTileDraw(obPlayer2);
 terrain = "none";
 occupied = true;
 occupier = noone;

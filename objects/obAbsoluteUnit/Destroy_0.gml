@@ -1,26 +1,15 @@
-if pController == obPlayer1
+//Give the unit's slot (and energy, if recycled) back to its side
+if pController == obPlayer1 || pController == obPlayer2
 {
-	if Tier = 1 { obPlayer1.T1Count--; }
-	if Tier = 2 { obPlayer1.T2Count--; }
-	if Tier = 3 { obPlayer1.T3Count--; }
-	if commander == true { obPlayer1.command = false; }
+	var _p = pController;
+	if Tier = 1 { _p.T1Count--; }
+	if Tier = 2 { _p.T2Count--; }
+	if Tier = 3 { _p.T3Count--; }
+	if commander == true { _p.command = false; }
 	if recycle == true 
 	{ 
 		sfx(snEnergize, 0);
-		obPlayer1.enAv++; 
+		_p.enAv++; 
 	}
-	if obPlayer1.selectedUnit == self { obPlayer1.selectedUnit = noone; }
-}
-else if pController == obPlayer2
-{
-	if Tier = 1 { obPlayer2.T1Count--; }
-	if Tier = 2 { obPlayer2.T2Count--; }
-	if Tier = 3 { obPlayer2.T3Count--; }
-	if commander == true { obPlayer2.command = false; }
-	if recycle == true 
-	{ 
-		sfx(snEnergize, 0);
-		obPlayer2.enAv++; 
-	}
-	if obPlayer2.selectedUnit == self { obPlayer2.selectedUnit = noone; }
+	if _p.selectedUnit == self { _p.selectedUnit = noone; }
 }
