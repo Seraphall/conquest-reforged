@@ -51,6 +51,9 @@ destX = 0;
 destY = 0;
 npc = false;
 attacked = false;
+retaliate = false; //scAttack: this unit will strike back once the hit lands
+retaliateTo = noone; //the unit that attacked it
+retaliateFoe = noone; //Alarm_9: who to strike back at
 battler = false;
 depth = -1000;
 //If Player Controller is Player 2, flip sprite

@@ -44,6 +44,16 @@ if target == true
 	}
 	dam = 0;
 	alarm[7] = 30;
+	//Beat 2 (see scAttack): strike back only if still standing; a unit that died can't
+	var _foe = retaliateTo;
+	retaliateTo = noone;
+	if retaliate == true && HV > 0 && instance_exists(_foe) && _foe.dying == false
+	{
+		retaliateFoe = _foe;
+		alarm[9] = 10;
+	}
+	else if instance_exists(_foe) { _foe.alarm[7] = 30; } //no strike back: the attacker is done
+	retaliate = false;
 }
 else
 {

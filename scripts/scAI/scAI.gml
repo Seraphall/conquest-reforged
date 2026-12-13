@@ -196,10 +196,12 @@ function scAiReachFrom(_u, _fx, _fy, _t, _fromD)
 /// melee defender deals back to a melee attacker.
 function scAiAttackScore(_u, _t)
 {
-	var _score = scAiHitValue(_t, scAiExpDmg(_u, _t), scAiKillChance(_u, _t, _t.HV));
+	var _kill = scAiKillChance(_u, _t, _t.HV);
+	var _score = scAiHitValue(_t, scAiExpDmg(_u, _t), _kill);
 	if _u.ranged != true && _t.ranged != true
 	{
-		_score -= scAiCaution() * scAiHitValue(_u, scAiExpDmg(_t, _u), scAiKillChance(_t, _u, _u.HV));
+		//A defender killed by the attack doesn't strike back (scAttack), so the risk only counts when it survives
+		_score -= (1 - _kill) * scAiCaution() * scAiHitValue(_u, scAiExpDmg(_t, _u), scAiKillChance(_t, _u, _u.HV));
 	}
 	if _u.slow == true || _u.cripple == true || _u.wound == true { _score += 0.3; }
 	return _score;

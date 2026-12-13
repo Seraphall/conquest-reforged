@@ -27,28 +27,29 @@ if room == rmEmpireShowcase
 		break;
 	}
 	//Stats
+	var _st = scUnitStats(); //numbers come from the unit stats table
 	draw_set_font(fnAudioButtons2);
 	//Pikeman
-	draw_text(at1ax, st1y, 2); //Attack
-	draw_text(ht1ax, st1y, 2); //Health
+	draw_text(at1ax, st1y, _st[$ "Pikeman"].BAV); //Attack
+	draw_text(ht1ax, st1y, _st[$ "Pikeman"].BHV); //Health
 	//Archer
-	draw_text(at1bx, st1y, 2); //Attack
-	draw_text(ht1bx, st1y, 2); //Health
+	draw_text(at1bx, st1y, _st[$ "Archer"].BAV); //Attack
+	draw_text(ht1bx, st1y, _st[$ "Archer"].BHV); //Health
 	//Swordsman
-	draw_text(at1cx, st1y, 1); //Attack
-	draw_text(ht1cx, st1y, 3); //Health
+	draw_text(at1cx, st1y, _st[$ "Swordsman"].BAV); //Attack
+	draw_text(ht1cx, st1y, _st[$ "Swordsman"].BHV); //Health
 	//Cavalier
-	draw_text(at23ax, st2y, 3); //Attack
-	draw_text(ht23ax, st2y, 5); //Health
+	draw_text(at23ax, st2y, _st[$ "Cavalier"].BAV); //Attack
+	draw_text(ht23ax, st2y, _st[$ "Cavalier"].BHV); //Health
 	//Monk
-	draw_text(at23bx, st2y, 2); //Attack
-	draw_text(ht23bx, st2y, 4); //Health
+	draw_text(at23bx, st2y, _st[$ "Monk"].BAV); //Attack
+	draw_text(ht23bx, st2y, _st[$ "Monk"].BHV); //Health
 	//Griffin
-	draw_text(at23ax, st3y, 6); //Attack
-	draw_text(ht23ax, st3y, 7); //Health
+	draw_text(at23ax, st3y, _st[$ "Griffin"].BAV); //Attack
+	draw_text(ht23ax, st3y, _st[$ "Griffin"].BHV); //Health
 	//Paladin
-	draw_text(at23bx, st3y, 6); //Attack
-	draw_text(ht23bx, st3y, 6); //Health
+	draw_text(at23bx, st3y, _st[$ "Paladin"].BAV); //Attack
+	draw_text(ht23bx, st3y, _st[$ "Paladin"].BHV); //Health
 }
 else if room == rmClanShowcase
 {
@@ -76,28 +77,29 @@ else if room == rmClanShowcase
 		break;
 	}
 	//Stats
+	var _st = scUnitStats(); //numbers come from the unit stats table
 	draw_set_font(fnAudioButtons2);
 	//Goblin
-	draw_text(at1ax, st1y, 2); //Attack
-	draw_text(ht1ax, st1y, 2); //Health
+	draw_text(at1ax, st1y, _st[$ "Goblin"].BAV); //Attack
+	draw_text(ht1ax, st1y, _st[$ "Goblin"].BHV); //Health
 	//Centaur
-	draw_text(at1bx, st1y, 2); //Attack
-	draw_text(ht1bx, st1y, 2); //Health
+	draw_text(at1bx, st1y, _st[$ "Centaur"].BAV); //Attack
+	draw_text(ht1bx, st1y, _st[$ "Centaur"].BHV); //Health
 	//Harpy
-	draw_text(at1cx, st1y, 1); //Attack
-	draw_text(ht1cx, st1y, 2); //Health
+	draw_text(at1cx, st1y, _st[$ "Harpy"].BAV); //Attack
+	draw_text(ht1cx, st1y, _st[$ "Harpy"].BHV); //Health
 	//Raider
-	draw_text(at23ax, st2y, 4); //Attack
-	draw_text(ht23ax, st2y, 4); //Health
+	draw_text(at23ax, st2y, _st[$ "Raider"].BAV); //Attack
+	draw_text(ht23ax, st2y, _st[$ "Raider"].BHV); //Health
 	//Shaman
-	draw_text(at23bx, st2y, 3); //Attack
-	draw_text(ht23bx, st2y, 3); //Health
+	draw_text(at23bx, st2y, _st[$ "Shaman"].BAV); //Attack
+	draw_text(ht23bx, st2y, _st[$ "Shaman"].BHV); //Health
 	//Ogre
-	draw_text(at23ax, st3y, 6); //Attack
-	draw_text(ht23ax, st3y, 8); //Health
+	draw_text(at23ax, st3y, _st[$ "Ogre"].BAV); //Attack
+	draw_text(ht23ax, st3y, _st[$ "Ogre"].BHV); //Health
 	//Troll
-	draw_text(at23bx, st3y, 5); //Attack
-	draw_text(ht23bx, st3y, 10); //Health
+	draw_text(at23bx, st3y, _st[$ "Troll"].BAV); //Attack
+	draw_text(ht23bx, st3y, _st[$ "Troll"].BHV); //Health
 }
 else if room == rmFaelandShowcase
 {
@@ -125,28 +127,29 @@ else if room == rmFaelandShowcase
 		break;
 	}
 	//Stats
+	var _st = scUnitStats(); //numbers come from the unit stats table
 	draw_set_font(fnAudioButtons2);
 	//Pixie
-	draw_text(at1ax, st1y, 1); //Attack
-	draw_text(ht1ax, st1y, 2); //Health
+	draw_text(at1ax, st1y, _st[$ "Pixie"].BAV); //Attack
+	draw_text(ht1ax, st1y, _st[$ "Pixie"].BHV); //Health
 	//Stag
-	draw_text(at1bx, st1y, 1); //Attack
-	draw_text(ht1bx, st1y, 2); //Health
+	draw_text(at1bx, st1y, _st[$ "Stag"].BAV); //Attack
+	draw_text(ht1bx, st1y, _st[$ "Stag"].BHV); //Health
 	//Halfling
-	draw_text(at1cx, st1y, 1); //Attack
-	draw_text(ht1cx, st1y, 3); //Health
+	draw_text(at1cx, st1y, _st[$ "Halfling"].BAV); //Attack
+	draw_text(ht1cx, st1y, _st[$ "Halfling"].BHV); //Health
 	//Hunter
-	draw_text(at23ax, st2y, 2); //Attack
-	draw_text(ht23ax, st2y, 4); //Health
+	draw_text(at23ax, st2y, _st[$ "Hunter"].BAV); //Attack
+	draw_text(ht23ax, st2y, _st[$ "Hunter"].BHV); //Health
 	//Satyr
-	draw_text(at23bx, st2y, 5); //Attack
-	draw_text(ht23bx, st2y, 5); //Health
+	draw_text(at23bx, st2y, _st[$ "Satyr"].BAV); //Attack
+	draw_text(ht23bx, st2y, _st[$ "Satyr"].BHV); //Health
 	//Druid
-	draw_text(at23ax, st3y, 5); //Attack
-	draw_text(ht23ax, st3y, 6); //Health
+	draw_text(at23ax, st3y, _st[$ "Druid"].BAV); //Attack
+	draw_text(ht23ax, st3y, _st[$ "Druid"].BHV); //Health
 	//Treant
-	draw_text(at23bx, st3y, 5); //Attack
-	draw_text(ht23bx, st3y, 10); //Health
+	draw_text(at23bx, st3y, _st[$ "Treant"].BAV); //Attack
+	draw_text(ht23bx, st3y, _st[$ "Treant"].BHV); //Health
 }
 else if room == rmInfernoShowcase
 {
@@ -174,28 +177,29 @@ else if room == rmInfernoShowcase
 		break;
 	}
 	//Stats
+	var _st = scUnitStats(); //numbers come from the unit stats table
 	draw_set_font(fnAudioButtons2);
 	//Imp
-	draw_text(at1ax, st1y, 2); //Attack
-	draw_text(ht1ax, st1y, 2); //Health
+	draw_text(at1ax, st1y, _st[$ "Imp"].BAV); //Attack
+	draw_text(ht1ax, st1y, _st[$ "Imp"].BHV); //Health
 	//Minion
-	draw_text(at1bx, st1y, 1); //Attack
-	draw_text(ht1bx, st1y, 3); //Health
+	draw_text(at1bx, st1y, _st[$ "Minion"].BAV); //Attack
+	draw_text(ht1bx, st1y, _st[$ "Minion"].BHV); //Health
 	//Darkhound
-	draw_text(at1cx, st1y, 1); //Attack
-	draw_text(ht1cx, st1y, 2); //Health
+	draw_text(at1cx, st1y, _st[$ "Darkhound"].BAV); //Attack
+	draw_text(ht1cx, st1y, _st[$ "Darkhound"].BHV); //Health
 	//Gog
-	draw_text(at23ax, st2y, 3); //Attack
-	draw_text(ht23ax, st2y, 3); //Health
+	draw_text(at23ax, st2y, _st[$ "Gog"].BAV); //Attack
+	draw_text(ht23ax, st2y, _st[$ "Gog"].BHV); //Health
 	//Fiend
-	draw_text(at23bx, st2y, 4); //Attack
-	draw_text(ht23bx, st2y, 2); //Health
+	draw_text(at23bx, st2y, _st[$ "Fiend"].BAV); //Attack
+	draw_text(ht23bx, st2y, _st[$ "Fiend"].BHV); //Health
 	//Daemon
-	draw_text(at23ax, st3y, 8); //Attack
-	draw_text(ht23ax, st3y, 6); //Health
+	draw_text(at23ax, st3y, _st[$ "Daemon"].BAV); //Attack
+	draw_text(ht23ax, st3y, _st[$ "Daemon"].BHV); //Health
 	//Ifrit
-	draw_text(at23bx, st3y, 7); //Attack
-	draw_text(ht23bx, st3y, 6); //Health
+	draw_text(at23bx, st3y, _st[$ "Ifrit"].BAV); //Attack
+	draw_text(ht23bx, st3y, _st[$ "Ifrit"].BHV); //Health
 }
 else if room == rmMountainShowcase
 {
@@ -223,28 +227,29 @@ else if room == rmMountainShowcase
 		break;
 	}
 	//Stats
+	var _st = scUnitStats(); //numbers come from the unit stats table
 	draw_set_font(fnAudioButtons2);
 	//Miner
-	draw_text(at1ax, st1y, 1); //Attack
-	draw_text(ht1ax, st1y, 2); //Health
+	draw_text(at1ax, st1y, _st[$ "Miner"].BAV); //Attack
+	draw_text(ht1ax, st1y, _st[$ "Miner"].BHV); //Health
 	//Boltman
-	draw_text(at1bx, st1y, 2); //Attack
-	draw_text(ht1bx, st1y, 2); //Health
+	draw_text(at1bx, st1y, _st[$ "Boltman"].BAV); //Attack
+	draw_text(ht1bx, st1y, _st[$ "Boltman"].BHV); //Health
 	//Spearman
-	draw_text(at1cx, st1y, 2); //Attack
-	draw_text(ht1cx, st1y, 2); //Health
+	draw_text(at1cx, st1y, _st[$ "Spearman"].BAV); //Attack
+	draw_text(ht1cx, st1y, _st[$ "Spearman"].BHV); //Health
 	//Stagbane
-	draw_text(at23ax, st2y, 5); //Attack
-	draw_text(ht23ax, st2y, 5); //Health
+	draw_text(at23ax, st2y, _st[$ "Stagbane"].BAV); //Attack
+	draw_text(ht23ax, st2y, _st[$ "Stagbane"].BHV); //Health
 	//Wizard
-	draw_text(at23bx, st2y, 2); //Attack
-	draw_text(ht23bx, st2y, 4); //Health
+	draw_text(at23bx, st2y, _st[$ "Wizard"].BAV); //Attack
+	draw_text(ht23bx, st2y, _st[$ "Wizard"].BHV); //Health
 	//Bear Rider
-	draw_text(at23ax, st3y, 5); //Attack
-	draw_text(ht23ax, st3y, 9); //Health
+	draw_text(at23ax, st3y, _st[$ "Bear Rider"].BAV); //Attack
+	draw_text(ht23ax, st3y, _st[$ "Bear Rider"].BHV); //Health
 	//Yeti
-	draw_text(at23bx, st3y, 8); //Attack
-	draw_text(ht23bx, st3y, 6); //Health
+	draw_text(at23bx, st3y, _st[$ "Yeti"].BAV); //Attack
+	draw_text(ht23bx, st3y, _st[$ "Yeti"].BHV); //Health
 }
 else if room == rmNecropolisShowcase
 {
@@ -272,28 +277,29 @@ else if room == rmNecropolisShowcase
 		break;
 	}
 	//Stats
+	var _st = scUnitStats(); //numbers come from the unit stats table
 	draw_set_font(fnAudioButtons2);
 	//Skeleton
-	draw_text(at1ax, st1y, 2); //Attack
-	draw_text(ht1ax, st1y, 2); //Health
+	draw_text(at1ax, st1y, _st[$ "Skeleton"].BAV); //Attack
+	draw_text(ht1ax, st1y, _st[$ "Skeleton"].BHV); //Health
 	//Zombie
-	draw_text(at1bx, st1y, 1); //Attack
-	draw_text(ht1bx, st1y, 3); //Health
+	draw_text(at1bx, st1y, _st[$ "Zombie"].BAV); //Attack
+	draw_text(ht1bx, st1y, _st[$ "Zombie"].BHV); //Health
 	//Spider
-	draw_text(at1cx, st1y, 1); //Attack
-	draw_text(ht1cx, st1y, 3); //Health
+	draw_text(at1cx, st1y, _st[$ "Spider"].BAV); //Attack
+	draw_text(ht1cx, st1y, _st[$ "Spider"].BHV); //Health
 	//Necromancer
-	draw_text(at23ax, st2y, 3); //Attack
-	draw_text(ht23ax, st2y, 3); //Health
+	draw_text(at23ax, st2y, _st[$ "Necromancer"].BAV); //Attack
+	draw_text(ht23ax, st2y, _st[$ "Necromancer"].BHV); //Health
 	//Ghost
-	draw_text(at23bx, st2y, 5); //Attack
-	draw_text(ht23bx, st2y, 3); //Health
+	draw_text(at23bx, st2y, _st[$ "Ghost"].BAV); //Attack
+	draw_text(ht23bx, st2y, _st[$ "Ghost"].BHV); //Health
 	//Darkrider
-	draw_text(at23ax, st3y, 6); //Attack
-	draw_text(ht23ax, st3y, 7); //Health
+	draw_text(at23ax, st3y, _st[$ "Darkrider"].BAV); //Attack
+	draw_text(ht23ax, st3y, _st[$ "Darkrider"].BHV); //Health
 	//Vampire
-	draw_text(at23bx, st3y, 5); //Attack
-	draw_text(ht23bx, st3y, 10); //Health
+	draw_text(at23bx, st3y, _st[$ "Vampire"].BAV); //Attack
+	draw_text(ht23bx, st3y, _st[$ "Vampire"].BHV); //Health
 }
 else if room == rmTowerShowcase
 {
@@ -321,28 +327,29 @@ else if room == rmTowerShowcase
 		break;
 	}
 	//Stats
+	var _st = scUnitStats(); //numbers come from the unit stats table
 	draw_set_font(fnAudioButtons2);
 	//Gremlin
-	draw_text(at1ax, st1y, 2); //Attack
-	draw_text(ht1ax, st1y, 2); //Health
+	draw_text(at1ax, st1y, _st[$ "Gremlin"].BAV); //Attack
+	draw_text(ht1ax, st1y, _st[$ "Gremlin"].BHV); //Health
 	//Mage
-	draw_text(at1bx, st1y, 1); //Attack
-	draw_text(ht1bx, st1y, 2); //Health
+	draw_text(at1bx, st1y, _st[$ "Mage"].BAV); //Attack
+	draw_text(ht1bx, st1y, _st[$ "Mage"].BHV); //Health
 	//Gargoyle
-	draw_text(at1cx, st1y, 2); //Attack
-	draw_text(ht1cx, st1y, 2); //Health
+	draw_text(at1cx, st1y, _st[$ "Gargoyle"].BAV); //Attack
+	draw_text(ht1cx, st1y, _st[$ "Gargoyle"].BHV); //Health
 	//Djinn
-	draw_text(at23ax, st2y, 2); //Attack
-	draw_text(ht23ax, st2y, 4); //Health
+	draw_text(at23ax, st2y, _st[$ "Djinn"].BAV); //Attack
+	draw_text(ht23ax, st2y, _st[$ "Djinn"].BHV); //Health
 	//Bladedancer
-	draw_text(at23bx, st2y, 4); //Attack
-	draw_text(ht23bx, st2y, 6); //Health
+	draw_text(at23bx, st2y, _st[$ "Bladedancer"].BAV); //Attack
+	draw_text(ht23bx, st2y, _st[$ "Bladedancer"].BHV); //Health
 	//Titan
-	draw_text(at23ax, st3y, 6); //Attack
-	draw_text(ht23ax, st3y, 6); //Health
+	draw_text(at23ax, st3y, _st[$ "Titan"].BAV); //Attack
+	draw_text(ht23ax, st3y, _st[$ "Titan"].BHV); //Health
 	//Golem
-	draw_text(at23bx, st3y, 5); //Attack
-	draw_text(ht23bx, st3y, 7); //Health
+	draw_text(at23bx, st3y, _st[$ "Golem"].BAV); //Attack
+	draw_text(ht23bx, st3y, _st[$ "Golem"].BHV); //Health
 }
 else if room == rmZigguratShowcase
 {
@@ -370,26 +377,27 @@ else if room == rmZigguratShowcase
 		break;
 	}
 	//Stats
+	var _st = scUnitStats(); //numbers come from the unit stats table
 	draw_set_font(fnAudioButtons2);
 	//Shooter
-	draw_text(at1ax, st1y, 2); //Attack
-	draw_text(ht1ax, st1y, 2); //Health
+	draw_text(at1ax, st1y, _st[$ "Shooter"].BAV); //Attack
+	draw_text(ht1ax, st1y, _st[$ "Shooter"].BHV); //Health
 	//Slasher
-	draw_text(at1bx, st1y, 2); //Attack
-	draw_text(ht1bx, st1y, 2); //Health
+	draw_text(at1bx, st1y, _st[$ "Slasher"].BAV); //Attack
+	draw_text(ht1bx, st1y, _st[$ "Slasher"].BHV); //Health
 	//Wurm
-	draw_text(at1cx, st1y, 1); //Attack
-	draw_text(ht1cx, st1y, 1); //Health
+	draw_text(at1cx, st1y, _st[$ "Wurm"].BAV); //Attack
+	draw_text(ht1cx, st1y, _st[$ "Wurm"].BHV); //Health
 	//Mancer
-	draw_text(at23ax, st2y, 3); //Attack
-	draw_text(ht23ax, st2y, 3); //Health
+	draw_text(at23ax, st2y, _st[$ "Mancer"].BAV); //Attack
+	draw_text(ht23ax, st2y, _st[$ "Mancer"].BHV); //Health
 	//Stalker
-	draw_text(at23bx, st2y, 5); //Attack
-	draw_text(ht23bx, st2y, 3); //Health
+	draw_text(at23bx, st2y, _st[$ "Stalker"].BAV); //Attack
+	draw_text(ht23bx, st2y, _st[$ "Stalker"].BHV); //Health
 	//Slitherfang
-	draw_text(at23ax, st3y, 8); //Attack
-	draw_text(ht23ax, st3y, 6); //Health
+	draw_text(at23ax, st3y, _st[$ "Slitherfang"].BAV); //Attack
+	draw_text(ht23ax, st3y, _st[$ "Slitherfang"].BHV); //Health
 	//Dreadfang
-	draw_text(at23bx, st3y, 6); //Attack
-	draw_text(ht23bx, st3y, 8); //Health
+	draw_text(at23bx, st3y, _st[$ "Dreadfang"].BAV); //Attack
+	draw_text(ht23bx, st3y, _st[$ "Dreadfang"].BHV); //Health
 }

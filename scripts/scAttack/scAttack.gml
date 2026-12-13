@@ -1,636 +1,125 @@
+/// scAttack(attacker): runs on the unit being attacked.
+///
+/// An attack plays out in two beats:
+///  1. The attacker strikes. Its hit lands on the defender (hit animation at 30 frames,
+///     damage at 60, in Alarm_2).
+///  2. If the defender is still alive and can answer (melee vs melee, ranged vs ranged), it
+///     strikes back (Alarm_9, 10 frames after its damage lands). Its on-hit effects (slow,
+///     cripple, wound, energy drain, vampirism) and its damage roll happen then, so a defender
+///     killed by the attack never strikes back.
 function scAttack(attacker){
-	//Set base damage based on the unit's tier, then determine damage
 	if attacker.npc == true { attacker.battler = true; }
-	switch (attacker.Tier)
-	{
-		case 1:
-			if attacker.upTrig == false { dam = scRoll(1, attacker.AV); }
-			else { dam = scRoll(2, attacker.AV); }
-		break;
-		
-		case 2:
-			if attacker.upTrig == false { dam = scRoll(2, attacker.AV); }
-			else { dam = scRoll(3, attacker.AV); }
-		break;
-		
-		case 3:
-			if attacker.upTrig == false { dam = scRoll(3, attacker.AV); }
-			else { dam = scRoll(4, attacker.AV); }
-		break;
-	}
+	//Damage roll: from the unit's tier (+1 when upgraded) up to its AV
+	dam = scAttackRoll(attacker);
 	attackerDist = scHexDistance(id, attacker);
 	if attacker.ranged == false
 	{
-		if attackerDist <= 1
-		{
-			if obGameMaster.sfxVol > 0
-			{
-				var atkSound = irandom_range(1, 3);
-				switch (atkSound)
-				{
-					case 1:
-						sfx(snAttack1);
-					break;
-					
-					case 2:
-						sfx(snAttack2);
-					break;
-					
-					case 3:
-						sfx(snAttack3);
-					break;
-				}
-			}
-			if attacker.name == "Treant" 
-			{ 
-				if attacker.upTrig == false 
-				{ 
-					if attacker.commander == false
-					{
-						var roots = instance_create_depth(x, y, -9000, obRoots);
-						roots.image_xscale = scFacing(attacker.pController);
-					}
-					else
-					{
-						var roots = instance_create_depth(x, y, -9000, obRootsC);
-						roots.image_xscale = scFacing(attacker.pController);
-					}
-				}
-				else 
-				{ 
-					if attacker.commander == false
-					{
-						var roots = instance_create_depth(x, y, -9000, obRootsU);
-						roots.image_xscale = scFacing(attacker.pController);
-					}
-					else
-					{
-						var roots = instance_create_depth(x, y, -9000, obRootsCU);
-						roots.image_xscale = scFacing(attacker.pController);
-					}
-				}
-			}
-			target = true;
-			attacker.attacks -= 1;
-			attacker.state = "attacking";
-			attacker.image_index = 0;
-			if attacker.energyDrain == true 
-			{ 
-				sfx(snEnergyDrain, 0);
-				pController.enAv--; 
-			}
-			if ranged == false
-			{
-				if obGameMaster.sfxVol > 0
-				{
-					var atkSound = irandom_range(1, 3);
-					switch (atkSound)
-					{
-						case 1:
-							sfx(snAttack1);
-						break;
-					
-						case 2:
-							sfx(snAttack2);
-						break;
-					
-						case 3:
-							sfx(snAttack3);
-						break;
-					}
-				}
-				if name == "Treant" 
-				{ 
-					if upTrig == false 
-					{ 
-						if commander == false
-						{
-							var roots = instance_create_depth(attacker.x, attacker.y, -9000, obRoots);
-							roots.image_xscale = scFacing(pController);
-						}
-						else
-						{
-							var roots = instance_create_depth(attacker.x, attacker.y, -9000, obRootsC);
-							roots.image_xscale = scFacing(pController);
-						}
-					}
-					else 
-					{ 
-						if commander == false
-						{
-							var roots = instance_create_depth(attacker.x, attacker.y, -9000, obRootsU);
-							roots.image_xscale = scFacing(pController);
-						}
-						else
-						{
-							var roots = instance_create_depth(attacker.x, attacker.y, -9000, obRootsCU);
-							roots.image_xscale = scFacing(pController);
-						}
-					}
-				}
-				if slow == true && attacker.moves > 0 
-				{ 
-					sfx(snSlow, 0);
-					attacker.moves--; 
-				}
-				else if slow == true && attacker.moves == 0 
-				{ 
-					sfx(snSlow, 0);
-					attacker.slowed++; 
-				}
-				if cripple == true { attacker.crippled = true; }
-				if wound == true { attacker.wounded = true; }
-				if energyDrain == true 
-				{ 
-					sfx(snEnergyDrain, 0);
-					attacker.pController.enAv--;
-				}
-				attacker.alarm[3] = 30;
-				attacker.alarm[2] = 60;
-				switch (Tier)
-				{
-					case 1:
-						if upTrig == false { attacker.recoil = scRoll(1, AV); }
-						else { attacker.recoil = scRoll(2, AV); }
-						if vampirism == true 
-						{ 
-							var bite = scRoll(1, 2);
-							if bite == 1
-							{
-								sfx(snVampirism, 0);
-								BHV += 2;
-								HV += 2;
-								if HV > MHV
-								{
-									if tileType != "forest" && tileType != "forhills" { HV = MHV; }
-									else { HV = (MHV + 1); }
-								}
-							}
-						}
-						break;
-					case 2:
-						if upTrig == false { attacker.recoil = scRoll(2, AV); }
-						else { attacker.recoil = scRoll(3, AV); }
-						if vampirism == true 
-						{ 
-							var bite = scRoll(1, 2);
-							if bite == 1
-							{
-								sfx(snVampirism, 0);
-								BHV += 2;
-								HV += 2;
-								if HV > MHV
-								{
-									if tileType != "forest" && tileType != "forhills" { HV = MHV; }
-									else { HV = (MHV + 1); }
-								}
-							}
-						}
-						break;
-					case 3:
-						if upTrig == false { attacker.recoil = scRoll(3, AV); }
-						else { attacker.recoil = scRoll(4, AV); }
-						if vampirism == true 
-						{ 
-							var bite = scRoll(1, 2);
-							if bite == 1
-							{
-								sfx(snVampirism, 0);
-								BHV += 2;
-								HV += 2;
-								if HV > MHV
-								{
-									if tileType != "forest" && tileType != "forhills" { HV = MHV; }
-									else { HV = (MHV + 1); }
-								}
-							}
-						}
-						break;
-				}
-				state = "attacking";
-				image_index = 0;
-				if attacker.slow == true 
-				{ 
-					sfx(snSlow);
-					slowed++; 
-				}
-				if attacker.cripple == true { crippled = true; }
-				if attacker.wound == true { wounded = true; }
-				alarm[3] = 30;
-				alarm[2] = 60;
-				if attacker.vampirism == true 
-				{ 
-					var bite = scRoll(1, 2);
-					if bite == 1
-					{
-						sfx(snVampirism, 0);
-						attacker.BHV += 2;
-						attacker.HV += 2;
-						if attacker.HV > attacker.MHV
-						{
-							if attacker.tileType != "forest" && attacker.tileType != "forhills" { attacker.HV = attacker.MHV; }
-							else { attacker.HV = (attacker.MHV + 1); }
-						}
-					}
-				}
-				
-			}
-			else
-			{
-				attacker.alarm[5] = 30;
-				attacker.alarm[7] = 90;
-				state = "hit";
-				image_index = 0;
-				if attacker.slow == true 
-				{ 
-					sfx(snSlow);
-					slowed++; 
-				}
-				if attacker.cripple == true { crippled = true; }
-				if attacker.wound == true { wounded = true; }
-				alarm[5] = 30;
-				alarm[2] = 60;
-				if attacker.vampirism == true 
-				{ 
-					var bite = scRoll(1, 2);
-					if bite == 1
-					{
-						sfx(snVampirism, 0);
-						attacker.BHV += 2;
-						attacker.HV += 2;
-						if attacker.HV > attacker.MHV
-						{
-							if attacker.tileType != "forest" && attacker.tileType != "forhills" { attacker.HV = attacker.MHV; }
-							else { attacker.HV = (attacker.MHV + 1); }
-						}
-					}
-				}
-			}	
+		if attackerDist > 1 { exit; }
+	}
+	else if !(attackerDist > 1 && attackerDist <= scUnitRange(attacker) && attacker.tile != "D") { exit; }
+
+	//Beat 1: the attacker strikes
+	scAttackSound();
+	target = true;
+	attacker.attacks -= 1;
+	if attacker.ranged == true { attacker.moves = 0; }
+	attacker.state = "attacking";
+	attacker.image_index = 0;
+	attacker.alarm[5] = 30; //back to idle after the swing
+	if attacker.ranged == false
+	{
+		if attacker.name == "Treant" { scTreantRoots(attacker, x, y); }
+		if attacker.energyDrain == true 
+		{ 
+			sfx(snEnergyDrain, 0);
+			pController.enAv--; 
 		}
 	}
-	else
+	if attacker.slow == true 
+	{ 
+		sfx(snSlow);
+		slowed++; 
+	}
+	if attacker.cripple == true { crippled = true; }
+	if attacker.wound == true { wounded = true; }
+	if attacker.vampirism == true { scVampireBite(attacker); }
+	alarm[3] = 30; //hit animation
+	alarm[2] = 60; //take the damage (Alarm_2), then strike back if still standing
+
+	//Beat 2 is decided in Alarm_2, once the damage has landed
+	retaliateTo = attacker;
+	retaliate = (attacker.ranged == ranged); //melee answers melee, ranged answers ranged
+}
+
+/// Strike back at the unit that attacked us (Alarm_9). Runs on the defender.
+function scRetaliate(_foe)
+{
+	if !instance_exists(_foe) || dying == true || _foe.dying == true { exit; }
+	scAttackSound();
+	state = "attacking";
+	image_index = 0;
+	alarm[5] = 30; //back to idle after the swing
+	if ranged == false
 	{
-		if attacker.name == "Spider" && attacker.upTrig == false
-		{
-			if attackerDist > 1 && attackerDist <= scUnitRange(attacker) && attacker.tile != "D"
-			{
-				if obGameMaster.sfxVol > 0
-				{
-					var atkSound = irandom_range(1, 3);
-					switch (atkSound)
-					{
-						case 1:
-							sfx(snAttack1);
-						break;
-					
-						case 2:
-							sfx(snAttack2);
-						break;
-					
-						case 3:
-							sfx(snAttack3);
-						break;
-					}
-				}
-				target = true;
-				attacker.attacks -= 1;
-				attacker.moves = 0;
-				attacker.state = "attacking";
-				attacker.image_index = 0;
-				if ranged == true
-				{
-					if obGameMaster.sfxVol > 0
-					{
-						var atkSound = irandom_range(1, 3);
-						switch (atkSound)
-						{
-							case 1:
-								sfx(snAttack1);
-							break;
-					
-							case 2:
-								sfx(snAttack2);
-							break;
-					
-							case 3:
-								sfx(snAttack3);
-							break;
-						}
-					}
-					if slow == true && attacker.moves > 0 
-					{ 
-						sfx(snSlow, 0);
-						attacker.moves--; 
-					}
-					else if slow == true && attacker.moves == 0 
-					{ 
-						sfx(snSlow, 0);
-						attacker.slowed++; 
-					}
-					if cripple == true { attacker.crippled = true; }
-					if wound == true { attacker.wounded = true; }
-					attacker.alarm[3] = 30;
-					attacker.alarm[2] = 60;
-					switch (Tier)
-					{
-						case 1:
-							if upTrig == false { attacker.recoil = scRoll(1, AV); }
-							else { attacker.recoil = scRoll(2, AV); }
-							if vampirism == true 
-							{ 
-								var bite = scRoll(1, 2);
-								if bite == 1
-								{
-									sfx(snVampirism, 0);
-									BHV += 2;
-									HV += 2;
-									if HV > MHV
-									{
-										if tileType != "forest" && tileType != "forhills" { HV = MHV; }
-										else { HV = (MHV + 1); }
-									}
-								}
-							}
-							break;
-						case 2:
-							if upTrig == false { attacker.recoil = scRoll(2, AV); }
-							else { attacker.recoil = scRoll(3, AV); }
-							if vampirism == true 
-							{ 
-								var bite = scRoll(1, 2);
-								if bite == 1
-								{
-									sfx(snVampirism, 0);
-									BHV += 2;
-									HV += 2;
-									if HV > MHV
-									{
-										if tileType != "forest" && tileType != "forhills" { HV = MHV; }
-										else { HV = (MHV + 1); }
-									}
-								}
-							}
-							break;
-						case 3:
-							if upTrig == false { attacker.recoil = scRoll(3, AV); }
-							else { attacker.recoil = scRoll(4, AV); }
-							if vampirism == true 
-							{ 
-								var bite = scRoll(1, 2);
-								if bite == 1
-								{
-									sfx(snVampirism, 0);
-									BHV += 2;
-									HV += 2;
-									if HV > MHV
-									{
-										if tileType != "forest" && tileType != "forhills" { HV = MHV; }
-										else { HV = (MHV + 1); }
-									}
-								}
-							}
-							break;
-					}
-					state = "attacking";
-					image_index = 0;
-					if attacker.slow == true 
-					{ 
-						sfx(snSlow);
-						slowed++; 
-					}
-					if attacker.cripple == true { crippled = true; }
-					if attacker.wound == true { wounded = true; }
-					alarm[3] = 30;
-					alarm[2] = 60;
-					if attacker.vampirism == true 
-					{ 
-						var bite = scRoll(1, 2);
-						if bite == 1
-						{
-							sfx(snVampirism, 0);
-							attacker.BHV += 2;
-							attacker.HV += 2;
-							if attacker.HV > attacker.MHV
-							{
-								if attacker.tileType != "forest" && attacker.tileType != "forhills" { attacker.HV = attacker.MHV; }
-								else { attacker.HV = (attacker.MHV + 1); }
-							}
-						}
-					}
-				}
-				else
-				{
-					attacker.alarm[5] = 30;
-					attacker.alarm[7] = 90;
-					state = "hit";
-					image_index = 0;
-					if attacker.slow == true 
-					{ 
-						sfx(snSlow);
-						slowed++; 
-					}
-					if attacker.cripple == true { crippled = true; }
-					if attacker.wound == true { wounded = true; }
-					alarm[5] = 30;
-					alarm[2] = 60;
-					if attacker.vampirism == true 
-					{ 
-						var bite = scRoll(1, 2);
-						if bite == 1
-						{
-							sfx(snVampirism, 0);
-							attacker.BHV += 2;
-							attacker.HV += 2;
-							if attacker.HV > attacker.MHV
-							{
-								if attacker.tileType != "forest" && attacker.tileType != "forhills" { attacker.HV = attacker.MHV; }
-								else { attacker.HV = (attacker.MHV + 1); }
-							}
-						}
-					}
-				}	
-			}	
+		if name == "Treant" { scTreantRoots(id, _foe.x, _foe.y); }
+		if energyDrain == true 
+		{ 
+			sfx(snEnergyDrain, 0);
+			_foe.pController.enAv--;
 		}
-		else
-		{
-			if attackerDist > 1 && attackerDist <= scUnitRange(attacker) && attacker.tile != "D"
-			{
-				if obGameMaster.sfxVol > 0
-				{
-					var atkSound = irandom_range(1, 3);
-					switch (atkSound)
-					{
-						case 1:
-							sfx(snAttack1);
-						break;
-					
-						case 2:
-							sfx(snAttack2);
-						break;
-					
-						case 3:
-							sfx(snAttack3);
-						break;
-					}
-				}
-				target = true;
-				attacker.attacks -= 1;
-				attacker.moves = 0;
-				attacker.state = "attacking";
-				attacker.image_index = 0;
-				if ranged == true
-				{
-					if obGameMaster.sfxVol > 0
-					{
-						var atkSound = irandom_range(1, 3);
-						switch (atkSound)
-						{
-							case 1:
-								sfx(snAttack1);
-							break;
-					
-							case 2:
-								sfx(snAttack2);
-							break;
-					
-							case 3:
-								sfx(snAttack3);
-							break;
-						}
-					}
-					if slow == true && attacker.moves > 0 
-					{ 
-						sfx(snSlow, 0);
-						attacker.moves--; 
-					}
-					else if slow == true && attacker.moves == 0 
-					{ 
-						sfx(snSlow, 0);
-						attacker.slowed++; 
-					}
-					if cripple == true { attacker.crippled = true; }
-					if wound == true { attacker.wounded = true; }
-					attacker.alarm[3] = 30;
-					attacker.alarm[2] = 60;
-					switch (Tier)
-					{
-						case 1:
-							if upTrig == false { attacker.recoil = scRoll(1, AV); }
-							else { attacker.recoil = scRoll(2, AV); }
-							if vampirism == true 
-							{ 
-								var bite = scRoll(1, 2);
-								if bite == 1
-								{
-									sfx(snVampirism, 0);
-									BHV += 2;
-									HV += 2;
-									if HV > MHV
-									{
-										if tileType != "forest" && tileType != "forhills" { HV = MHV; }
-										else { HV = (MHV + 1); }
-									}
-								}
-							}
-							break;
-						case 2:
-							if upTrig == false { attacker.recoil = scRoll(2, AV); }
-							else { attacker.recoil = scRoll(3, AV); }
-							if vampirism == true 
-							{ 
-								var bite = scRoll(1, 2);
-								if bite == 1
-								{
-									sfx(snVampirism, 0);
-									BHV += 2;
-									HV += 2;
-									if HV > MHV
-									{
-										if tileType != "forest" && tileType != "forhills" { HV = MHV; }
-										else { HV = (MHV + 1); }
-									}
-								}
-							}
-							break;
-						case 3:
-							if upTrig == false { attacker.recoil = scRoll(3, AV); }
-							else { attacker.recoil = scRoll(4, AV); }
-							if vampirism == true 
-							{ 
-								var bite = scRoll(1, 2);
-								if bite == 1
-								{
-									sfx(snVampirism, 0);
-									BHV += 2;
-									HV += 2;
-									if HV > MHV
-									{
-										if tileType != "forest" && tileType != "forhills" { HV = MHV; }
-										else { HV = (MHV + 1); }
-									}
-								}
-							}
-							break;
-					}
-					state = "attacking";
-					image_index = 0;
-					if attacker.slow == true 
-					{ 
-						sfx(snSlow);
-						slowed++; 
-					}
-					if attacker.cripple == true { crippled = true; }
-					if attacker.wound == true { wounded = true; }
-					alarm[3] = 30;
-					alarm[2] = 60;
-					if attacker.vampirism == true 
-					{ 
-						var bite = scRoll(1, 2);
-						if bite == 1
-						{
-							sfx(snVampirism, 0);
-							attacker.BHV += 2;
-							attacker.HV += 2;
-							if attacker.HV > attacker.MHV
-							{
-								if attacker.tileType != "forest" && attacker.tileType != "forhills" { attacker.HV = attacker.MHV; }
-								else { attacker.HV = (attacker.MHV + 1); }
-							}
-						}
-					}
-				}
-				else
-				{
-					attacker.alarm[5] = 30;
-					attacker.alarm[7] = 90;
-					state = "hit";
-					image_index = 0;
-					if attacker.slow == true 
-					{ 
-						sfx(snSlow);
-						slowed++; 
-					}
-					if attacker.cripple == true { crippled = true; }
-					if attacker.wound == true { wounded = true; }
-					alarm[5] = 30;
-					alarm[2] = 60;
-					if attacker.vampirism == true 
-					{ 
-						var bite = scRoll(1, 2);
-						if bite == 1
-						{
-							sfx(snVampirism, 0);
-							attacker.BHV += 2;
-							attacker.HV += 2;
-							if attacker.HV > attacker.MHV
-							{
-								if attacker.tileType != "forest" && attacker.tileType != "forhills" { attacker.HV = attacker.MHV; }
-								else { attacker.HV = (attacker.MHV + 1); }
-							}
-						}
-					}
-				}	
-			}	
-		}	
+	}
+	if slow == true 
+	{ 
+		sfx(snSlow, 0);
+		if _foe.moves > 0 { _foe.moves--; }
+		else { _foe.slowed++; }
+	}
+	if cripple == true { _foe.crippled = true; }
+	if wound == true { _foe.wounded = true; }
+	_foe.recoil = scAttackRoll(id);
+	if vampirism == true { scVampireBite(id); }
+	_foe.alarm[3] = 30; //hit animation
+	_foe.alarm[2] = 60; //take the recoil (Alarm_2, recoil branch)
+}
+
+/// Damage roll for an attack by _u: from its tier (+1 when upgraded) up to its AV.
+function scAttackRoll(_u)
+{
+	return scRoll(_u.Tier + (_u.upTrig ? 1 : 0), _u.AV);
+}
+
+/// One of the three attack sounds, at random.
+function scAttackSound()
+{
+	if obGameMaster.sfxVol <= 0 { exit; }
+	switch (irandom_range(1, 3))
+	{
+		case 1: sfx(snAttack1); break;
+		case 2: sfx(snAttack2); break;
+		case 3: sfx(snAttack3); break;
+	}
+}
+
+/// Treant roots at (_x, _y), facing the way the Treant's player faces.
+function scTreantRoots(_treant, _x, _y)
+{
+	var _obj;
+	if _treant.upTrig == false { _obj = (_treant.commander == false) ? obRoots : obRootsC; }
+	else { _obj = (_treant.commander == false) ? obRootsU : obRootsCU; }
+	var roots = instance_create_depth(_x, _y, -9000, _obj);
+	roots.image_xscale = scFacing(_treant.pController);
+}
+
+/// Vampirism: half the time, the unit heals 2 (up to its max, +1 in forest).
+function scVampireBite(_u)
+{
+	if scRoll(1, 2) != 1 { exit; }
+	sfx(snVampirism, 0);
+	_u.BHV += 2;
+	_u.HV += 2;
+	if _u.HV > _u.MHV
+	{
+		if _u.tileType != "forest" && _u.tileType != "forhills" { _u.HV = _u.MHV; }
+		else { _u.HV = (_u.MHV + 1); }
 	}
 }
