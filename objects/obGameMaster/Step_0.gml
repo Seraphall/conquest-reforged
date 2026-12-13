@@ -1,6 +1,22 @@
 ///@desc Track/Set Parameters
 steam_update();
 
+//Quit/Restart confirmation: Y (or S for "Sim") / Enter confirms, N / Escape cancels
+if confirmAction != "none"
+{
+	if keyboard_check_pressed(ord("Y")) || keyboard_check_pressed(ord("S")) || keyboard_check_pressed(vk_enter)
+	{
+		var _action = confirmAction;
+		confirmAction = "none";
+		if _action == "quit" { game_end(); }
+		else if _action == "restart" { scRestartGame(); }
+	}
+	else if keyboard_check_pressed(ord("N")) || keyboard_check_pressed(vk_escape)
+	{
+		confirmAction = "none";
+	}
+}
+
 //Track Current Room
 if room != rmInfoScreen && room != rmOptions && room != rmCredits
 {
