@@ -14,10 +14,10 @@ if target == true
 		if blocked == false
 		{
 			var hitSound = irandom_range(1, 2);
-			if hitSound == 1 { audio_play_sound_on(global.SfxEmitter, snHit1, false, 7); }
-			else if hitSound == 2 { audio_play_sound_on(global.SfxEmitter, snHit2, false, 7); }
+			if hitSound == 1 { sfx(snHit1); }
+			else if hitSound == 2 { sfx(snHit2); }
 		}
-		else { audio_play_sound_on(global.SfxEmitter, snArmored, false, 7); }
+		else { sfx(snArmored); }
 	}
 	if blocked == true && dam > 1 { dam--; }
 	HV -= dam;
@@ -52,10 +52,10 @@ else
 		if blocked == false
 		{
 			var hitSound = irandom_range(1, 2);
-			if hitSound == 1 { audio_play_sound_on(global.SfxEmitter, snHit1, false, 7); }
-			else if hitSound == 2 { audio_play_sound_on(global.SfxEmitter, snHit2, false, 7); }
+			if hitSound == 1 { sfx(snHit1); }
+			else if hitSound == 2 { sfx(snHit2); }
 		}
-		else { audio_play_sound_on(global.SfxEmitter, snArmored, false, 7); }
+		else { sfx(snArmored); }
 	}
 	if blocked == true && recoil > 1 { recoil--; }
 	HV -= recoil;
