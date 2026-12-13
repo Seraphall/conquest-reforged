@@ -119,6 +119,9 @@ function scUpgradeBuy(_player, _flag, _cost)
 /// faction icon (_icon is one of scT1Up1 ... scT3Up2).
 function scUpgradeDraw(_player, _flag, _cost, _icon)
 {
+	//Only Local VS shows both sides' upgrades; elsewhere the opponent's purchases stay hidden
+	var _local = (obGameMaster.gameType == "MP" && obGameMaster.localPlayer == noone);
+	if !_local && _player != scFogViewer() { exit; }
 	if scHasUpgrade(_player, _flag) == false
 	{
 		image_speed = 0;
