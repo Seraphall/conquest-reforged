@@ -10,6 +10,19 @@ if variable_global_exists("pendingLoad") && is_struct(global.pendingLoad)
 }
 scUnitUidRoomStart(_loaded);
 
+//Online host: a save was loaded during setup; send it to the guest and play it
+if _loaded && variable_global_exists("netHostLoad") && global.netHostLoad
+{
+	global.netHostLoad = false;
+	if instance_exists(obNet) && obNet.state == "setup"
+	{
+		obNet.pickAsked = false;
+		scNetSendSnapshot();
+		obNet.state = "match";
+		scMatchStart(); //does nothing once the match is past turn 0
+	}
+}
+
 //Online guest: the host's match has arrived, start it here too (see scNet)
 if _loaded && variable_global_exists("netPendingStart") && global.netPendingStart
 {

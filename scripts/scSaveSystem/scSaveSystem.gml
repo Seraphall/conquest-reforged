@@ -340,7 +340,11 @@ function scLoadGame(_file)
 	var _state = undefined;
 	try { _state = json_parse(_json); }
 	catch (_e) { return false; }
-	return scBeginLoad(_state);
+	//Online host: once loaded, send it to the guest (obGameMaster Room Start)
+	global.netHostLoad = instance_exists(obNet) && obNet.state == "setup";
+	var _ok = scBeginLoad(_state);
+	if !_ok { global.netHostLoad = false; }
+	return _ok;
 }
 
 /// Go back to the title screen with a completely fresh game (replaces manual teardown)
