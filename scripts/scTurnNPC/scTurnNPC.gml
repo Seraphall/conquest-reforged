@@ -3,8 +3,5 @@
 function scTurnNPC(level){
 	switch (level)
 	{
-		case rmLevelH4:
-			obDestinationH4.alarm[0] = 10;
-		break;
 	}
 }

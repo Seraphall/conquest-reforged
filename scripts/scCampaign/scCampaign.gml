@@ -38,6 +38,7 @@ function scCampaignLevel()
 			//Each enemy turn the outpost spawns, going through the list of turns in
 			//order. A turn is a list of units; each unit is a list of options
 			//[type, column, row, path], and the first option whose hex is free is used.
+			//In place of a path, "guard" or "hunt" gives the unit that behaviour.
 			spawner: obOrcCampH1,
 			spawns: [
 				[ [["Goblin", 17, 6, "south"], ["Goblin", 18, 5, "south"], ["Goblin", 16, 5, "south"]] ],
@@ -91,6 +92,44 @@ function scCampaignLevel()
 				[ [["Ogre", 16, 7, "ogre"]] ],
 				[ [["Harpy", 15, 9, "harpyS"]], [["Goblin", 16, 7, "north"]], [["Harpy", 16, 6, "harpyN"]] ],
 				[ [["Raider", 16, 7, "raidN"]] ]
+			]
+		};
+		//H4, Treacherous Territory: get Ryelius to the destination (obDestinationH4)
+		//alive. The undead march on your base and ambush the way through the swamp.
+		_levels[$ "rmLevelH4"] = {
+			//Paths end next to your base (at 10, 6)
+			paths: {
+				slasherA: [[12, 5], [11, 6]],
+				slasherB: [[11, 7]],
+				slasherC: [[12, 6], [11, 7]],
+				north: [[13, 5], [12, 5], [11, 6]],
+				middle: [[14, 5], [14, 6], [13, 7], [12, 6], [11, 6]],
+				south: [[14, 6], [13, 7], [12, 7], [11, 7]],
+				stalkerN: [[14, 5], [13, 5], [12, 5], [11, 6]],
+				slither: [[17, 5], [16, 4], [15, 5], [14, 5], [13, 5], [12, 5], [11, 6]],
+				wurm: [[14, 6], [13, 7], [12, 6], [11, 6]]
+			},
+			//The Shooters, Wurms, Dreadfangs, Mancers and the two Slashers by the
+			//destination guard (not listed)
+			units: [
+				{ at: [13, 5], behaviour: "path", path: "slasherA" },
+				{ at: [11, 8], behaviour: "path", path: "slasherB" },
+				{ at: [13, 7], behaviour: "path", path: "slasherC" },
+				{ at: [15, 5], behaviour: "path", path: "stalkerN" },
+				{ at: [18, 4], behaviour: "path", path: "slither" }
+			],
+			spawner: obDestinationH4,
+			spawns: [
+				[ [["Slasher", 14, 4, "north"]], [["Slasher", 14, 5, "south"]], [["Slasher", 15, 5, "middle"]] ],
+				[ [["Stalker", 15, 7, "south"]] ],
+				[ [["Slitherfang", 18, 4, "slither"]] ],
+				[ [["Stalker", 15, 5, "stalkerN"]] ],
+				//The Shooters and Wurms come back to their posts
+				[ [["Shooter", 14, 7, "guard"]], [["Shooter", 13, 8, "guard"]], [["Shooter", 12, 8, "guard"]],
+				  [["Shooter", 14, 8, "guard"]], [["Shooter", 13, 9, "guard"]] ],
+				[ [["Wurm", 12, 4, "guard"]], [["Wurm", 13, 4, "guard"]], [["Wurm", 13, 6, "guard"]],
+				  [["Wurm", 16, 5, "guard"]], [["Wurm", 15, 8, "guard"]], [["Wurm", 18, 6, "guard"]] ],
+				[ [["MegaWurm", 15, 7, "wurm"]] ]
 			]
 		};
 	}
@@ -162,7 +201,8 @@ function scCampaignSpawn(_l)
 			var _obj = asset_get_index("ob" + string_replace_all(_o[0], " ", ""));
 			if _obj == -1 { continue; }
 			var _u = instance_create_depth(_t.x, _t.y, 0, _obj);
-			scCampaignAdopt(_u, "path", _o[3]);
+			if _o[3] == "guard" || _o[3] == "hunt" { scCampaignAdopt(_u, _o[3], ""); }
+			else { scCampaignAdopt(_u, "path", _o[3]); }
 			_u.visible = false; //until the fog update says otherwise
 			array_push(_used, _t);
 			break;
