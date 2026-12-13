@@ -1,15 +1,2 @@
 event_inherited();
-//Stats
-name = "Gog";
-Tier = 2;
-cost = 2;
-moves = 0;
-maxMoves = 1;
-BAV = 3;
-AV = 3;
-BHV = 3;
-HV = 3;
-MHV = 3;
-ranged = true;
-flying = false;
-healer = false;
+scApplyUnitStats("Gog"); //Stats: see scUnitStats

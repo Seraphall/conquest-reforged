@@ -1,15 +1,2 @@
 event_inherited();
-//Stats
-name = "Centaur";
-Tier = 1;
-cost = 1;
-moves = 0;
-maxMoves = 1;
-BAV = 2;
-AV = 2;
-BHV = 2;
-HV = 2;
-MHV = 2;
-ranged = true;
-flying = false;
-healer = false;
+scApplyUnitStats("Centaur"); //Stats: see scUnitStats

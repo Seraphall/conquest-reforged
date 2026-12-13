@@ -910,6 +910,7 @@
     {"id":{"name":"scTileCheck","path":"scripts/scTileCheck/scTileCheck.yy",},},
     {"id":{"name":"scTurnNPC","path":"scripts/scTurnNPC/scTurnNPC.yy",},},
     {"id":{"name":"scUnitReset","path":"scripts/scUnitReset/scUnitReset.yy",},},
+    {"id":{"name":"scUnitStats","path":"scripts/scUnitStats/scUnitStats.yy",},},
     {"id":{"name":"scUnitSelect","path":"scripts/scUnitSelect/scUnitSelect.yy",},},
     {"id":{"name":"scUnitSelectT1","path":"scripts/scUnitSelectT1/scUnitSelectT1.yy",},},
     {"id":{"name":"scUnitSelectT2","path":"scripts/scUnitSelectT2/scUnitSelectT2.yy",},},
