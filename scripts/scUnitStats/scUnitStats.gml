@@ -100,7 +100,8 @@ function scUnitStats()
 /// Set this instance's starting stats from the table
 function scApplyUnitStats(_key)
 {
-	var _s = scUnitStats()[$ _key];
+	var _table = scUnitStats();
+	var _s = _table[$ _key];
 	if (is_undefined(_s)) { show_error("scApplyUnitStats: no unit called \"" + string(_key) + "\" in scUnitStats", true); }
 	var _names = variable_struct_get_names(_s);
 	for (var i = 0; i < array_length(_names); i++)
