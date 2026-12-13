@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scHealNPC",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scHealNPC",
+  "parent":{
+    "name":"NPC",
+    "path":"folders/Scripts/NPC.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

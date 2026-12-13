@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scDeploymentVisual",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scDeploymentVisual",
+  "parent":{
+    "name":"Deployment",
+    "path":"folders/Scripts/Deployment.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

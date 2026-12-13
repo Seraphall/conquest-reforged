@@ -1,0 +1,62 @@
+//If there's more than one of me, destroy myself
+if instance_number(obGameMaster) > 1 { instance_destroy(self); }
+
+//Randomize the seed
+randomize();
+
+//Set the cursor
+window_set_cursor(cr_none);
+cursor_sprite = spDefaultCursor;
+
+//Register current room
+gmRoom = room;
+mission = "none";
+
+//Set Player 1 as the active player
+activePlayer = obPlayer1;
+
+//Set the turn number to 0
+turnNumber = 0;
+
+//Set Game Type
+gameType = "none";
+
+//Set default game parameters
+pHealth = 10;
+pEnergy = 10;
+pCharge = 5;
+limitTurns = false;
+turnLimit = 50;
+limitTrig = false;
+suddenDeath = false;
+suddenTurn = 25;
+suddenTrig = false;
+commanderOn = true;
+upgradesOn = true;
+t1Limit = 9;
+t2Limit = 5;
+t3Limit = 3;
+
+//Set deployment variables to default
+deployment = false;
+deployTier = 0;
+
+//Prime tier upgrade triggers
+t1Up = false;
+t2Up = false;
+t3Up = false;
+
+//Set tile theme to default
+tileTheme = "grasslands";
+
+info = 0;
+
+//Set Volume
+sfxVol = 0.5;
+bgmVol = 0.5;
+
+//Get Game Language
+lang = steam_current_game_language();
+
+//Set NPC turn time
+global.turnTime = 300;

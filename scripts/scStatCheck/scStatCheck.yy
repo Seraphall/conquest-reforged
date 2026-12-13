@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scStatCheck",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scStatCheck",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

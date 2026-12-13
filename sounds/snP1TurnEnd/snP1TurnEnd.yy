@@ -1,0 +1,25 @@
+{
+  "$GMSound":"",
+  "%Name":"snP1TurnEnd",
+  "audioGroupId":{
+    "name":"audiogroup_default",
+    "path":"audiogroups/audiogroup_default",
+  },
+  "bitDepth":1,
+  "bitRate":128,
+  "compression":0,
+  "conversionMode":0,
+  "duration":0.102426,
+  "name":"snP1TurnEnd",
+  "parent":{
+    "name":"Interface",
+    "path":"folders/Sounds/SFX/Interface.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"snP1TurnEnd.ogg",
+  "type":0,
+  "volume":1.0,
+}

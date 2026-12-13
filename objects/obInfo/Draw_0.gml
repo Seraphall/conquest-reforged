@@ -1,0 +1,38 @@
+/// @desc
+if toggle == true
+{
+	draw_self();	
+	if roomType == "menu"
+	{
+		draw_set_font(fnMenu);
+		draw_set_valign(fa_middle);
+		switch (obGameMaster.lang)
+		{
+			case "english":
+				draw_text(x, y + 60, "Guide")
+				break;
+			case "brazilian":
+				draw_text(x, y + 60, "Guia")
+				break;
+		}
+		draw_set_valign(fa_top);
+	}
+	else
+	{
+		draw_set_font(fnAudioButtons2);
+		draw_set_valign(fa_middle);
+		switch (obGameMaster.lang)
+		{
+			case "english":
+				draw_text(x, y + 27, "Guide");
+				break;
+			case "brazilian":
+				draw_text(x, y + 27, "Guia");
+				break;
+		}
+		draw_set_valign(fa_top);	
+	}
+}
+
+
+

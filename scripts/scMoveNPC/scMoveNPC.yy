@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scMoveNPC",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scMoveNPC",
+  "parent":{
+    "name":"NPC",
+    "path":"folders/Scripts/NPC.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scSetCursor",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scSetCursor",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

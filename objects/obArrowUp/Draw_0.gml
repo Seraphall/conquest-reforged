@@ -1,0 +1,1 @@
+if obGameMaster.turnNumber == 0 { draw_self(); }

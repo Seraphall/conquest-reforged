@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scFastMobileNPC",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scFastMobileNPC",
+  "parent":{
+    "name":"NPC",
+    "path":"folders/Scripts/NPC.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

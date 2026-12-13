@@ -1,0 +1,25 @@
+{
+  "$GMSound":"",
+  "%Name":"snDeath1",
+  "audioGroupId":{
+    "name":"audiogroup_default",
+    "path":"audiogroups/audiogroup_default",
+  },
+  "bitDepth":1,
+  "bitRate":128,
+  "compression":0,
+  "conversionMode":0,
+  "duration":0.54775,
+  "name":"snDeath1",
+  "parent":{
+    "name":"Combat",
+    "path":"folders/Sounds/SFX/Combat.yy",
+  },
+  "preload":false,
+  "resourceType":"GMSound",
+  "resourceVersion":"2.0",
+  "sampleRate":44100,
+  "soundFile":"snDeath1.mp3",
+  "type":0,
+  "volume":1.0,
+}

@@ -1,0 +1,1 @@
+if obPlayer2.selecting == false { instance_destroy(); }

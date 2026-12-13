@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scUnitReset",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scUnitReset",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

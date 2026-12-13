@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scOccupyNPC",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scOccupyNPC",
+  "parent":{
+    "name":"NPC",
+    "path":"folders/Scripts/NPC.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

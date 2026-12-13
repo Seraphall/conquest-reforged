@@ -1,0 +1,18 @@
+event_inherited();
+//Target Tiles
+if x == inst_65C334FE_2_4.x && y == inst_65C334FE_2_4.y { targetTile = inst_59A5F08A_4_2_4; }
+if x == inst_59A5F08A_4_2_4.x && y == inst_59A5F08A_4_2_4.y { targetTile = inst_7E27A034_4_2_4; }
+
+
+if obGameMaster.activePlayer == obPlayer2 && myTurn == obNPCTurnTracker.actionTurn && turnTaken == false
+{
+	turnTaken = true;
+	if targetTile != inst_7E27A034_4_2_4
+	{
+		scMobileNPC();
+	}
+	else
+	{
+		alarm[0] = 15;	
+	}
+}
