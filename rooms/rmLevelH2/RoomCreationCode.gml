@@ -114,4 +114,4 @@ obGameMaster.commanderOn = false;
 obGameMaster.upgradesOn = false;
 obGameMaster.pCharge = 3;
 obGameMaster.pEnergy = 3;
-with obJukebox { scP1Theme(obPlayer1.faction); }
+with obJukebox { scPlayerTheme(obPlayer1); }
