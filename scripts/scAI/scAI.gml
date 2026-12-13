@@ -256,7 +256,7 @@ function scAiReady(_me, _needBases)
 /// Called every step by obGameMaster.
 function scAiStep()
 {
-	if !scAiActive() { return; }
+	if !scAiActive() || scMatchEnded() { return; }
 	var _me = obGameMaster.aiPlayer;
 	if !scAiReady(_me, true) { return; }
 	obGameMaster.aiFresh = false;

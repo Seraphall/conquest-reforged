@@ -492,6 +492,9 @@ else if os_type == os_android
 */
 
 //Quit/Restart confirmation overlay
+//The result banner of a decided match (under the quit/restart question)
+scMatchEndDraw();
+
 if confirmAction != "none"
 {
 	var _gw = display_get_gui_width();

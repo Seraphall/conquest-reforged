@@ -57,6 +57,8 @@ function scCommand(_cmd, _remote = false)
 {
 	//Online, this machine only issues commands for its own seat
 	if scNetOnline() && !_remote && scSeatPlayer(_cmd.seat) != obGameMaster.localPlayer { return false; }
+	//The match is decided: no more moves
+	if !_remote && scMatchEnded() { return false; }
 	if !scCommandValid(_cmd) { return false; }
 	if !_remote { _cmd.turn = obGameMaster.turnNumber; }
 	if scNetOnline() && !_remote { scNetSend(NET.cmd, json_stringify(_cmd)); }

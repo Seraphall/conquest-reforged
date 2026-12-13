@@ -87,6 +87,7 @@ statsToastTime = 0;
 
 //Quit/Restart confirmation ("none", "quit" or "restart")
 confirmAction = "none";
+matchEnd = undefined; //set while a decided match plays out its ending (see scMatchEnd)
 
 //Save/Load: a loaded save waiting for its room to start
 global.pendingLoad = undefined;

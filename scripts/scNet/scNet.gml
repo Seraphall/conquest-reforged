@@ -228,7 +228,12 @@ function scNetReceive(_sender, _kind, _text)
 				}
 				break;
 			case NET.bye:
-				if _sender == peer { scNetLost("left"); }
+				if _sender == peer
+				{
+					//After the match is decided the other player leaving is expected: no "lost" screen
+					if scMatchEnded() || room == rmGameOver { scNetLeave(); }
+					else { scNetLost("left"); }
+				}
 				break;
 		}
 	}
