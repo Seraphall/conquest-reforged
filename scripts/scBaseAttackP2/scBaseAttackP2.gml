@@ -6,7 +6,7 @@ function scBaseAttackP2(){
 	{
 		if attackerDist <= 45
 		{
-			if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snBaseHit, false, 0); }
+			sfx(snBaseHit, 0);
 			obGameMaster.activePlayer.selectedUnit.attacks -= 1;
 			obGameMaster.activePlayer.selectedUnit.image_index = 0;
 			obGameMaster.activePlayer.selectedUnit.state = "attacking";
@@ -54,7 +54,7 @@ function scBaseAttackP2(){
 	{
 		if attackerDist > 45 && attackerDist <= 110 //&& obGameMaster.activePlayer.selectedUnit.x < 1050
 		{
-			if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snBaseHit, false, 0); }
+			sfx(snBaseHit, 0);
 			if !steam_get_achievement("SHOT_THROUGH_THE_BASE") steam_set_achievement("SHOT_THROUGH_THE_BASE");
 			obGameMaster.activePlayer.selectedUnit.attacks -= 1;
 			obGameMaster.activePlayer.selectedUnit.moves -= 1;

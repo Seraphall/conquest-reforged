@@ -1,5 +1,5 @@
 /// @description Close Guide
-if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snCloseScroll, false, 0); }
+sfx(snCloseScroll, 0);
 obInfo.toggle = true;
 obInfo.roomType = "menu";
 obGameMaster.info = 0;

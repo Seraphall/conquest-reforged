@@ -79,7 +79,7 @@ else if HV <= 0 && dying == false && undying == true
 	var didDie = scRoll(1, 2);
 	if didDie == 1 && deathCount < 1
 	{
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snUndying, false, 0); }
+		sfx(snUndying, 0);
 		deathCount++;
 		BHV = 1;
 		HV = 1;

@@ -19,7 +19,7 @@ function scHealNPC(healerTier, unit){
 	var healerDist = distance_to_object(unit);
 	if healerDist <= 55 && BHV != MHV && unit.healCount > 0 && unit.attacks > 0 && unit.tile != "D"
 	{
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snHeal, false, 7); }
+		sfx(snHeal);
 		unit.attacks -= 1;
 		unit.healCount--;
 		unit.state = "attacking";

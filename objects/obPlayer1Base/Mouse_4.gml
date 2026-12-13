@@ -7,7 +7,7 @@ if obGameMaster.activePlayer.selectedUnit != noone && obGameMaster.activePlayer.
 {
 	if obPlayer1.command == false && obPlayer1.enAv >= 3 && obGameMaster.turnNumber >= 25 && obGameMaster.activePlayer.selectedUnit.tile != "D"
 	{
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snCommander, false, 0); }
+		sfx(snCommander, 0);
 		if obGameMaster.activePlayer.selectedUnit.Tier == 1
 		{
 			if !steam_get_achievement("HOLDING_OUT_FOR_A_HERO") steam_set_achievement("HOLDING_OUT_FOR_A_HERO");
@@ -18,6 +18,6 @@ if obGameMaster.activePlayer.selectedUnit != noone && obGameMaster.activePlayer.
 	}
 	else if obPlayer1.command == false && obPlayer1.enAv < 3 && obGameMaster.turnNumber >= 25
 	{
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snError, false, 0); }
+		sfx(snError, 0);
 	}
 }

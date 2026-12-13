@@ -88,7 +88,7 @@ function scAttack(attacker){
 			attacker.image_index = 0;
 			if attacker.energyDrain == true 
 			{ 
-				if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snEnergyDrain, false, 0); }
+				sfx(snEnergyDrain, 0);
 				pController.enAv--; 
 			}
 			if ranged == false
@@ -154,19 +154,19 @@ function scAttack(attacker){
 				}
 				if slow == true && attacker.moves > 0 
 				{ 
-					if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 0); }
+					sfx(snSlow, 0);
 					attacker.moves--; 
 				}
 				else if slow == true && attacker.moves == 0 
 				{ 
-					if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 0); }
+					sfx(snSlow, 0);
 					attacker.slowed++; 
 				}
 				if cripple == true { attacker.crippled = true; }
 				if wound == true { attacker.wounded = true; }
 				if energyDrain == true 
 				{ 
-					if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snEnergyDrain, false, 0); }
+					sfx(snEnergyDrain, 0);
 					attacker.pController.enAv--;
 				}
 				attacker.alarm[3] = 30;
@@ -181,7 +181,7 @@ function scAttack(attacker){
 							var bite = scRoll(1, 2);
 							if bite == 1
 							{
-								if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+								sfx(snVampirism, 0);
 								BHV += 2;
 								HV += 2;
 								if HV > MHV
@@ -200,7 +200,7 @@ function scAttack(attacker){
 							var bite = scRoll(1, 2);
 							if bite == 1
 							{
-								if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+								sfx(snVampirism, 0);
 								BHV += 2;
 								HV += 2;
 								if HV > MHV
@@ -219,7 +219,7 @@ function scAttack(attacker){
 							var bite = scRoll(1, 2);
 							if bite == 1
 							{
-								if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+								sfx(snVampirism, 0);
 								BHV += 2;
 								HV += 2;
 								if HV > MHV
@@ -235,7 +235,7 @@ function scAttack(attacker){
 				image_index = 0;
 				if attacker.slow == true 
 				{ 
-					if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 7); }
+					sfx(snSlow);
 					slowed++; 
 				}
 				if attacker.cripple == true { crippled = true; }
@@ -247,7 +247,7 @@ function scAttack(attacker){
 					var bite = scRoll(1, 2);
 					if bite == 1
 					{
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+						sfx(snVampirism, 0);
 						attacker.BHV += 2;
 						attacker.HV += 2;
 						if attacker.HV > attacker.MHV
@@ -267,7 +267,7 @@ function scAttack(attacker){
 				image_index = 0;
 				if attacker.slow == true 
 				{ 
-					if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 7); }
+					sfx(snSlow);
 					slowed++; 
 				}
 				if attacker.cripple == true { crippled = true; }
@@ -279,7 +279,7 @@ function scAttack(attacker){
 					var bite = scRoll(1, 2);
 					if bite == 1
 					{
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+						sfx(snVampirism, 0);
 						attacker.BHV += 2;
 						attacker.HV += 2;
 						if attacker.HV > attacker.MHV
@@ -343,12 +343,12 @@ function scAttack(attacker){
 					}
 					if slow == true && attacker.moves > 0 
 					{ 
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 0); }
+						sfx(snSlow, 0);
 						attacker.moves--; 
 					}
 					else if slow == true && attacker.moves == 0 
 					{ 
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 0); }
+						sfx(snSlow, 0);
 						attacker.slowed++; 
 					}
 					if cripple == true { attacker.crippled = true; }
@@ -365,7 +365,7 @@ function scAttack(attacker){
 								var bite = scRoll(1, 2);
 								if bite == 1
 								{
-									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+									sfx(snVampirism, 0);
 									BHV += 2;
 									HV += 2;
 									if HV > MHV
@@ -384,7 +384,7 @@ function scAttack(attacker){
 								var bite = scRoll(1, 2);
 								if bite == 1
 								{
-									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+									sfx(snVampirism, 0);
 									BHV += 2;
 									HV += 2;
 									if HV > MHV
@@ -403,7 +403,7 @@ function scAttack(attacker){
 								var bite = scRoll(1, 2);
 								if bite == 1
 								{
-									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+									sfx(snVampirism, 0);
 									BHV += 2;
 									HV += 2;
 									if HV > MHV
@@ -419,7 +419,7 @@ function scAttack(attacker){
 					image_index = 0;
 					if attacker.slow == true 
 					{ 
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 7); }
+						sfx(snSlow);
 						slowed++; 
 					}
 					if attacker.cripple == true { crippled = true; }
@@ -431,7 +431,7 @@ function scAttack(attacker){
 						var bite = scRoll(1, 2);
 						if bite == 1
 						{
-							if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+							sfx(snVampirism, 0);
 							attacker.BHV += 2;
 							attacker.HV += 2;
 							if attacker.HV > attacker.MHV
@@ -450,7 +450,7 @@ function scAttack(attacker){
 					image_index = 0;
 					if attacker.slow == true 
 					{ 
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 7); }
+						sfx(snSlow);
 						slowed++; 
 					}
 					if attacker.cripple == true { crippled = true; }
@@ -462,7 +462,7 @@ function scAttack(attacker){
 						var bite = scRoll(1, 2);
 						if bite == 1
 						{
-							if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+							sfx(snVampirism, 0);
 							attacker.BHV += 2;
 							attacker.HV += 2;
 							if attacker.HV > attacker.MHV
@@ -524,12 +524,12 @@ function scAttack(attacker){
 					}
 					if slow == true && attacker.moves > 0 
 					{ 
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 0); }
+						sfx(snSlow, 0);
 						attacker.moves--; 
 					}
 					else if slow == true && attacker.moves == 0 
 					{ 
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 0); }
+						sfx(snSlow, 0);
 						attacker.slowed = true; 
 					}
 					if cripple == true { attacker.crippled = true; }
@@ -546,7 +546,7 @@ function scAttack(attacker){
 								var bite = scRoll(1, 2);
 								if bite == 1
 								{
-									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+									sfx(snVampirism, 0);
 									BHV += 2;
 									HV += 2;
 									if HV > MHV
@@ -565,7 +565,7 @@ function scAttack(attacker){
 								var bite = scRoll(1, 2);
 								if bite == 1
 								{
-									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+									sfx(snVampirism, 0);
 									BHV += 2;
 									HV += 2;
 									if HV > MHV
@@ -584,7 +584,7 @@ function scAttack(attacker){
 								var bite = scRoll(1, 2);
 								if bite == 1
 								{
-									if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+									sfx(snVampirism, 0);
 									BHV += 2;
 									HV += 2;
 									if HV > MHV
@@ -600,7 +600,7 @@ function scAttack(attacker){
 					image_index = 0;
 					if attacker.slow == true 
 					{ 
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 7); }
+						sfx(snSlow);
 						slowed = true; 
 					}
 					if attacker.cripple == true { crippled = true; }
@@ -612,7 +612,7 @@ function scAttack(attacker){
 						var bite = scRoll(1, 2);
 						if bite == 1
 						{
-							if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+							sfx(snVampirism, 0);
 							attacker.BHV += 2;
 							attacker.HV += 2;
 							if attacker.HV > attacker.MHV
@@ -631,7 +631,7 @@ function scAttack(attacker){
 					image_index = 0;
 					if attacker.slow == true 
 					{ 
-						if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snSlow, false, 7); }
+						sfx(snSlow);
 						slowed = true; 
 					}
 					if attacker.cripple == true { crippled = true; }
@@ -643,7 +643,7 @@ function scAttack(attacker){
 						var bite = scRoll(1, 2);
 						if bite == 1
 						{
-							if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snVampirism, false, 0); }
+							sfx(snVampirism, 0);
 							attacker.BHV += 2;
 							attacker.HV += 2;
 							if attacker.HV > attacker.MHV

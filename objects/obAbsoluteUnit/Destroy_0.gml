@@ -6,7 +6,7 @@ if pController == obPlayer1
 	if commander == true { obPlayer1.command = false; }
 	if recycle == true 
 	{ 
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snEnergize, false, 0); }
+		sfx(snEnergize, 0);
 		obPlayer1.enAv++; 
 	}
 	if obPlayer1.selectedUnit == self { obPlayer1.selectedUnit = noone; }
@@ -19,7 +19,7 @@ else if pController == obPlayer2
 	if commander == true { obPlayer2.command = false; }
 	if recycle == true 
 	{ 
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snEnergize, false, 0); }
+		sfx(snEnergize, 0);
 		obPlayer2.enAv++; 
 	}
 	if obPlayer2.selectedUnit == self { obPlayer2.selectedUnit = noone; }

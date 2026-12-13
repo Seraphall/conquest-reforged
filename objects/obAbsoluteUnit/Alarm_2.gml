@@ -24,21 +24,21 @@ if target == true
 	BHV -= dam;
 	if frenzy == true 
 	{ 
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snFrenzy, false, 7); }
+		sfx(snFrenzy);
 		BAV++;
 		AV++; 
 	}
 	if crippled == true
 	{
 		
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snCripple, false, 7); }
+		sfx(snCripple);
 		crippled = false;
 		if BAV > 1 { BAV--; }
 		if AV > 1 { AV--; }
 	}
 	if wounded == true 
 	{ 
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snWound, false, 7); }
+		sfx(snWound);
 		wounded = false;
 		MHV--;
 	}
@@ -62,20 +62,20 @@ else
 	BHV -= recoil;
 	if frenzy == true 
 	{ 
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snFrenzy, false, 7); }
+		sfx(snFrenzy);
 		BAV++;
 		AV++; 
 	}
 	if crippled == true
 	{
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snCripple, false, 7); }
+		sfx(snCripple);
 		crippled = false;
 		BAV--;
 		AV--;
 	}
 	if wounded == true 
 	{ 
-		if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snWound, false, 7); }
+		sfx(snWound);
 		wounded = false;
 		MHV--;
 		if recoil == 0

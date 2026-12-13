@@ -1,6 +1,6 @@
 if obGameMaster.turnNumber == 0
 {
-	if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snFight, false, 7); }
+	sfx(snFight);
 	obJukebox.gameStart = true;
 	audio_stop_sound(obJukebox.currentTrack);
 	audio_play_sound_on(global.BgmEmitter, obJukebox.p1theme, true, 7);

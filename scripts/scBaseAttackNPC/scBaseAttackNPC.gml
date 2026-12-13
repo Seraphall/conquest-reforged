@@ -6,7 +6,7 @@ function scBaseAttackNPC(unit){
 	{
 		if attackerDist <= 45
 		{
-			if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snBaseHit, false, 0); }
+			sfx(snBaseHit, 0);
 			unit.attacks -= 1;
 			unit.image_index = 0;
 			unit.state = "attacking";
@@ -54,7 +54,7 @@ function scBaseAttackNPC(unit){
 	{
 		if attackerDist > 45 && attackerDist <= 120
 		{
-			if obGameMaster.sfxVol > 0 { audio_play_sound_on(global.SfxEmitter, snBaseHit, false, 0); }
+			sfx(snBaseHit, 0);
 			if !steam_get_achievement("SHOT_THROUGH_THE_BASE") steam_set_achievement("SHOT_THROUGH_THE_BASE");
 			unit.attacks -= 1;
 			unit.moves -= 1;
