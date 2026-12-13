@@ -1,9 +1,8 @@
 /// Unit stats table
 ///
 /// Every unit's starting stats, in one place. A unit object's Create event calls
-/// scApplyUnitStats("Key") instead of setting each stat itself, and campaign copies of
-/// a unit (obSkeletonH5A) use the same entry as the original, so a balance
-/// change is made once here. Each entry holds exactly the variables the Create events
+/// scApplyUnitStats("Key") instead of setting each stat itself (campaign enemies are
+/// the same objects), so a balance change is made once here. Each entry holds exactly the variables the Create events
 /// used to set (moves is the moves a unit starts with when deployed).
 ///
 /// Abilities that were already set elsewhere (upgrades, commander, Ryelius's owner...)

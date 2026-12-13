@@ -47,7 +47,6 @@ function scEndTurn(_player)
 				scUnitReset();
 			}
 		}
-		if _player == obPlayer1 && instance_exists(obNPC) { obNPC.counter = 0; }
 	}
 }
 
