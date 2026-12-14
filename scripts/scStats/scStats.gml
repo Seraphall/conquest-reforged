@@ -332,6 +332,9 @@ function scStatsPre(_cmd)
 		case "baseAttack":
 			var _b = scSeatBase(_cmd.base);
 			return (_b != noone) ? _b.HV : undefined;
+		case "townAttack": //H6: the town's hits come off Player 1's base
+			var _pb = scSeatBase(0);
+			return (_pb != noone) ? _pb.HV : undefined;
 		case "deploy": return variable_global_exists("nextUnitUid") ? global.nextUnitUid : undefined; //the uid the new unit will get
 		case "endTurn": __scStatsSnapshot(scSeatPlayer(_cmd.seat)); return undefined;
 	}
@@ -374,6 +377,17 @@ function scStatsPost(_cmd, _pre)
 				var _dmg = max(0, _pre - _b.HV);
 				_side.baseDmgDealt += _dmg;
 				_m.seats[_cmd.base].baseHV = max(0, _b.HV);
+				if !is_undefined(_r) { _r.baseDmg += _dmg; _r.attacks += 1; }
+			}
+			break;
+		case "townAttack":
+			var _pb = scSeatBase(0);
+			if !is_undefined(_pre) && _pb != noone
+			{
+				var _dmg = max(0, _pre - _pb.HV);
+				_side.baseDmgDealt += _dmg;
+				_side.townDmg = (is_undefined(_side[$ "townDmg"]) ? 0 : _side.townDmg) + _dmg;
+				_m.seats[0].baseHV = max(0, _pb.HV);
 				if !is_undefined(_r) { _r.baseDmg += _dmg; _r.attacks += 1; }
 			}
 			break;

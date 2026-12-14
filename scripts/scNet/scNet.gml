@@ -285,7 +285,7 @@ function scCommandSeen(_cmd)
 	{
 		if scFogSees(_src, scHexX(_cmd.col), scHexY(_cmd.col, _cmd.row)) { return true; }
 	}
-	if variable_struct_exists(_cmd, "base") { return true; } //Bases are always on screen
+	if variable_struct_exists(_cmd, "base") || _cmd.type == "townAttack" { return true; } //Bases (and H6's town) are always on screen
 	return (_cmd.type == "endTurn"); //(an upgrade is bought in secret: you only find out when the unit shows up)
 }
 
