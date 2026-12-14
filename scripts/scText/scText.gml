@@ -34,6 +34,7 @@ function scTextTable()
 	_t[$ "tut1.title"] = { en: "Lesson 1: First Steps", pt: "" };
 	_t[$ "tut1.goal"] = { en: "That is the Clan base. Each heart above it is 1 HV (health). Bring its HV to 0 and the battle is won.", pt: "" };
 	_t[$ "tut1.select"] = { en: "This Pikeman is yours. Click it to select it.", pt: "" };
+	_t[$ "tut1.arrows"] = { en: "The arrow over it shows it's selected. Green means it can still attack this turn; orange means its attack is used up.", pt: "" };
 	_t[$ "tut1.moveA"] = { en: "The boot means it can still move. Click hex A.", pt: "" };
 	_t[$ "tut1.endTurn"] = { en: "Each unit gets one move and one attack a turn. It has used its move, so end your turn.", pt: "" };
 	_t[$ "tut1.enemyTurn"] = { en: "The enemy takes its turn now. Then it's yours again.", pt: "" };
