@@ -12,6 +12,7 @@ if variable_global_exists("pendingLoad") && is_struct(global.pendingLoad)
 }
 scUnitUidRoomStart(_loaded);
 scCampaignRoomStart(_loaded);
+scTutorialRoomStart(); //a tutorial lesson: fog switch and the coach
 
 //Online host: a save was loaded during setup; send it to the guest and play it
 if _loaded && variable_global_exists("netHostLoad") && global.netHostLoad

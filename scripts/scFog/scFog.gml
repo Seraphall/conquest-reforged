@@ -45,6 +45,13 @@ function scFogUpdate()
 	with (obAbsoluteUnit) { visible = fogMine || scFogSees(_src, x, y); }
 	with (obNPCBuilding) { visible = scFogSees(_src, x, y); }
 	with (obTileShadow) { visible = !scFogSees(_src, x, y); }
+	//A tutorial lesson without fog: everything in view
+	if obGameMaster.fogOff
+	{
+		with (obAbsoluteUnit) { visible = true; }
+		with (obNPCBuilding) { visible = true; }
+		with (obTileShadow) { visible = false; }
+	}
 }
 
 /// True while board clicks should be ignored (the handoff screen is up, or online
@@ -61,6 +68,8 @@ function scInputLocked()
 	if scAiActive() && obGameMaster.activePlayer == obGameMaster.aiPlayer { return true; }
 	//Campaign: hands off during the enemy turn
 	if obGameMaster.gameType == "SP" && obGameMaster.activePlayer == obPlayer2 { return true; }
+	//Tutorial: the click is on the coach panel, not the board under it
+	if scTutorialPanelHit() { return true; }
 	return false;
 }
 
