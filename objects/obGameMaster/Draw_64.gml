@@ -515,6 +515,9 @@ else if os_type == os_android
 //The result banner of a decided match (under the quit/restart question)
 scMatchEndDraw();
 
+//Survival levels: the "N turns remaining" banner after you end your turn
+scCampaignHoldBannerDraw();
+
 if confirmAction != "none"
 {
 	var _gw = display_get_gui_width();

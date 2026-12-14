@@ -41,6 +41,8 @@ aiBusy = 0; //steps spent waiting for animations
 aiFresh = false; //a new bot turn has just begun (see scAiReady)
 resultDefender = false; //the last result was a survival level held (scMatchEnd: Defender banner)
 campTurn = 0;
+holdBanner = 0; //survival levels: frames left of the "N turns remaining" banner (scCampaignHoldBanner)
+holdBannerTurns = 0;
 campBacklog = []; //campaign "backlog" levels: spawns still waiting for room (scCampaignSpawn) //campaign: enemy turns played this level (spawn cycle, see scCampaign)
 aiLevel = 2; //difficulty: 1 Easy, 2 Normal, 3 Hard (title screen, under vs AI)
 aiCautionNow = -1; //bot caution while it scores moves (scAiBestMove); -1 = its level's usual

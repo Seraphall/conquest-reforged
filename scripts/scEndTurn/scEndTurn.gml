@@ -11,6 +11,7 @@ function scEndTurn(_player)
 		//Turn-end sound, and fade the music over to the other player's theme
 		if _player == obPlayer1 { sfx(snP1TurnEnd); obJukebox.alarm[0] = 1; }
 		else { sfx(snP2TurnEnd); obJukebox.alarm[1] = 1; }
+		if _player == obPlayer1 { scCampaignHoldBanner(); } //survival levels: "N turns remaining"
 		if obGameMaster.activePlayer.selectedUnit != noone
 		{
 			obGameMaster.activePlayer.selectedUnit.selected = false;
