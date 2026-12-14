@@ -450,9 +450,9 @@ function scAiAct(_me, _seat)
 }
 
 /// The best attack any unit can make from where it stands, if it's worth it.
-function scAiBestAttack(_ctx)
+function scAiBestAttack(_ctx, _min = 0.25) //_min: the worst score still worth attacking
 {
-	var _best = undefined, _bestScore = 0.25;
+	var _best = undefined, _bestScore = _min;
 	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{
 		var _u = _ctx.mine[i];

@@ -272,7 +272,9 @@ function scCampaignLevel()
 			units: [],
 			//No building: they march in from the map's edge (the east side, and the
 			//north-east and south-east corners). Each march picks a gate at random.
-			spawns: scCampaignH6Spawns()
+			spawns: scCampaignH6Spawns(),
+			backlog: true, //a unit with no room to arrive comes next turn instead
+			reckless: true //the horde attacks whatever it reaches, whatever the odds
 		};
 	}
 	var _l = _levels[$ room_get_name(room)];
@@ -289,7 +291,7 @@ function scCampaignH6Spawns()
 	//used), starting at a different hex so a turn's units spread out
 	var _edge = function(_type, _how, _start)
 	{
-		static _hexes = [[19, 5], [19, 6], [19, 7], [19, 8], [19, 9], [18, 4], [18, 5], [18, 8], [17, 9], [17, 4]];
+		static _hexes = [[19, 5], [19, 6], [19, 7], [19, 8], [19, 9], [18, 4], [18, 5], [18, 8], [17, 9], [17, 4], [18, 6], [18, 7], [17, 8]];
 		var _opts = [];
 		for (var i = 0; i < array_length(_hexes); i++)
 		{
@@ -336,7 +338,6 @@ function scCampaignHudDraw()
 	draw_set_font(fnAudioButtons2);
 	var _word = (obGameMaster.lang == "brazilian") ? "Resista: " : "Hold: ";
 	draw_text(965, 900, _word + string(_left));
-	draw_set_halign(fa_left);
 }
 
 /// The player held out to the end of a survival level.
@@ -446,6 +447,7 @@ function scCampaignRoomStart(_loaded)
 	if !scCampaignActive() { return; }
 	obGameMaster.campTurn = _loaded ? obGameMaster.campTurn : 0;
 	if _loaded { return; }
+	obGameMaster.campBacklog = []; //spawns still waiting for room ("backlog" levels)
 	var _l = scCampaignLevel();
 	with (obAbsoluteUnit)
 	{
@@ -486,6 +488,14 @@ function scCampaignSpawn(_l)
 		if variable_instance_exists(_b, "dead") && _b.dead == true { return []; }
 	}
 	var _turn = _l.spawns[obGameMaster.campTurn mod array_length(_l.spawns)];
+	//"backlog" levels: units that found no room on an earlier turn come first
+	var _backlog = variable_struct_exists(_l, "backlog") && _l.backlog == true;
+	if _backlog
+	{
+		if !variable_instance_exists(obGameMaster, "campBacklog") { obGameMaster.campBacklog = []; } //older saves
+		_turn = array_concat(obGameMaster.campBacklog, _turn);
+		obGameMaster.campBacklog = [];
+	}
 	var _used = [];
 	var _spawned = [];
 	var _siege = false;
@@ -499,7 +509,11 @@ function scCampaignSpawn(_l)
 	{
 		var _opts = _turn[g];
 		var _pick = scCampaignSpawnTile(_opts, _used, _b);
-		if !is_array(_pick) { continue; } //no room anywhere near
+		if !is_array(_pick)
+		{
+			if _backlog { array_push(obGameMaster.campBacklog, _opts); } //next turn
+			continue; //no room anywhere near
+		}
 		var _o = _pick[0];
 		var _t = _pick[1];
 		var _obj = asset_get_index("ob" + string_replace_all(_o[0], " ", ""));
@@ -938,7 +952,9 @@ function scCampaignAct()
 			if variable_instance_exists(_u, "aiHuntOnSight") && _u.aiHuntOnSight == true { _u.aiBehaviour = "hunt"; }
 		}
 	}
-	if scAiBestAttack(_ctx) { return true; }
+	//"reckless" levels (H6's horde): any attack beats none, the best one first
+	var _reckless = variable_struct_exists(_l, "reckless") && _l.reckless == true;
+	if scAiBestAttack(_ctx, _reckless ? -999 : 0.25) { return true; }
 	if scAiHeal(_ctx) { return true; }
 	scCampaignHold(_ctx, _l); //from here on, the units holding a gap stay put
 	if scCampaignDefendCall(_ctx, _l) { return true; }

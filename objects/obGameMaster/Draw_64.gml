@@ -540,7 +540,6 @@ if confirmAction != "none"
 	}
 	draw_text(_gw / 2, (_gh / 2) - 30, _msg);
 	draw_text(_gw / 2, (_gh / 2) + 30, _keys);
-	draw_set_halign(fa_left);
 	draw_set_valign(fa_top);
 }
 
