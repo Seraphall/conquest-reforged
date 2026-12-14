@@ -100,6 +100,15 @@ function scMatchEndContinue()
 	{
 		room_goto(rmGameOver);
 	}
+	else if string_pos("tutorial", _e.next) == 1
+	{
+		//A tutorial lesson won: on to the next one ("tutorial2"...), or the title screen
+		audio_stop_sound(snVictory);
+		audio_stop_sound(snVictory2);
+		obGameMaster.matchEnd = undefined;
+		scTutorialStart(real(string_delete(_e.next, 1, 8)));
+		return;
+	}
 	else
 	{
 		//Campaign objective: on to the next mission's briefing

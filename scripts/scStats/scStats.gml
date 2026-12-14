@@ -75,7 +75,7 @@ function scStatsActive()
 
 function __scStatsMode()
 {
-	if obGameMaster.gameType == "SP" { return "campaign"; }
+	if obGameMaster.gameType == "SP" { return scTutorialRoom() ? "tutorial" : "campaign"; }
 	if scNetOnline() { return (obNet.transport == "lan") ? "lan" : "online"; }
 	if scAiActive() { return "vsAI"; }
 	return "local";

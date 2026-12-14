@@ -284,6 +284,16 @@ function scCampaignLevel()
 			reckless: true, //the horde attacks whatever it reaches, whatever the odds
 			marchIn: true //units arrive on the move (no first-turn wait)
 		};
+		//Tutorial lesson 1, First Steps (see scTutorial): your Pikeman walks across an
+		//empty field to the Clan base (obTutorialBase, 2 HV) at (16, 6). No enemy units,
+		//so the enemy turns pass at once. The board is in full view.
+		_levels[$ "rmTutorial1"] = {
+			tutorial: 1,
+			fog: false,
+			paths: {},
+			units: [],
+			garrison: [["Pikeman", 12, 6]]
+		};
 	}
 	var _l = _levels[$ room_get_name(room)];
 	return is_struct(_l) ? _l : undefined;

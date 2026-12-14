@@ -1,0 +1,58 @@
+/// @desc The lesson's marked hexes, and what the current step points at
+if scMatchEnded() || step >= array_length(lesson.steps) { exit; }
+draw_set_font(fnMenu);
+draw_set_halign(fa_center);
+draw_set_valign(fa_middle);
+
+//Marked hexes (A, B, C...): a faint outline, and the letter while nobody stands there
+var _marks = variable_struct_exists(lesson, "marks") ? lesson.marks : [];
+for (var i = 0; i < array_length(_marks); i++)
+{
+	var _m = _marks[i];
+	var _x = scHexX(_m[0]), _y = scHexY(_m[0], _m[1]);
+	scTutorialHexOutline(_x, _y, c_white, 0.45);
+	if !position_meeting(_x, _y, obAbsoluteUnit)
+	{
+		draw_set_alpha(0.9);
+		draw_set_color(c_white);
+		draw_text_transformed(_x, _y, _m[2], 0.9, 0.9, 0);
+	}
+}
+
+//What the step points at: a pulsing outline and a bouncing arrow
+var _s = lesson.steps[step];
+if hold == 0 && variable_struct_exists(_s, "show")
+{
+	var _list = _s.show();
+	var _a = 0.55 + 0.45 * sin(current_time / 180);
+	for (var i = 0; i < array_length(_list); i++)
+	{
+		var _h = _list[i];
+		if variable_struct_exists(_h, "hex")
+		{
+			var _x = scHexX(_h.hex[0]), _y = scHexY(_h.hex[0], _h.hex[1]);
+			scTutorialHexOutline(_x, _y, TUT_GOLD, _a);
+			scTutorialArrow(_x, _y - 46);
+		}
+		else if variable_struct_exists(_h, "unit")
+		{
+			var _u = scTutorialUnit(_h.unit);
+			if _u != noone
+			{
+				scTutorialHexOutline(_u.x, _u.y, TUT_GOLD, _a);
+				scTutorialArrow(_u.x, _u.y - 46);
+			}
+		}
+		else if variable_struct_exists(_h, "obj") && instance_exists(_h.obj)
+		{
+			var _i = instance_find(_h.obj, 0);
+			draw_set_alpha(_a);
+			draw_set_color(TUT_GOLD);
+			for (var k = 3; k <= 5; k++) { draw_rectangle(_i.bbox_left - k, _i.bbox_top - k, _i.bbox_right + k, _i.bbox_bottom + k, true); }
+			scTutorialArrow((_i.bbox_left + _i.bbox_right) / 2, _i.bbox_top - 8);
+		}
+	}
+}
+draw_set_alpha(1);
+draw_set_color(c_white);
+draw_set_valign(fa_top);

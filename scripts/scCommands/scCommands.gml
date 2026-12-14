@@ -132,6 +132,8 @@ function scCommandValid(_cmd)
 {
 	//Only the side whose turn it is can act
 	if scSeatPlayer(_cmd.seat) != obGameMaster.activePlayer { return false; }
+	//Tutorial: only what the current step asks for
+	if !scTutorialAllows(_cmd) { return false; }
 	var _player = scSeatPlayer(_cmd.seat);
 	var _unit = variable_struct_exists(_cmd, "unit") ? scUnitByUid(_cmd.unit) : noone;
 	switch (_cmd.type)
