@@ -153,13 +153,14 @@ function scCampaignLevel()
 			siegeHex: [15, 7],
 			siegeRadius: 2,
 			spawner: obOrcStrongholdH3,
-			//Goblins wait for the next Ogre or Raider and march out behind it. They
+			//Goblins wait for the next Ogre or Raider and march out behind it (about 3.2
+			//energy of units a turn against your 5). They
 			//wait at (16, 8), so the leader can come out at (16, 7).
 			spawns: [
 				[ [["Raider", 16, 7, "hunt"], ["Raider", 16, 6, "hunt"]] ],
 				[ [["Harpy", 15, 9, "raid:harpyS"]], [["Goblin", 16, 8, "wave:south"], ["Goblin", 16, 7, "wave:south"]], [["Harpy", 16, 6, "raid:harpyN"]] ],
 				[ [["Ogre", 16, 7, "hunt"], ["Ogre", 16, 6, "hunt"]] ],
-				[ [["Harpy", 15, 9, "raid:harpyS"]], [["Goblin", 16, 8, "wave:north"], ["Goblin", 16, 7, "wave:north"]], [["Harpy", 16, 6, "raid:harpyN"]] ],
+				[ [["Harpy", 15, 9, "raid:harpyS"]], [["Goblin", 16, 8, "wave:north"], ["Goblin", 16, 7, "wave:north"]] ], //(one Harpy fewer than the first raid)
 				[ [["Raider", 16, 7, "hunt"], ["Raider", 16, 6, "hunt"]] ]
 			]
 		};
