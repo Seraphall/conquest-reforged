@@ -1,5 +1,5 @@
 /// @desc The lesson's marked hexes, and what the current step points at
-if scMatchEnded() || step >= array_length(lesson.steps) { exit; }
+if hintMode || failed || scMatchEnded() || step >= array_length(lesson.steps) { exit; }
 draw_set_font(fnMenu);
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
@@ -34,6 +34,15 @@ if hold == 0 && variable_struct_exists(_s, "show")
 			scTutorialHexOutline(_x, _y, TUT_GOLD, _a);
 			scTutorialArrow(_x, _y - 46);
 		}
+		else if variable_struct_exists(_h, "hexes")
+		{
+			for (var k = 0; k < array_length(_h.hexes); k++)
+			{
+				var _x = scHexX(_h.hexes[k][0]), _y = scHexY(_h.hexes[k][0], _h.hexes[k][1]);
+				scTutorialHexOutline(_x, _y, TUT_GOLD, _a);
+				scTutorialArrow(_x, _y - 46);
+			}
+		}
 		else if variable_struct_exists(_h, "unit")
 		{
 			var _u = scTutorialUnit(_h.unit);
@@ -41,6 +50,37 @@ if hold == 0 && variable_struct_exists(_s, "show")
 			{
 				scTutorialHexOutline(_u.x, _u.y, TUT_GOLD, _a);
 				scTutorialArrow(_u.x, _u.y - 46);
+			}
+		}
+		else if variable_struct_exists(_h, "foe")
+		{
+			var _u = is_string(_h.foe) ? scTutorialFoe(_h.foe) : scTutorialFoeAt(_h.foe[0], _h.foe[1]);
+			if _u != noone && _u.visible
+			{
+				scTutorialHexOutline(_u.x, _u.y, TUT_GOLD, _a);
+				scTutorialArrow(_u.x, _u.y - 46);
+			}
+		}
+		else if variable_struct_exists(_h, "ring")
+		{
+			//The hexes a ranged unit can shoot: exactly 2 away
+			var _u = scTutorialUnit(_h.ring);
+			if _u != noone
+			{
+				with (obTile) { if scHexDistance(id, _u) == scUnitRange(_u) { scTutorialHexOutline(x, y, TUT_GOLD, _a * 0.8); } }
+			}
+		}
+		else if variable_struct_exists(_h, "vision")
+		{
+			//Every hex one of your units can see (vision = range: 1, or 2 for ranged)
+			with (obTile)
+			{
+				var _t = id, _sees = false;
+				with (obAbsoluteUnit)
+				{
+					if !_sees && pController == obPlayer1 && dying == false && scHexDistance(id, _t) <= scUnitRange(id) { _sees = true; }
+				}
+				if _sees { scTutorialHexOutline(x, y, TUT_GOLD, _a * 0.8); }
 			}
 		}
 		else if variable_struct_exists(_h, "obj") && instance_exists(_h.obj)

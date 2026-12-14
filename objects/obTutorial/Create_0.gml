@@ -4,6 +4,16 @@ lesson = scTutorialLesson(lessonNo);
 if is_undefined(lesson) { instance_destroy(); exit; }
 step = 0;
 hold = 0; //frames left before the next step shows (after one comes true)
+failed = false; //the step's fail() came true: only Restart lesson / Skip lesson are left
+did = []; //your commands during the current step: { type, name } (see scTutorialDid)
+
+//Lesson 9: hints instead of steps (see scTutorialLesson9)
+hintMode = variable_struct_exists(lesson, "hints");
+hint = -1; //the hint on screen, or -1
+hintSeen = [];
+if hintMode { hintSeen = array_create(array_length(lesson.hints), false); }
+wasted = false; //you ended one of your first 5 turns with Energy left
+attacked = false; //you have attacked something
 
 //The coach panel, in room coordinates (the level's coach: [x1, y1, x2, y2], else the
 //empty right-hand side of the board), and its buttons
@@ -13,20 +23,39 @@ var _cx = (panel[0] + panel[2]) / 2;
 btnNext = [_cx - 55, panel[3] - 106, _cx + 55, panel[3] - 70];
 btnRestart = [panel[0] + 6, panel[3] - 50, _cx - 3, panel[3] - 12];
 btnSkip = [_cx + 3, panel[3] - 50, panel[2] - 6, panel[3] - 12];
+//Lesson 9's hint box: the middle of the board, with OK; no panel while no hint shows
+hintBox = [720, 450, 1170, 640];
+_cx = (hintBox[0] + hintBox[2]) / 2;
+btnOk = [_cx - 55, hintBox[3] - 46, _cx + 55, hintBox[3] - 10];
+if hintMode { panel = [-1, -1, -1, -1]; }
 
 /// May the player do this command now? (scTutorialAllows)
 allows = function(_cmd)
 {
-	if hold > 0 || step >= array_length(lesson.steps) { return false; }
+	if hintMode { return true; }
+	if failed || hold > 0 || step >= array_length(lesson.steps) { return false; }
 	var _s = lesson.steps[step];
 	if !variable_struct_exists(_s, "allow") { return false; }
 	return _s.allow(_cmd);
+};
+
+/// One of your commands is about to be carried out (scTutorialOnCommand)
+onCommand = function(_cmd)
+{
+	var _u = variable_struct_exists(_cmd, "unit") ? scUnitByUid(_cmd.unit) : noone;
+	array_push(did, { type: _cmd.type, name: (_u != noone) ? _u.name : "" });
+	if _cmd.type == "attack" || _cmd.type == "baseAttack" { attacked = true; }
+	if _cmd.type == "endTurn" && obPlayer1.enAv > 0 && obPlayer1.turnCount <= 5 { wasted = true; }
+	if hintMode || step >= array_length(lesson.steps) { return; }
+	var _s = lesson.steps[step];
+	if variable_struct_exists(_s, "onCmd") { _s.onCmd(_cmd); }
 };
 
 /// On to the next step that isn't skipped; past the last one, the lesson is won.
 advance = function()
 {
 	step++;
+	did = [];
 	while (step < array_length(lesson.steps))
 	{
 		var _s = lesson.steps[step];

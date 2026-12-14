@@ -18,6 +18,10 @@
 ///               one steps back to a healer
 ///      "ambush": sit still (in the fog) until one of your units comes within its
 ///               radius (2), then strike and hunt
+///      "idle":  never move or attack (it still strikes back): tutorial lessons
+///      "script": play a list of orders by enemy turn, then idle (tutorial lessons):
+///               script: [[turn, { move: [c, r] }], [turn, { attack: "Swordsman", rolls: [2, 1] }]]
+///               (rolls: forced results for the next scRoll calls, see scRollForce)
 ///  - A unit entry can add watch: [c, r], radius: n (for "leash" and "ambush"),
 ///    stay: true (a "support" healer that never follows the push out), tend: n
 ///    (it only heals friends within n hexes of its post) and
@@ -294,6 +298,97 @@ function scCampaignLevel()
 			units: [],
 			garrison: [["Pikeman", 12, 6]]
 		};
+		//Tutorial lessons 2 to 8 (see scTutorial for each lesson's steps). foes are
+		//[type, col, row] units the level places for the enemy; units gives them their
+		//behaviour ("idle": never acts, "script": the listed orders, then idle).
+		//Lesson 2, Calling Reinforcements: no enemy units, just deploying.
+		_levels[$ "rmTutorial2"] = {
+			tutorial: 2,
+			fog: false,
+			paths: {},
+			units: [],
+			garrison: []
+		};
+		//Lesson 3, Steel Meets Steel: Goblin A at full health, Goblin B on 1 HV.
+		_levels[$ "rmTutorial3"] = {
+			tutorial: 3,
+			fog: false,
+			paths: {},
+			foes: [["Goblin", 13, 5], ["Goblin", 13, 7]],
+			units: [
+				{ at: [13, 5], behaviour: "idle" },
+				{ at: [13, 7], behaviour: "idle", hv: 1 }
+			],
+			garrison: [["Swordsman", 12, 5], ["Pikeman", 12, 7]]
+		};
+		//Lesson 4, Eyes on the Ridge: the Centaur steps up on the enemy's first turn and
+		//shoots the Swordsman on its second.
+		_levels[$ "rmTutorial4"] = {
+			tutorial: 4,
+			fog: false,
+			paths: {},
+			foes: [["Goblin", 12, 6], ["Centaur", 14, 4]],
+			units: [
+				{ at: [12, 6], behaviour: "idle" },
+				{ at: [14, 4], behaviour: "script", script: [[1, { move: [13, 5] }], [2, { attack: "Swordsman" }]] }
+			],
+			garrison: [["Archer", 10, 5], ["Swordsman", 11, 7]]
+		};
+		//Lesson 5, Lay of the Land: both Goblins stand in Mud (so each hits for 1); the
+		//lower one hits the Swordsman (1 HV, in the Forest) on the enemy's first turn.
+		_levels[$ "rmTutorial5"] = {
+			tutorial: 5,
+			fog: false,
+			paths: {},
+			foes: [["Goblin", 15, 5], ["Goblin", 13, 7]],
+			units: [
+				{ at: [15, 5], behaviour: "idle" },
+				{ at: [13, 7], behaviour: "script", script: [[1, { attack: "Swordsman" }]] }
+			],
+			garrison: [["Pikeman", 13, 5], ["Cavalier", 16, 8], ["Swordsman", 12, 7, { hv: 1 }]]
+		};
+		//Lesson 6, Know Your Troops: the Goblin at (14, 6) hits the Paladin with a 2 that
+		//the Paladin's armour always blocks (forced rolls: damage 2, armour roll 1).
+		_levels[$ "rmTutorial6"] = {
+			tutorial: 6,
+			fog: false,
+			paths: {},
+			foes: [["Goblin", 14, 5], ["Goblin", 14, 6], ["Centaur", 16, 8]],
+			units: [
+				{ at: [14, 5], behaviour: "idle" },
+				{ at: [14, 6], behaviour: "script", script: [[1, { attack: "Paladin", rolls: [2, 1] }]] },
+				{ at: [16, 8], behaviour: "idle" }
+			],
+			garrison: [["Monk", 12, 6], ["Paladin", 13, 6, { hv: 4 }], ["Griffin", 14, 8], ["Cavalier", 12, 4]]
+		};
+		//Lesson 7, Into the Fog: fog on; two Goblins in ambush in the forest, a Centaur
+		//guarding behind them.
+		_levels[$ "rmTutorial7"] = {
+			tutorial: 7,
+			paths: {},
+			foes: [["Goblin", 15, 5], ["Goblin", 15, 6], ["Centaur", 16, 6]],
+			units: [
+				{ at: [15, 5], behaviour: "ambush" },
+				{ at: [15, 6], behaviour: "ambush" },
+				{ at: [16, 6], behaviour: "guard" }
+			],
+			garrison: [["Archer", 12, 6], ["Pikeman", 12, 5], ["Pikeman", 12, 7], ["Cavalier", 11, 6]]
+		};
+		//Lesson 8, Command and Upgrade: starts on your 13th turn (turn 25) with 10 Energy.
+		_levels[$ "rmTutorial8"] = {
+			tutorial: 8,
+			fog: false,
+			startTurn: 25,
+			startEnergy: 10,
+			paths: {},
+			foes: [["Goblin", 11, 5], ["Ogre", 15, 6], ["Goblin", 15, 7]],
+			units: [
+				{ at: [11, 5], behaviour: "idle" },
+				{ at: [15, 6], behaviour: "guard" },
+				{ at: [15, 7], behaviour: "guard" }
+			],
+			garrison: [["Paladin", 12, 6], ["Archer", 13, 7]]
+		};
 	}
 	var _l = _levels[$ room_get_name(room)];
 	return is_struct(_l) ? _l : undefined;
@@ -500,7 +595,67 @@ function scCampaignGarrison(_l)
 		else if _u.Tier == 3 { obPlayer1.T3Count++; }
 		_u.moves = _u.maxMoves;
 		_u.attacks = 1;
+		//A 4th entry { hv: n } starts it hurt (scStatCheck adds the terrain on top)
+		if array_length(_g) > 3 && is_struct(_g[3]) && variable_struct_exists(_g[3], "hv") { _u.BHV = _g[3].hv; _u.HV = _g[3].hv; }
 	}
+}
+
+/// Room Start: the level's foes: [type, col, row], each one handed to the enemy
+/// (its behaviour comes from units, like a unit placed in the room).
+function scCampaignFoes(_l)
+{
+	if !variable_struct_exists(_l, "foes") { return; }
+	for (var i = 0; i < array_length(_l.foes); i++)
+	{
+		var _f = _l.foes[i];
+		var _obj = asset_get_index("ob" + string_replace_all(_f[0], " ", ""));
+		if _obj == -1 { continue; }
+		instance_create_depth(scHexX(_f[1]), scHexY(_f[1], _f[2]), 0, _obj);
+	}
+}
+
+/// "script" units: carry out this enemy turn's order, if there is one. True if one
+/// acted. An order that can't be carried out (no target in reach) is dropped.
+function scCampaignScript(_ctx)
+{
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if !variable_instance_exists(_u, "aiBehaviour") || _u.aiBehaviour != "script" { continue; }
+		for (var k = 0; k < array_length(_u.aiScript); k++)
+		{
+			var _o = _u.aiScript[k];
+			if _o[0] != obGameMaster.campTurn { continue; }
+			var _do = _o[1];
+			var _cmd = undefined;
+			if variable_struct_exists(_do, "move") && _u.moves >= 1
+			{
+				_cmd = { type: "move", seat: 1, unit: _u.uid, col: _do.move[0], row: _do.move[1] };
+			}
+			else if variable_struct_exists(_do, "attack") && _u.attacks >= 1
+			{
+				//The named unit if it's in reach, else anyone in reach
+				var _t = noone;
+				for (var j = 0; j < array_length(_ctx.foes); j++)
+				{
+					var _f = _ctx.foes[j];
+					if _f.tile == "D" || !scAiReachFrom(_u, _u.x, _u.y, _f, _u.tile == "D") { continue; }
+					if _t == noone || _f.name == _do.attack { _t = _f; }
+				}
+				if _t != noone
+				{
+					_cmd = { type: "attack", seat: 1, unit: _u.uid, target: _t.uid };
+					if variable_struct_exists(_do, "rolls") { scRollForce(_do.rolls); }
+				}
+			}
+			if !is_undefined(_cmd)
+			{
+				if scAiTry(_cmd) { return true; }
+				scRollForce([]); //it didn't happen: don't leave the forced rolls for another
+			}
+		}
+	}
+	return false;
 }
 
 /// True in a campaign level run by the director.
@@ -526,6 +681,7 @@ function scCampaignAdopt(_u, _behaviour, _path)
 	_u.aiStay = false; //"support": never follow the push out
 	_u.aiHuntOnSight = false; //turn "hunt" once the level's priority unit is seen
 	_u.aiTend = 0; //"support": only heal friends this close to its post (0: anyone near)
+	_u.aiScript = []; //"script": its orders by enemy turn
 	//The level gives every enemy unit Undying (H5: Voranthos' command)
 	var _l = scCampaignLevel();
 	if is_struct(_l) && variable_struct_exists(_l, "undying") && _l.undying == true
@@ -586,6 +742,7 @@ function scCampaignRoomStart(_loaded)
 	if _loaded { return; }
 	obGameMaster.campBacklog = []; //spawns still waiting for room ("backlog" levels)
 	var _l = scCampaignLevel();
+	scCampaignFoes(_l); //units the level places itself (tutorial lessons)
 	with (obAbsoluteUnit)
 	{
 		if pController == obPlayer1 { continue; }
@@ -609,6 +766,8 @@ function scCampaignRoomStart(_loaded)
 			if variable_struct_exists(_entry, "stay") { aiStay = _entry.stay; }
 			if variable_struct_exists(_entry, "huntOnSight") { aiHuntOnSight = _entry.huntOnSight; }
 			if variable_struct_exists(_entry, "tend") { aiTend = _entry.tend; }
+			if variable_struct_exists(_entry, "script") { aiScript = _entry.script; }
+			if variable_struct_exists(_entry, "hv") { BHV = _entry.hv; HV = _entry.hv; } //starts hurt
 		}
 	}
 	scCampaignGarrison(_l); //(after the loop above, which hands every other unit to the enemy)
@@ -1091,6 +1250,16 @@ function scCampaignAct()
 			if variable_instance_exists(_u, "aiHuntOnSight") && _u.aiHuntOnSight == true { _u.aiBehaviour = "hunt"; }
 		}
 	}
+	//Tutorial lessons: scripted orders first; "idle" and "script" units do nothing else
+	if scCampaignScript(_ctx) { return true; }
+	var _active = [];
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if variable_instance_exists(_u, "aiBehaviour") && (_u.aiBehaviour == "idle" || _u.aiBehaviour == "script") { continue; }
+		array_push(_active, _u);
+	}
+	_ctx.mine = _active;
 	//"reckless" levels (H6's horde): any attack beats none, the best one first
 	var _reckless = variable_struct_exists(_l, "reckless") && _l.reckless == true;
 	if scCampaignTownAttack(_ctx) { return true; } //H6: the town first

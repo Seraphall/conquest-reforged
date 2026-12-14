@@ -34,12 +34,26 @@ function scRandomNext()
 	return _s;
 }
 
+/// Tutorial lessons: the next scRoll calls return these values (each kept within that
+/// roll's range), in order, e.g. [2, 1] = a hit rolls 2, then the armour roll is 1
+/// (a block). [] clears them. Never used outside the tutorial.
+function scRollForce(_values)
+{
+	global.forcedRolls = [];
+	for (var i = 0; i < array_length(_values); i++) { array_push(global.forcedRolls, _values[i]); }
+}
+
 /// Whole number from _a to _b, both included. Works like irandom_range:
 /// if _a is bigger than _b the two are swapped (the damage rules rely on this).
 function scRoll(_a, _b)
 {
 	var _lo = min(_a, _b);
 	var _hi = max(_a, _b);
+	//Tutorial lessons can line up the next results (see scRollForce)
+	if variable_global_exists("forcedRolls") && array_length(global.forcedRolls) > 0
+	{
+		return clamp(array_shift(global.forcedRolls), _lo, _hi);
+	}
 	var _span = _hi - _lo + 1;
 	return _lo + (scRandomNext() mod _span);
 }
