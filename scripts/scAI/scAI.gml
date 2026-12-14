@@ -16,6 +16,10 @@
 ///    it next turn (and whether that would kill it), terrain (forest, hills, mud,
 ///    bog), staying near friends, and an attack it could make after arriving. The
 ///    unit then steps towards the best tile.
+///    A Spirit of the Forest (no base health left, alive only thanks to the forest)
+///    only walks through forest, since stepping off kills it; it leaves on purpose
+///    only when that pays (Recycle, a needed slot, or an Undying gamble on a big
+///    hit), see scAiSacrifice. Healers go to it, since it can't come to them.
 ///  - Plan: while its army is weaker than what it can see, the bot gathers at a
 ///    rally point instead of trickling in; when it's strong enough it attacks. If
 ///    enemies come near its base, everyone defends. Badly hurt units pull back to
@@ -485,6 +489,7 @@ function scAiHeal(_ctx)
 			var _f = _ctx.mine[j];
 			if _f == _u || _f.tile == "D" || _f.HV >= _f.MHV || scHexDistance(_u, _f) > 1 { continue; }
 			var _need = (_f.MHV - _f.HV) * scAiValue(_f) / max(1, _f.MHV);
+			if scAiSpirit(_f) { _need += scAiValue(_f) * 0.5; } //a heal lets a Spirit of the Forest leave the forest again
 			if _need > _bestNeed { _bestNeed = _need; _best = { type: "heal", seat: _ctx.seat, unit: _u.uid, target: _f.uid }; }
 		}
 	}
@@ -586,13 +591,22 @@ function scAiTileScore(_ctx, _u, _tile, _steps)
 	}
 	else if _u.healer == true && array_length(_ctx.field) > 1
 	{
-		//Healers stay with the army: aim for the friend furthest forward
+		//Healers stay with the army: aim for a Spirit of the Forest close by (it can't
+		//come to us without dying), else the friend furthest forward
 		var _front = noone;
 		for (var i = 0; i < array_length(_ctx.field); i++)
 		{
 			var _m = _ctx.field[i];
-			if _m == _u { continue; }
-			if _front == noone || scHexDistance(_m, _ctx.objective) < scHexDistance(_front, _ctx.objective) { _front = _m; }
+			if _m != _u && scAiSpirit(_m) && scHexDistance(_m, _u) <= 4 && (_front == noone || scHexDistance(_m, _u) < scHexDistance(_front, _u)) { _front = _m; }
+		}
+		if _front == noone
+		{
+			for (var i = 0; i < array_length(_ctx.field); i++)
+			{
+				var _m = _ctx.field[i];
+				if _m == _u { continue; }
+				if _front == noone || scHexDistance(_m, _ctx.objective) < scHexDistance(_front, _ctx.objective) { _front = _m; }
+			}
 		}
 		if _front != noone { _ox = _front.x; _oy = _front.y; } else { _ox = _ctx.objective.x; _oy = _ctx.objective.y; }
 		_w = 0.8;
@@ -662,7 +676,48 @@ function scAiTileScore(_ctx, _u, _tile, _steps)
 	return _score;
 }
 
+/// Is _t a Forest or Forest Hills tile?
+function scAiForestTile(_t)
+{
+	var _ter = variable_instance_exists(_t, "terrain") ? _t.terrain : "none";
+	return _ter == "forest" || _ter == "forhills";
+}
+
+/// Spirit of the Forest: a unit with no base health left lives only on the forest's
+/// +1 HV, so it dies as soon as it steps onto a tile that isn't Forest or Forest Hills.
+function scAiSpirit(_u) { return _u.BHV <= 0 && (_u.tileType == "forest" || _u.tileType == "forhills"); }
+
+/// What a Spirit of the Forest gains by stepping off the forest onto _tile (_steps
+/// moves away) rather than staying on _here (_stay: scAiTileScore of _here). It dies
+/// there unless Undying brings it back (half the time, once), so it's only worth it
+/// for Recycle's energy, for freeing a slot its side needs for a new unit, or, with
+/// Undying, for a big enough payoff on that tile (like a killing blow). A unit the
+/// enemy would kill where it stands anyway loses less by going.
+/// undefined: there's nothing to gain, so never.
+function scAiSacrifice(_ctx, _u, _here, _tile, _steps, _stay)
+{
+	static _costs = [1, 3, 5];
+	var _campaignFoe = scCampaignActive() && _ctx.me == obPlayer2; //the campaign enemy has no energy or slots to win back
+	var _pay = 0;
+	if !_campaignFoe
+	{
+		if _u.recycle == true { _pay += 1.5; }
+		var _t = clamp(_u.Tier, 1, 3);
+		var _count = variable_instance_get(_ctx.me, "T" + string(_t) + "Count");
+		var _cap = variable_instance_get(_ctx.me, "T" + string(_t) + "Cap");
+		if !is_undefined(_count) && !is_undefined(_cap) && _count >= _cap && _ctx.me.enAv >= _costs[_t - 1] { _pay += 1.5; } //it's blocking a new unit
+	}
+	var _revive = (_u.undying == true && _u.deathCount < 1) ? 0.5 : 0;
+	if _pay <= 0 && _revive <= 0 { return undefined; }
+	var _doom = (scAiThreat(_ctx, _u, _here) >= _u.HV) ? 0.7 : 0;
+	var _gain = (1 - _revive) * (_pay - scAiValue(_u) * (1 - _doom));
+	if _revive > 0 { _gain += _revive * (scAiTileScore(_ctx, _u, _tile, _steps) - _stay); }
+	return _gain;
+}
+
 /// Move the unit that gains the most by moving, one hex towards its best tile.
+/// A Spirit of the Forest only walks through forest, and leaves it only when
+/// scAiSacrifice says dying there is worth it.
 function scAiBestMove(_ctx)
 {
 	var _bestGain = 0.3, _bestCmd = undefined;
@@ -675,6 +730,7 @@ function scAiBestMove(_ctx)
 		var _here = _ctx.map[$ string(_c0) + "," + string(_r0)];
 		if is_undefined(_here) { continue; }
 		var _stay = scAiTileScore(_ctx, _u, _here, 0);
+		var _spirit = scAiSpirit(_u);
 		//Every tile it can reach with the moves it has left
 		var _depth = min(_u.moves, 3);
 		var _seen = {};
@@ -697,6 +753,17 @@ function scAiBestMove(_ctx)
 					if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
 					if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; } //no walking into deploy zones
 					var _first = is_undefined(_n[2]) ? [_c, _r] : _n[2];
+					if _spirit && !scAiForestTile(_t)
+					{
+						//Off the forest it dies: only on purpose, and it goes no further
+						var _sac = scAiSacrifice(_ctx, _u, _here, _t, _step, _stay);
+						if !is_undefined(_sac) && _sac + scAiJitter() * 0.5 > _bestGain
+						{
+							_bestGain = _sac;
+							_bestCmd = { type: "move", seat: _ctx.seat, unit: _u.uid, col: _first[0], row: _first[1] };
+						}
+						continue;
+					}
 					var _gain = scAiTileScore(_ctx, _u, _t, _step) - _stay + scAiJitter() * 0.5;
 					if _gain > _bestGain
 					{
