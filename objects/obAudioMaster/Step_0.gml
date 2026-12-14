@@ -2,4 +2,4 @@
 if room == rmGameOver { placement = "end"; }
 //Campaign: nothing sets the placement on the way into a briefing or a level, so follow the room
 else if room == rmMission { placement = "menu"; }
-else if room == rmLevelH1 || room == rmLevelH2 || room == rmLevelH3 || room == rmLevelH4 || room == rmLevelH5 || room == rmLevelTemplate { placement = "game"; }
+else if room == rmLevelH1 || room == rmLevelH2 || room == rmLevelH3 || room == rmLevelH4 || room == rmLevelH5 || room == rmLevelH6 || room == rmLevelTemplate { placement = "game"; }

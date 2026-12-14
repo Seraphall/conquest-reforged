@@ -445,6 +445,7 @@
     {"name":"rmLevelH3","order":2,"path":"rooms/rmLevelH3/rmLevelH3.yy",},
     {"name":"rmLevelH4","order":3,"path":"rooms/rmLevelH4/rmLevelH4.yy",},
     {"name":"rmLevelH5","order":4,"path":"rooms/rmLevelH5/rmLevelH5.yy",},
+    {"name":"rmLevelH6","order":5,"path":"rooms/rmLevelH6/rmLevelH6.yy",},
     {"name":"rmMission","order":4,"path":"rooms/rmMission/rmMission.yy",},
     {"name":"rmMountainShowcase","order":4,"path":"rooms/rmMountainShowcase/rmMountainShowcase.yy",},
     {"name":"rmNecropolisShowcase","order":5,"path":"rooms/rmNecropolisShowcase/rmNecropolisShowcase.yy",},
