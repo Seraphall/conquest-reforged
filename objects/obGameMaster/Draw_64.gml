@@ -486,6 +486,16 @@ else if room == rmMission
 			draw_text(xoff, 560, "Strike him down where he stands and his army will crumble.");
 			draw_text(xoff, 600, "Ryelius leads the charge. See to it he does not fall.");
 		break;
+		
+		case "H6":
+			//(Brazilian Portuguese: English until it is translated)
+			draw_text(xoff, 340, "Hold the Line");
+			draw_text(xoff, 390, "Objective: Survive 15 turns. Your base must not fall.");
+			draw_text(xoff, 480, "Ryelius has ridden ahead to face the leader of the Undead, leaving the settlement in your hands.");
+			draw_text(xoff, 520, "With Voranthos fallen his host has no master, and it throws everything it has left at the walls.");
+			draw_text(xoff, 560, "Hold the three gates until the Emperor's relief column arrives.");
+			draw_text(xoff, 600, "Beware: walls will not stop the Ghosts.");
+		break;
 	}
 	draw_set_color(c_white);
 }

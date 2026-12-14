@@ -257,9 +257,96 @@ function scCampaignLevel()
 				[]
 			]
 		};
+		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
+		//Undying, but his leaderless host throws everything at the settlement's three
+		//gates; the waves grow, and Ghosts fly over the walls.
+		_levels[$ "rmLevelH6"] = {
+			surviveTurns: 15,
+			//The walls are column 14: gates at (14, 4), (14, 6) and (14, 8). Paths end
+			//next to your base (at 10, 6).
+			paths: {
+				north: [[17, 5], [15, 5], [14, 4], [13, 5], [12, 5], [11, 6]],
+				middle: [[17, 6], [15, 6], [14, 6], [13, 6], [12, 6], [11, 6]],
+				south: [[17, 8], [15, 8], [14, 8], [13, 8], [12, 7], [11, 7]]
+			},
+			units: [],
+			//No building: they march in from the map's edge (the east side, and the
+			//north-east and south-east corners). Each march picks a gate at random.
+			spawns: scCampaignH6Spawns()
+		};
 	}
 	var _l = _levels[$ room_get_name(room)];
 	return is_struct(_l) ? _l : undefined;
+}
+
+/// H6's waves, one entry per enemy turn: a few Skeletons and Zombies at first, Ghosts
+/// and Necromancers from turn 6, Darkriders and Vigil Knights from turn 11, and one
+/// last big push (about 2 rising to 6 energy of units a turn, against your 5).
+function scCampaignH6Spawns()
+{
+	var _gates = ["north", "middle", "south"];
+	//A unit from the map's edge: options over the edge hexes (the first free one is
+	//used), starting at a different hex so a turn's units spread out
+	var _edge = function(_type, _how, _start)
+	{
+		static _hexes = [[19, 5], [19, 6], [19, 7], [19, 8], [19, 9], [18, 4], [18, 5], [18, 8], [17, 9], [17, 4]];
+		var _opts = [];
+		for (var i = 0; i < array_length(_hexes); i++)
+		{
+			var _h = _hexes[(i + _start) mod array_length(_hexes)];
+			array_push(_opts, [_type, _h[0], _h[1], _how]);
+		}
+		return _opts;
+	};
+	return [
+		[ _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 3) ],
+		[ _edge("Zombie", _gates, 1), _edge("Zombie", _gates, 4) ],
+		[ _edge("Skeleton", _gates, 0), _edge("Zombie", _gates, 2), _edge("Skeleton", _gates, 4) ],
+		[ _edge("Zombie", _gates, 1), _edge("Skeleton", _gates, 3), _edge("Zombie", _gates, 4) ],
+		[ _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 2), _edge("Skeleton", _gates, 4) ],
+		[ _edge("Ghost", "hunt", 2), _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 4) ],
+		[ _edge("Necromancer", "support", 2), _edge("Zombie", _gates, 1), _edge("Zombie", _gates, 3) ],
+		[ _edge("Ghost", "hunt", 0), _edge("Ghost", "hunt", 4) ],
+		[ _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 2), _edge("Zombie", _gates, 3), _edge("Zombie", _gates, 4) ],
+		[ _edge("Necromancer", "support", 2), _edge("Ghost", "hunt", 0), _edge("Skeleton", _gates, 4) ],
+		[ _edge("Darkrider", _gates, 2), _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 4) ],
+		[ _edge("Vigil Knight", _gates, 2), _edge("Zombie", _gates, 1), _edge("Zombie", _gates, 3) ],
+		[ _edge("Darkrider", _gates, 1), _edge("Ghost", "hunt", 4) ],
+		[ _edge("Darkrider", _gates, 3), _edge("Zombie", _gates, 0), _edge("Zombie", _gates, 4) ],
+		[ _edge("Revenant", "hunt", 2), _edge("Ghoul", _gates, 1), _edge("Vigil Knight", _gates, 3), _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 4) ]
+	];
+}
+
+/// Survival levels: enemy turns still to come before you win (undefined elsewhere).
+function scCampaignTurnsLeft()
+{
+	if !scCampaignActive() { return undefined; }
+	var _l = scCampaignLevel();
+	if !variable_struct_exists(_l, "surviveTurns") { return undefined; }
+	return max(0, _l.surviveTurns - obGameMaster.campTurn);
+}
+
+/// obGameMaster Draw: a survival level's "Hold" counter under the turn number.
+function scCampaignHudDraw()
+{
+	var _left = scCampaignTurnsLeft();
+	if is_undefined(_left) || obGameMaster.turnNumber < 1 { return; }
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_top);
+	draw_set_font(fnAudioButtons2);
+	var _word = (obGameMaster.lang == "brazilian") ? "Resista: " : "Hold: ";
+	draw_text(965, 900, _word + string(_left));
+	draw_set_halign(fa_left);
+}
+
+/// The player held out to the end of a survival level.
+function scCampaignSurvived()
+{
+	switch (room)
+	{
+		case rmLevelH6: obGameMaster.mission = "H7"; break;
+	}
+	scMatchEnd("P1", "objective", "gameover"); //(H7 isn't built yet: the game over screen for now)
 }
 
 /// True in a campaign level run by the director.
@@ -375,9 +462,13 @@ function scCampaignRoomStart(_loaded)
 function scCampaignSpawn(_l)
 {
 	if !variable_struct_exists(_l, "spawns") || array_length(_l.spawns) == 0 { return []; }
-	if !instance_exists(_l.spawner) { return []; }
-	var _b = instance_find(_l.spawner, 0);
-	if variable_instance_exists(_b, "dead") && _b.dead == true { return []; }
+	var _b = noone; //no spawner: units march in on the hexes the spawns name (H6)
+	if variable_struct_exists(_l, "spawner")
+	{
+		if !instance_exists(_l.spawner) { return []; }
+		_b = instance_find(_l.spawner, 0);
+		if variable_instance_exists(_b, "dead") && _b.dead == true { return []; }
+	}
 	var _turn = _l.spawns[obGameMaster.campTurn mod array_length(_l.spawns)];
 	var _used = [];
 	var _spawned = [];
@@ -457,7 +548,7 @@ function scCampaignSpawnTile(_opts, _used, _spawner)
 			if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
 			if !_fly && variable_instance_exists(_t, "passable") && _t.passable != true && _t.passable != "true" { continue; }
 			var _d = scHexDistanceXY(_t.x, _t.y, _ox, _oy);
-			var _ds = scHexDistance(_t, _spawner);
+			var _ds = (_spawner == noone) ? 0 : scHexDistance(_t, _spawner);
 			if _d < 1 || _d > 2 || _ds > 3 { continue; }
 			var _sc = _d * 10 + _ds; //nearest the hex it should have used, then the building
 			if _sc < _bestS { _bestS = _sc; _best = _t; }
@@ -805,6 +896,9 @@ function scCampaignStep()
 		return;
 	}
 	if scCampaignAct() { _gm.aiWait = 15; return; }
+	//A survival level: that was the last enemy turn, you held
+	var _left = scCampaignTurnsLeft();
+	if !is_undefined(_left) && _left <= 0 { scCampaignSurvived(); return; }
 	scCommand({ type: "endTurn", seat: 1 });
 }
 

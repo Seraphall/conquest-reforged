@@ -25,4 +25,9 @@ switch (obGameMaster.mission)
 		obGameMaster.alarm[0] = 1;
 		room_goto(rmLevelH5);
 	break;
+	
+	case "H6":
+		obGameMaster.alarm[0] = 1;
+		room_goto(rmLevelH6);
+	break;
 }

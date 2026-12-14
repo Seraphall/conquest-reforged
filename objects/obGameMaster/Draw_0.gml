@@ -11,5 +11,6 @@ if room != rmGameOver && room != rmInfoScreen
 		draw_set_valign(fa_top);
 		draw_set_font(fnAudioButtons2);
 		draw_text(950, 860, turnNumber);
+		scCampaignHudDraw(); //survival levels: turns left to hold
 	}
 }
