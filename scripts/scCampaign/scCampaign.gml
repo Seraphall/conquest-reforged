@@ -349,6 +349,22 @@ function scCampaignSurvived()
 	scMatchEnd("P1", "objective", "gameover"); //(H7 isn't built yet: the game over screen for now)
 }
 
+/// Debug: W wins the level on the player's turn where there is no objective building
+/// for obNPCBuilding's W to destroy: H5 kills Voranthos, survival levels are survived.
+/// Called every step from obGameMaster Step.
+function scCampaignDebugWin()
+{
+	if !keyboard_check_pressed(ord("W")) { return; }
+	if !scCampaignActive() || scMatchEnded() || obGameMaster.activePlayer != obPlayer1 { return; }
+	if room == rmLevelH5
+	{
+		with (obVoranthos) { undying = false; BHV = 0; HV = 0; } //he falls (HV is rebuilt from BHV each step)
+		obGameMaster.mission = "H6";
+		scMatchEnd("P1", "objective", "H6", 30); //same as his Destroy event; the second call is ignored
+	}
+	else if !is_undefined(scCampaignTurnsLeft()) { scCampaignSurvived(); }
+}
+
 /// True in a campaign level run by the director.
 function scCampaignActive()
 {

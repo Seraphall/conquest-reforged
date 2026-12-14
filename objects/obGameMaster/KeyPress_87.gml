@@ -1,2 +1,0 @@
-/// @desc Debug: W wins a survival level (H6), as it destroys the objective buildings elsewhere
-if activePlayer == obPlayer1 && !is_undefined(scCampaignTurnsLeft()) && !scMatchEnded() { scCampaignSurvived(); }
