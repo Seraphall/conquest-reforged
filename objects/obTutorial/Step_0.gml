@@ -1,5 +1,32 @@
-/// @desc Run the lesson's steps and the panel's buttons
+/// @desc Run the lesson's steps (or lesson 9's hints) and the panel's buttons
 if scMatchEnded() { exit; }
+
+//Lesson 9: show a hint the first time it applies; OK puts it away
+if hintMode
+{
+	if hint == -1
+	{
+		for (var i = 0; i < array_length(lesson.hints); i++)
+		{
+			if !hintSeen[i] && lesson.hints[i].when()
+			{
+				hint = i;
+				hintSeen[i] = true;
+				panel = hintBox;
+				sfx(snSelect);
+				break;
+			}
+		}
+	}
+	else if mouse_check_button_pressed(mb_left) && inRect(btnOk)
+	{
+		sfx(snButtonClick);
+		hint = -1;
+		panel = [-1, -1, -1, -1];
+	}
+	exit;
+}
+
 if step >= array_length(lesson.steps) { exit; }
 var _s = lesson.steps[step];
 
@@ -10,11 +37,12 @@ if hold > 0
 	if hold == 0 { advance(); }
 	exit;
 }
-if variable_struct_exists(_s, "done") && _s.done() { hold = TUT_HOLD; exit; }
+if !failed && variable_struct_exists(_s, "fail") && _s.fail() { failed = true; sfx(snError, 0); }
+if !failed && variable_struct_exists(_s, "done") && _s.done() { hold = TUT_HOLD; exit; }
 
 if mouse_check_button_pressed(mb_left) && obGameMaster.confirmAction == "none"
 {
-	if variable_struct_exists(_s, "next") && _s.next == true && inRect(btnNext)
+	if !failed && variable_struct_exists(_s, "next") && _s.next == true && inRect(btnNext)
 	{
 		sfx(snSelect);
 		advance();

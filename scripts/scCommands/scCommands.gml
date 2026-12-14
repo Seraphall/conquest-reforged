@@ -69,6 +69,7 @@ function scCommand(_cmd, _remote = false)
 	global.sfxMuted = _theirs && !scCommandSeen(_cmd);
 	if !variable_global_exists("commandLog") { global.commandLog = []; }
 	array_push(global.commandLog, _cmd);
+	scTutorialOnCommand(_cmd); //tutorial lessons: the step may line up rolls (see scTutorial)
 	var _unit = variable_struct_exists(_cmd, "unit") ? scUnitByUid(_cmd.unit) : noone;
 	var _tile = variable_struct_exists(_cmd, "col") ? scHexTileAt(_cmd.col, _cmd.row) : noone;
 	var _statsPre = scStatsPre(_cmd); //match stats (see scStats)

@@ -42,5 +42,104 @@ function scTextTable()
 	_t[$ "tut1.damage"] = { en: "A hit deals from the unit's Tier up to its AV. A Pikeman is Tier 1 with AV 2, so it deals 1 or 2.", pt: "" };
 	_t[$ "tut1.again"] = { en: "The base still stands. End your turn, then strike it again.", pt: "" };
 	_t[$ "tut1.won"] = { en: "The Clan base has fallen. Every battle is won this way: bring the enemy base to 0 HV.", pt: "" };
+
+	//Tutorial coach panel (shared)
+	_t[$ "tut.enemyTurn"] = { en: "The enemy takes its turn now. Then it's yours again.", pt: "" };
+	_t[$ "tut.ok"] = { en: "OK", pt: "" };
+
+	//Lesson 2: Calling Reinforcements
+	_t[$ "tut2.title"] = { en: "Lesson 2: Calling Reinforcements", pt: "" };
+	_t[$ "tut2.energy"] = { en: "This is your Energy. Your Max goes up by 1 each turn, up to 10. Each turn you also gain 5 Energy, but never more than your Max.", pt: "" };
+	_t[$ "tut2.building"] = { en: "Units come from your buildings. Click the Tier 1 building.", pt: "" };
+	_t[$ "tut2.pick"] = { en: "Tier 1 units cost 1 Energy, Tier 2 cost 3, Tier 3 cost 5. Pick the Swordsman.", pt: "" };
+	_t[$ "tut2.deploy"] = { en: "Place it in your Deployment Zone, on the glowing tile.", pt: "" };
+	_t[$ "tut2.endTurn"] = { en: "New units can't move or attack on the turn they arrive. End your turn.", pt: "" };
+	_t[$ "tut2.redeploy"] = { en: "Your Swordsman is stuck: only the tiles at the gaps lead out. Inside your zone you can move a unit to any free tile for free. Select it, then click A.", pt: "" };
+	_t[$ "tut2.out"] = { en: "Now walk out to B. In your zone, enemies can't attack your units. Melee units can attack out of it, but ranged units can't shoot, healers can't heal, and no one there can be named Commander.", pt: "" };
+	_t[$ "tut2.spend"] = { en: "You have 2 Energy. Until your 5th turn you refill to your Max every turn, so Energy you don't spend is wasted. Deploy two more Tier 1 units, then end your turn.", pt: "" };
+	_t[$ "tut2.tier2"] = { en: "3 Energy: enough for Tier 2. Click the Tier 2 building, pick the Cavalier and place it on the lower exit tile.", pt: "" };
+	_t[$ "tut2.fast"] = { en: "Cavaliers are Fast: they can move on the turn they arrive. Move it out to C.", pt: "" };
+	_t[$ "tut2.won"] = { en: "Your army is growing. Spend your Energy every turn and keep the exits clear.", pt: "" };
+
+	//Lesson 3: Steel Meets Steel
+	_t[$ "tut3.title"] = { en: "Lesson 3: Steel Meets Steel", pt: "" };
+	_t[$ "tut3.numbers"] = { en: "Each unit shows its numbers: AV on the left is the most damage it can deal, HV on the right is its health.", pt: "" };
+	_t[$ "tut3.attackA"] = { en: "A hit rolls from the unit's Tier up to its AV. Your Swordsman is Tier 1 with AV 1, so it always deals 1. Select it and attack Goblin A.", pt: "" };
+	_t[$ "tut3.struck"] = { en: "Goblin A survived, so it struck back. When melee hits melee, a defender that lives answers with its own AV.", pt: "" };
+	_t[$ "tut3.attackB"] = { en: "Goblin B has 1 HV left. Attack it with the Pikeman.", pt: "" };
+	_t[$ "tut3.noStrike"] = { en: "No strike back: a unit killed by the attack can't answer. Finishing off hurt enemies is free.", pt: "" };
+	_t[$ "tut3.endTurn"] = { en: "End your turn. Next turn, finish Goblin A.", pt: "" };
+	_t[$ "tut3.finish"] = { en: "Finish Goblin A with the Swordsman.", pt: "" };
+	_t[$ "tut3.won"] = { en: "Hit first where you can win the exchange, and finish what you start.", pt: "" };
+
+	//Lesson 4: Eyes on the Ridge
+	_t[$ "tut4.title"] = { en: "Lesson 4: Eyes on the Ridge", pt: "" };
+	_t[$ "tut4.ranged"] = { en: "Archers are Ranged: they hit enemies exactly 2 hexes away, never next to them. The glowing hexes are its range.", pt: "" };
+	_t[$ "tut4.out"] = { en: "That Goblin is in range, but ranged units can't shoot from your Deployment Zone. Move the Archer out to B.", pt: "" };
+	_t[$ "tut4.moveOrShoot"] = { en: "A ranged unit can move or attack in a turn, not both. It's done for now. End your turn.", pt: "" };
+	_t[$ "tut4.shoot"] = { en: "The Centaur moved up, so it couldn't shoot this turn. It will next turn. Shoot the Goblin: melee units can't strike back at ranged attackers.", pt: "" };
+	_t[$ "tut4.walk"] = { en: "Walk your Swordsman to D, then end your turn.", pt: "" };
+	_t[$ "tut4.shot"] = { en: "The Centaur shot your Swordsman, and it couldn't answer: melee units can't strike back at ranged attackers.", pt: "" };
+	_t[$ "tut4.duel"] = { en: "Now shoot the Centaur. It's Ranged too, so if it survives, it shoots back.", pt: "" };
+	_t[$ "tut4.finish"] = { en: "Finish them off.", pt: "" };
+	_t[$ "tut4.won"] = { en: "Keep your ranged units behind your front line, where melee can't reach them.", pt: "" };
+
+	//Lesson 5: Lay of the Land
+	_t[$ "tut5.title"] = { en: "Lesson 5: Lay of the Land", pt: "" };
+	_t[$ "tut5.terrain"] = { en: "Terrain changes a unit's numbers while it stands there. Hexes A, B and C each do something different.", pt: "" };
+	_t[$ "tut5.hills"] = { en: "Hills give +1 AV. Move the Pikeman up to A and watch its AV go from 2 to 3.", pt: "" };
+	_t[$ "tut5.mud"] = { en: "That Goblin stands in Mud: -1 AV, so it hits for only 1. Attack it.", pt: "" };
+	_t[$ "tut5.bog"] = { en: "Bog costs an extra move. The Cavalier is Fast, with 2 moves. Move it into B.", pt: "" };
+	_t[$ "tut5.bogMoves"] = { en: "Entering the Bog used up its second move. With no move left, the Bog would have cost one next turn instead.", pt: "" };
+	_t[$ "tut5.rocks"] = { en: "Rocks, mountains and water can't be crossed. Only flyers go over them; you'll meet one next lesson. End your turn.", pt: "" };
+	_t[$ "tut5.spirit"] = { en: "Your Swordsman had 1 HV, plus 1 from the Forest. The hit took its own HV to 0, so only the Forest keeps it alive: it's a Spirit of the Forest.", pt: "" };
+	_t[$ "tut5.spiritMove"] = { en: "A Spirit can move between Forest tiles but dies if it leaves them. Forest Hills count as Forest. Move it to C.", pt: "" };
+	_t[$ "tut5.finish"] = { en: "Any hit kills a Spirit, so keep it out of fights. Finish the Goblins with the others.", pt: "" };
+	_t[$ "tut5.fail"] = { en: "Your Spirit of the Forest is gone. Restart the lesson to try again.", pt: "" };
+	_t[$ "tut5.won"] = { en: "Fight from Hills and Forest, and make the enemy come through Mud and Bog.", pt: "" };
+
+	//Lesson 6: Know Your Troops
+	_t[$ "tut6.title"] = { en: "Lesson 6: Know Your Troops", pt: "" };
+	_t[$ "tut6.traits"] = { en: "The icons beside a unit are its traits. The Guide's Terms/Traits page explains every one.", pt: "" };
+	_t[$ "tut6.heal"] = { en: "The Monk is a Healer. Once a turn it can spend its attack to heal a hurt ally next to it (not from your Deployment Zone). Select the Monk, then click the Paladin.", pt: "" };
+	_t[$ "tut6.fast"] = { en: "The Cavalier is Fast: 2 moves a turn. It can attack after one move, but not after two. Move to A and attack the Goblin.", pt: "" };
+	_t[$ "tut6.fly"] = { en: "The Griffin is Flying. Flyers cross rocks and can even land on them, and Mud and Bog don't slow or weaken them. Fly onto B.", pt: "" };
+	_t[$ "tut6.strike"] = { en: "Now strike the Centaur hiding behind the rocks.", pt: "" };
+	_t[$ "tut6.armor"] = { en: "End your turn and watch the Paladin. It's Armored: 2 hits in 3 deal 1 less damage.", pt: "" };
+	_t[$ "tut6.clang"] = { en: "Hear that clang? Its armor took 1 off the hit.", pt: "" };
+	_t[$ "tut6.finish"] = { en: "Finish the rest your way.", pt: "" };
+	_t[$ "tut6.won"] = { en: "Every unit has its strengths. Check a unit's traits before you send it in.", pt: "" };
+
+	//Lesson 7: Into the Fog
+	_t[$ "tut7.title"] = { en: "Lesson 7: Into the Fog", pt: "" };
+	_t[$ "tut7.fog"] = { en: "Fog of war: you only see the hexes near your units. Melee units see 1 hex around them, ranged units see 2.", pt: "" };
+	_t[$ "tut7.look"] = { en: "The enemy is somewhere in that forest. Move the Archer to A to look further.", pt: "" };
+	_t[$ "tut7.found"] = { en: "Two Goblins! The enemy only sees what its units see, too.", pt: "" };
+	_t[$ "tut7.close"] = { en: "Your Archer is out in front. Move the Pikemen up beside it, then end your turn.", pt: "" };
+	_t[$ "tut7.scout"] = { en: "Something else is still hiding back there. Use the Cavalier's 2 moves to scout.", pt: "" };
+	_t[$ "tut7.win"] = { en: "Now win the fight.", pt: "" };
+	_t[$ "tut7.won"] = { en: "Scout before you charge: ranged units and Fast units are your eyes.", pt: "" };
+
+	//Lesson 8: Command and Upgrade
+	_t[$ "tut8.title"] = { en: "Lesson 8: Command and Upgrade", pt: "" };
+	_t[$ "tut8.upgrades"] = { en: "Upgrades open on your 8th turn for Tier 1, your 10th for Tier 2 and your 12th for Tier 3. Each costs the unit's Tier in Energy.", pt: "" };
+	_t[$ "tut8.buy"] = { en: "An upgrade gives a trait and +1 minimum damage, but only to the next unit of that type you deploy. Click the Tier 1 building and buy the Pikeman upgrade.", pt: "" };
+	_t[$ "tut8.deploy"] = { en: "Now deploy a Pikeman at A.", pt: "" };
+	_t[$ "tut8.double"] = { en: "It has Double Strike: two attacks a turn, and one on the turn it arrives. Melee units can attack out of your zone. Hit the Goblin.", pt: "" };
+	_t[$ "tut8.commander"] = { en: "From your 13th turn you can name a Commander, for 3 Energy. It has to be out on the field. Select the Paladin, then click your base.", pt: "" };
+	_t[$ "tut8.buffs"] = { en: "Your Commander gets +2 AV and HV, and every other unit gets +1. If it dies, the others lose that +1, and any left on 1 HV die with it.", pt: "" };
+	_t[$ "tut8.ogre"] = { en: "Bring down the Ogre, but keep your Commander alive.", pt: "" };
+	_t[$ "tut8.fail"] = { en: "Your Commander fell, and your army lost its +1. Restart the lesson to try again.", pt: "" };
+	_t[$ "tut8.won"] = { en: "That's every system in the game. One last test: a real battle.", pt: "" };
+
+	//Lesson 9: Trial by Fire (hints)
+	_t[$ "tut9.title"] = { en: "Lesson 9: Trial by Fire", pt: "" };
+	_t[$ "tut9.start"] = { en: "A real match now, against the Easy bot. Win it your way; I'll only speak up when it helps.", pt: "" };
+	_t[$ "tut9.energy"] = { en: "Until your 5th turn you refill to your Max every turn, so Energy left over is wasted. Spend every point.", pt: "" };
+	_t[$ "tut9.attack"] = { en: "Battles are won by attacking. Move up together and strike: Hills give +1 AV, Forest +1 HV.", pt: "" };
+	_t[$ "tut9.base"] = { en: "Your base is under attack. Pull a unit back or deploy one to meet it.", pt: "" };
+	_t[$ "tut9.upgrades"] = { en: "Tier 1 upgrades are open. Remember: an upgrade goes to the next unit of that type only.", pt: "" };
+	_t[$ "tut9.commander"] = { en: "You can name a Commander now. Pick a sturdy unit that's already on the field.", pt: "" };
+	_t[$ "tut9.spirit"] = { en: "One of your units is a Spirit of the Forest: keep it on Forest tiles.", pt: "" };
 	return _t;
 }

@@ -1,5 +1,8 @@
 /// @desc The coach panel: lesson title, what to do, Next, Restart lesson, Skip lesson
-if scMatchEnded() || step >= array_length(lesson.steps) { exit; }
+/// (lesson 9: the hint box with OK)
+if scMatchEnded() { exit; }
+if hintMode && hint == -1 { exit; }
+if !hintMode && step >= array_length(lesson.steps) { exit; }
 //The panel is laid out in room coordinates; turn them into GUI ones through the view
 var _vx = 0, _vy = 0, _vw = room_width;
 if view_enabled
@@ -13,7 +16,10 @@ var _k = display_get_gui_width() / _vw;
 var _x1 = (panel[0] - _vx) * _k, _y1 = (panel[1] - _vy) * _k;
 var _x2 = (panel[2] - _vx) * _k, _y2 = (panel[3] - _vy) * _k;
 var _cx = (_x1 + _x2) / 2;
-var _s = lesson.steps[step];
+var _text = "";
+if hintMode { _text = lesson.hints[hint].text; }
+else if failed { _text = lesson.steps[step].failText; }
+else { _text = lesson.steps[step].text; }
 
 draw_set_alpha(0.8);
 draw_set_color(c_black);
@@ -30,11 +36,22 @@ var _ts = 0.55 * _k;
 draw_text_transformed(_cx, _y1 + 10 * _k, scText(lesson.title), _ts, _ts, 0);
 draw_set_color(c_white);
 _ts = 0.48 * _k;
-draw_text_ext_transformed(_cx, _y1 + 50 * _k, scText(_s.text), -1, ((_x2 - _x1) - 24 * _k) / _ts, _ts, _ts, 0);
+draw_text_ext_transformed(_cx, _y1 + 50 * _k, scText(_text), -1, ((_x2 - _x1) - 24 * _k) / _ts, _ts, _ts, 0);
 
 draw_set_valign(fa_middle);
+//Lesson 9: just OK
+if hintMode
+{
+	var _by = ((btnOk[1] + btnOk[3]) / 2 - _vy) * _k;
+	var _bs = (btnOk[2] - btnOk[0]) * _k / sprite_get_width(spVS);
+	draw_sprite_ext(spVS, 0, _cx, _by, _bs, _bs, 0, c_white, 1);
+	draw_text_transformed(_cx, _by - 2 * _k, scText("tut.ok"), 0.5 * _k, 0.5 * _k, 0);
+	draw_set_valign(fa_top);
+	exit;
+}
+var _s = lesson.steps[step];
 //Next (Finish on the last step), only on steps that wait for it
-if variable_struct_exists(_s, "next") && _s.next == true && hold == 0
+if !failed && variable_struct_exists(_s, "next") && _s.next == true && hold == 0
 {
 	var _by = ((btnNext[1] + btnNext[3]) / 2 - _vy) * _k;
 	var _bs = (btnNext[2] - btnNext[0]) * _k / sprite_get_width(spVS);
