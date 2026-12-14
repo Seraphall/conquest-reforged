@@ -256,6 +256,14 @@ function scTutorialUnit(_name)
 	return _found;
 }
 
+/// True if your unit called _name is selected. (Checks the unit's own flag: the
+/// player's selectedUnit holds the unit's self, which doesn't compare equal to its id.)
+function scTutorialSelected(_name)
+{
+	var _u = scTutorialUnit(_name);
+	return _u != noone && _u.selected == true;
+}
+
 /// True if your unit called _name stands still on hex (_c, _r).
 function scTutorialUnitAt(_name, _c, _r)
 {
@@ -383,7 +391,9 @@ function scTutorialLesson1()
 				show: function() { return [{ obj: obTutorialBase }]; } },
 			{ text: "tut1.select",
 				show: function() { return [{ unit: "Pikeman" }]; },
-				done: function() { var _u = scTutorialUnit("Pikeman"); return _u != noone && obPlayer1.selectedUnit == _u; } },
+				done: function() { return scTutorialSelected("Pikeman"); } },
+			{ text: "tut1.arrows", next: true,
+				show: function() { return [{ unit: "Pikeman" }]; } },
 			{ text: "tut1.moveA",
 				show: function() { return [{ hex: [13, 6] }]; },
 				allow: function(_c) { return _c.type == "move" && _c.col == 13 && _c.row == 6; },
@@ -508,8 +518,7 @@ function scTutorialLesson2()
 			{ text: "tut2.redeploy",
 				show: function()
 				{
-					var _u = scTutorialUnit("Swordsman");
-					return (_u != noone && obPlayer1.selectedUnit == _u) ? [{ hex: [10, 5] }] : [{ unit: "Swordsman" }];
+					return scTutorialSelected("Swordsman") ? [{ hex: [10, 5] }] : [{ unit: "Swordsman" }];
 				},
 				allow: function(_c) { return scTutorialAt(_c, "redeploy", 10, 5); },
 				done: function() { return scTutorialUnitAt("Swordsman", 10, 5); } },
@@ -557,8 +566,7 @@ function scTutorialLesson3()
 			{ text: "tut3.attackA",
 				show: function()
 				{
-					var _u = scTutorialUnit("Swordsman");
-					return (_u != noone && obPlayer1.selectedUnit == _u) ? [{ foe: [13, 5] }] : [{ unit: "Swordsman" }];
+					return scTutorialSelected("Swordsman") ? [{ foe: [13, 5] }] : [{ unit: "Swordsman" }];
 				},
 				allow: function(_c) { return scTutorialBy(_c, "Swordsman") && scTutorialHits(_c, 13, 5); },
 				done: function() { return scTutorialDid("attack", "Swordsman") && scTutorialHit(scTutorialUnit("Swordsman")); } },
@@ -567,8 +575,7 @@ function scTutorialLesson3()
 			{ text: "tut3.attackB",
 				show: function()
 				{
-					var _u = scTutorialUnit("Pikeman");
-					return (_u != noone && obPlayer1.selectedUnit == _u) ? [{ foe: [13, 7] }] : [{ unit: "Pikeman" }];
+					return scTutorialSelected("Pikeman") ? [{ foe: [13, 7] }] : [{ unit: "Pikeman" }];
 				},
 				allow: function(_c) { return scTutorialBy(_c, "Pikeman") && scTutorialHits(_c, 13, 7); },
 				done: function() { return scTutorialFoeAt(13, 7) == noone; } },
@@ -729,8 +736,7 @@ function scTutorialLesson6()
 			{ text: "tut6.heal",
 				show: function()
 				{
-					var _u = scTutorialUnit("Monk");
-					return (_u != noone && obPlayer1.selectedUnit == _u) ? [{ unit: "Paladin" }] : [{ unit: "Monk" }];
+					return scTutorialSelected("Monk") ? [{ unit: "Paladin" }] : [{ unit: "Monk" }];
 				},
 				allow: function(_c) { return _c.type == "heal" && scTutorialBy(_c, "Monk"); },
 				done: function() { return scTutorialDid("heal", "Monk"); } },
@@ -832,8 +838,7 @@ function scTutorialLesson8()
 			{ text: "tut8.commander",
 				show: function()
 				{
-					var _u = scTutorialUnit("Paladin");
-					return (_u != noone && obPlayer1.selectedUnit == _u) ? [{ obj: obPlayer1Base }] : [{ unit: "Paladin" }];
+					return scTutorialSelected("Paladin") ? [{ obj: obPlayer1Base }] : [{ unit: "Paladin" }];
 				},
 				allow: function(_c) { return _c.type == "commander" && scTutorialBy(_c, "Paladin"); },
 				done: function() { var _u = scTutorialUnit("Paladin"); return _u != noone && _u.commander == true; } },
