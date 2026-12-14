@@ -23,6 +23,8 @@ function scMatchEnd(_winner, _reason, _next = "gameover", _delay = 75)
 	if scMatchEnded() { return; }
 	scStatsEnd(_winner, _reason); //match stats: record the end now, not on the next screen
 	if instance_exists(obEndMaster) { obEndMaster.winner = _winner; }
+	//You defended in a survival level: the banner says "Defender is Victorious"
+	obGameMaster.resultDefender = (_winner == "P1" && !is_undefined(scCampaignTurnsLeft()));
 	with (obGameMaster)
 	{
 		matchEnd = { winner: _winner, reason: _reason, next: _next, delay: _delay, t: 0, music: false };
@@ -114,6 +116,7 @@ function scMatchEndContinue()
 function scMatchResultSprite(_winner)
 {
 	var _br = (obGameMaster.lang == "brazilian");
+	if _winner == "P1" && obGameMaster.resultDefender { return _br ? spDefenderVictoryBrazil : spDefenderVictory; } //held out (H6)
 	if _winner == "P1" { return _br ? spAttackerVictoryBrazil : spAttackerVictory; }
 	if _winner == "P2"
 	{
@@ -155,6 +158,5 @@ function scMatchEndDraw()
 		draw_text(_gw / 2, _gh / 2 + 150, _br ? "Clique para continuar" : "Click to continue");
 	}
 	draw_set_alpha(1);
-	draw_set_halign(fa_left);
-	draw_set_valign(fa_top);
+	draw_set_valign(fa_top); //(the game's text defaults: centred, top; see obGameMaster Draw Begin)
 }

@@ -645,5 +645,4 @@ function scStatsDraw()
 	draw_set_alpha(1);
 	draw_set_color(c_white);
 	draw_text(_w / 2, 30, obGameMaster.statsToast);
-	draw_set_halign(fa_left);
 }

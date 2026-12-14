@@ -336,7 +336,6 @@ function scCampaignHudDraw()
 	draw_set_font(fnAudioButtons2);
 	var _word = (obGameMaster.lang == "brazilian") ? "Resista: " : "Hold: ";
 	draw_text(965, 900, _word + string(_left));
-	draw_set_halign(fa_left);
 }
 
 /// The player held out to the end of a survival level.
