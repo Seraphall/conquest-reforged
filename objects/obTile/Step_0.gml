@@ -8,6 +8,10 @@ else if position_meeting(x, y, obNPCBuilding)
 {
 	occupied = true;
 }
+else if position_meeting(x, y, obTownH6) //H6's town
+{
+	occupied = true;
+}
 else
 {
 	occupied = false;

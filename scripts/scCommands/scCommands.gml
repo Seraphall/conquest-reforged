@@ -7,7 +7,7 @@
 /// stay identical. That's why units are named by uid (the same on both machines)
 /// and tiles by hex column/row, never by instance id.
 ///
-/// Commands: move, attack, heal, energize, baseAttack, commander, upgrade,
+/// Commands: move, attack, heal, energize, baseAttack, townAttack, commander, upgrade,
 /// deploy, redeploy, endTurn. Selecting units and opening menus are not
 /// commands: they only change what this machine shows.
 
@@ -97,6 +97,18 @@ function scCommand(_cmd, _remote = false)
 		case "baseAttack":
 			with (scSeatBase(_cmd.base)) { scBaseAttack(_unit); }
 			break;
+		case "townAttack":
+			//H6: the town shares your base's health. Roll the hit as a base attack on
+			//the town, then move the damage to your base (which ends the level at 0).
+			var _town = scCampaignTown();
+			var _was = _town.HV;
+			with (_town) { scBaseAttack(_unit); }
+			var _dmg = _was - _town.HV;
+			_town.HV = _was;
+			if _dmg > 0 { _town.hitFlash = 20; }
+			var _pool = scSeatBase(0);
+			if _pool != noone { _pool.HV -= _dmg; }
+			break;
 		case "commander":
 			sfx(snCommander, 0);
 			_unit.commander = true;
@@ -136,6 +148,11 @@ function scCommandValid(_cmd)
 			var _base = scSeatBase(_cmd.base);
 			if _unit == noone || _base == noone || _unit.pController != _player { return false; }
 			return (_cmd.base != _cmd.seat && _unit.attacks >= 1);
+		case "townAttack": //H6's town, which only the campaign enemy attacks
+			var _town = scCampaignTown();
+			if _unit == noone || _town == noone || _unit.pController != _player || _cmd.seat != 1 { return false; }
+			if _unit.attacks < 1 || _unit.tile == "D" { return false; }
+			return scAiReachFrom(_unit, _unit.x, _unit.y, _town, false);
 		case "commander":
 			if _unit == noone || _unit.pController != _player { return false; }
 			return (obGameMaster.commanderOn == true && _player.command == false && _player.enAv >= 3 && obGameMaster.turnNumber >= scCommanderTurn(_player) && _unit.tile != "D");

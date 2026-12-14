@@ -258,23 +258,29 @@ function scCampaignLevel()
 			]
 		};
 		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
-		//Undying, but his leaderless host throws everything at the settlement's three
-		//gates; the waves grow, and Ghosts fly over the walls.
+		//Undying, but his leaderless host throws everything at the town in the middle
+		//of the map. The town shares your base's health: two fronts, one pool.
 		_levels[$ "rmLevelH6"] = {
 			surviveTurns: 15,
-			//The walls are column 14: gates at (14, 4), (14, 6) and (14, 8). Paths end
-			//next to your base (at 10, 6).
+			//Rocks at (15, 5) and (15, 9) leave three open hexes on column 15, (15, 6) to
+			//(15, 8), in front of the town at (14, 6). Most of the horde walks to the
+			//town (each path ends next to it, then they hit it); a few go around the
+			//rocks at (12, 4) and (12, 8) to your base at (10, 6).
 			paths: {
-				north: [[15, 5], [14, 4], [13, 5], [12, 5], [11, 6]],
-				middle: [[15, 6], [14, 6], [13, 6], [12, 6], [11, 6]],
-				south: [[15, 8], [14, 8], [13, 8], [12, 7], [11, 7]]
+				north: [[16, 5], [15, 6], [14, 5]],
+				east: [[16, 6], [15, 7]],
+				south: [[16, 7], [15, 8], [14, 7]],
+				aroundN: [[16, 5], [15, 6], [14, 5], [13, 5], [12, 5], [11, 6]],
+				aroundS: [[16, 7], [15, 8], [14, 8], [13, 8], [12, 7], [11, 7]]
 			},
 			units: [],
-			//No building: they march in from the map's edge (the east side, and the
-			//north-east and south-east corners). Each march picks a gate at random.
+			town: obTownH6, //hits on it come off your base ("townAttack")
+			//Your town's garrison at the start: [unit, col, row]
+			garrison: [["Paladin", 15, 6], ["Pikeman", 15, 7], ["Pikeman", 14, 5], ["Pikeman", 14, 7], ["Monk", 13, 6], ["Archer", 13, 7]],
+			//No building: they march in from the far east (columns 18 and 19)
 			spawns: scCampaignH6Spawns(),
 			backlog: true, //a unit with no room to arrive comes next turn instead
-			barrierCol: 14, //your units can't enter the gates or walls (column 14) or go past them
+			barrierCol: 16, //your units can't enter the four eastern columns (16 to 19)
 			reckless: true, //the horde attacks whatever it reaches, whatever the odds
 			marchIn: true //units arrive on the move (no first-turn wait)
 		};
@@ -286,7 +292,8 @@ function scCampaignLevel()
 /// H6's waves, one entry per enemy turn: two quiet turns to set up, then an onslaught
 /// that never lets up (5 units a turn rising to 10, about 100 in all). T2s from the
 /// 6th turn, T3s from the 8th, upgraded units in the last waves. Each entry is
-/// [type, count, how] or [type, count, how, "up"]; "gates" = a random gate's path.
+/// [type, count, how] or [type, count, how, "up"]; "gates" = a random lane's path
+/// (north, east or south to the town; 1 in 5 goes around the rocks to your base).
 function scCampaignH6Spawns()
 {
 	static _waves = [
@@ -306,12 +313,12 @@ function scCampaignH6Spawns()
 		[["Skeleton", 3, "gates", "up"], ["Zombie", 3, "gates", "up"], ["Revenant", 1, "hunt"], ["Ghost", 2, "hunt"]],
 		[["Skeleton", 3, "gates", "up"], ["Zombie", 3, "gates", "up"], ["Vigil Knight", 1, "gates"], ["Revenant", 1, "hunt"], ["Ghoul", 1, "gates"], ["Darkrider", 1, "gates", "up"]]
 	];
-	//Where they arrive: the whole east side beyond the gates, from just behind the
-	//approach out to the edge (the first free hex is used; each unit starts its search
-	//at a different hex so a wave spreads out)
-	static _hexes = [[16, 4], [16, 5], [16, 6], [16, 7], [16, 8], [17, 4], [17, 5], [17, 6], [17, 7], [17, 8], [17, 9],
-		[18, 4], [18, 5], [18, 6], [18, 7], [18, 8], [19, 5], [19, 6], [19, 7], [19, 8], [19, 9]];
-	var _gates = ["north", "middle", "south"];
+	//Where they arrive: the two easternmost columns (the first free hex is used; each
+	//unit starts its search at a different hex so a wave spreads out)
+	static _hexes = [[18, 4], [18, 5], [18, 6], [18, 7], [18, 8], [19, 5], [19, 6], [19, 7], [19, 8], [19, 9]];
+	//Each unit picks one at random: 15 of 19 to the town, 4 of 19 around to your base
+	var _gates = ["north", "east", "south", "north", "east", "south", "north", "east", "south",
+		"north", "east", "south", "north", "east", "south", "aroundN", "aroundS", "aroundN", "aroundS"];
 	var _out = [];
 	for (var w = 0; w < array_length(_waves); w++)
 	{
@@ -322,7 +329,7 @@ function scCampaignH6Spawns()
 			var _how = (_g[2] == "gates") ? _gates : _g[2];
 			for (var k = 0; k < _g[1]; k++)
 			{
-				var _start = (array_length(_turn) * 5) mod array_length(_hexes);
+				var _start = (array_length(_turn) * 3) mod array_length(_hexes);
 				var _opts = [];
 				for (var i = 0; i < array_length(_hexes); i++)
 				{
@@ -422,6 +429,68 @@ function scCampaignBarrier(_tile, _unit)
 	var _l = scCampaignLevel();
 	if !variable_struct_exists(_l, "barrierCol") { return false; }
 	return scHexCol(_tile.x) >= _l.barrierCol;
+}
+
+/// The level's town (H6), or noone.
+function scCampaignTown()
+{
+	if !scCampaignActive() { return noone; }
+	var _l = scCampaignLevel();
+	if !variable_struct_exists(_l, "town") || !instance_exists(_l.town) { return noone; }
+	return instance_find(_l.town, 0);
+}
+
+/// Any of ours that can hit the town does (it comes before everything else).
+function scCampaignTownAttack(_ctx)
+{
+	var _town = scCampaignTown();
+	if _town == noone { return false; }
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if _u.attacks < 1 || _u.tile == "D" { continue; }
+		if !scAiReachFrom(_u, _u.x, _u.y, _town, false) { continue; }
+		if scAiTry({ type: "townAttack", seat: 1, unit: _u.uid }) { return true; }
+	}
+	return false;
+}
+
+/// A path walker at the end of a path to the town that isn't next to it yet: the
+/// free hex next to the town nearest to it, as [col, row], or undefined.
+function scCampaignTownGoal(_u, _map)
+{
+	var _town = scCampaignTown();
+	if _town == noone || scHexDistance(_u, _town) <= 1 { return undefined; }
+	var _adj = scAiNeighbours(scHexCol(_town.x), scHexRow(_town.x, _town.y), _map);
+	var _best = undefined, _bestD = 999;
+	for (var i = 0; i < array_length(_adj); i++)
+	{
+		var _t = _adj[i];
+		if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
+		var _d = scHexDistance(_t, _u);
+		if _d < _bestD { _bestD = _d; _best = [scHexCol(_t.x), scHexRow(_t.x, _t.y)]; }
+	}
+	return _best;
+}
+
+/// The level's garrison (H6): your units already on the map at the start.
+function scCampaignGarrison(_l)
+{
+	if !variable_struct_exists(_l, "garrison") { return; }
+	for (var i = 0; i < array_length(_l.garrison); i++)
+	{
+		var _g = _l.garrison[i];
+		var _obj = asset_get_index("ob" + string_replace_all(_g[0], " ", ""));
+		if _obj == -1 { continue; }
+		var _u = instance_create_depth(scHexX(_g[1]), scHexY(_g[1], _g[2]), 0, _obj);
+		_u.pController = obPlayer1;
+		//They count towards your tier caps
+		if _u.Tier == 1 { obPlayer1.T1Count++; }
+		else if _u.Tier == 2 { obPlayer1.T2Count++; }
+		else if _u.Tier == 3 { obPlayer1.T3Count++; }
+		_u.moves = _u.maxMoves;
+		_u.attacks = 1;
+	}
 }
 
 /// True in a campaign level run by the director.
@@ -532,6 +601,7 @@ function scCampaignRoomStart(_loaded)
 			if variable_struct_exists(_entry, "tend") { aiTend = _entry.tend; }
 		}
 	}
+	scCampaignGarrison(_l); //(after the loop above, which hands every other unit to the enemy)
 }
 
 /// Spawn this enemy turn's units, if the spawner still stands. Returns the new units.
@@ -1013,6 +1083,7 @@ function scCampaignAct()
 	}
 	//"reckless" levels (H6's horde): any attack beats none, the best one first
 	var _reckless = variable_struct_exists(_l, "reckless") && _l.reckless == true;
+	if scCampaignTownAttack(_ctx) { return true; } //H6: the town first
 	if scAiBestAttack(_ctx, _reckless ? -999 : 0.25) { return true; }
 	if scAiHeal(_ctx) { return true; }
 	scCampaignHold(_ctx, _l); //from here on, the units holding a gap stay put
@@ -1043,8 +1114,16 @@ function scCampaignAct()
 		{
 			if _path[k][0] == _c && _path[k][1] == _r { _u.aiStep = max(_u.aiStep, k + 1); }
 		}
-		if _u.aiStep >= array_length(_path) { continue; } //at the end: just hits what it reaches
-		var _goal = _path[_u.aiStep];
+		var _goal;
+		if _u.aiStep >= array_length(_path)
+		{
+			//At the end: it just hits what it reaches. A path to the town (any but the
+			//"around" ones) ends next to it; if that hex was taken, it finds another.
+			if string_pos("around", _u.aiPath) == 1 { continue; }
+			_goal = scCampaignTownGoal(_u, _ctx.map);
+			if is_undefined(_goal) { continue; }
+		}
+		else { _goal = _path[_u.aiStep]; }
 		var _step = scCampaignStepTo(_u, _goal[0], _goal[1], _ctx.map);
 		if is_array(_step) && scAiTry({ type: "move", seat: 1, unit: _u.uid, col: _step[0], row: _step[1] }) { return true; }
 	}
