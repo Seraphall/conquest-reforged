@@ -32,6 +32,9 @@ scMatchEndStep();
 //Hidden: Ctrl+Shift+S exports the match stats (see scStats)
 scStatsKeys();
 
+//Debug: W wins the levels that have no objective building to destroy (H5, H6)
+scCampaignDebugWin();
+
 //Track Current Room
 if room != rmInfoScreen && room != rmOptions && room != rmCredits
 {
