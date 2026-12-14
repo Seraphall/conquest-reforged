@@ -265,58 +265,78 @@ function scCampaignLevel()
 			//The walls are column 14: gates at (14, 4), (14, 6) and (14, 8). Paths end
 			//next to your base (at 10, 6).
 			paths: {
-				north: [[17, 5], [15, 5], [14, 4], [13, 5], [12, 5], [11, 6]],
-				middle: [[17, 6], [15, 6], [14, 6], [13, 6], [12, 6], [11, 6]],
-				south: [[17, 8], [15, 8], [14, 8], [13, 8], [12, 7], [11, 7]]
+				north: [[15, 5], [14, 4], [13, 5], [12, 5], [11, 6]],
+				middle: [[15, 6], [14, 6], [13, 6], [12, 6], [11, 6]],
+				south: [[15, 8], [14, 8], [13, 8], [12, 7], [11, 7]]
 			},
 			units: [],
 			//No building: they march in from the map's edge (the east side, and the
 			//north-east and south-east corners). Each march picks a gate at random.
 			spawns: scCampaignH6Spawns(),
 			backlog: true, //a unit with no room to arrive comes next turn instead
-			reckless: true //the horde attacks whatever it reaches, whatever the odds
+			barrierCol: 14, //your units can't enter the gates or walls (column 14) or go past them
+			reckless: true, //the horde attacks whatever it reaches, whatever the odds
+			marchIn: true //units arrive on the move (no first-turn wait)
 		};
 	}
 	var _l = _levels[$ room_get_name(room)];
 	return is_struct(_l) ? _l : undefined;
 }
 
-/// H6's waves, one entry per enemy turn: a few Skeletons and Zombies at first, Ghosts
-/// and Necromancers from turn 6, Darkriders and Vigil Knights from turn 11, and one
-/// last big push (about 2 rising to 6 energy of units a turn, against your 5).
+/// H6's waves, one entry per enemy turn: two quiet turns to set up, then an onslaught
+/// that never lets up (5 units a turn rising to 10, about 100 in all). T2s from the
+/// 6th turn, T3s from the 8th, upgraded units in the last waves. Each entry is
+/// [type, count, how] or [type, count, how, "up"]; "gates" = a random gate's path.
 function scCampaignH6Spawns()
 {
-	var _gates = ["north", "middle", "south"];
-	//A unit from the map's edge: options over the edge hexes (the first free one is
-	//used), starting at a different hex so a turn's units spread out
-	var _edge = function(_type, _how, _start)
-	{
-		static _hexes = [[19, 5], [19, 6], [19, 7], [19, 8], [19, 9], [18, 4], [18, 5], [18, 8], [17, 9], [17, 4], [18, 6], [18, 7], [17, 8]];
-		var _opts = [];
-		for (var i = 0; i < array_length(_hexes); i++)
-		{
-			var _h = _hexes[(i + _start) mod array_length(_hexes)];
-			array_push(_opts, [_type, _h[0], _h[1], _how]);
-		}
-		return _opts;
-	};
-	return [
-		[ _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 3) ],
-		[ _edge("Zombie", _gates, 1), _edge("Zombie", _gates, 4) ],
-		[ _edge("Skeleton", _gates, 0), _edge("Zombie", _gates, 2), _edge("Skeleton", _gates, 4) ],
-		[ _edge("Zombie", _gates, 1), _edge("Skeleton", _gates, 3), _edge("Zombie", _gates, 4) ],
-		[ _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 2), _edge("Skeleton", _gates, 4) ],
-		[ _edge("Ghost", "hunt", 2), _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 4) ],
-		[ _edge("Necromancer", "support", 2), _edge("Zombie", _gates, 1), _edge("Zombie", _gates, 3) ],
-		[ _edge("Ghost", "hunt", 0), _edge("Ghost", "hunt", 4) ],
-		[ _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 2), _edge("Zombie", _gates, 3), _edge("Zombie", _gates, 4) ],
-		[ _edge("Necromancer", "support", 2), _edge("Ghost", "hunt", 0), _edge("Skeleton", _gates, 4) ],
-		[ _edge("Darkrider", _gates, 2), _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 4) ],
-		[ _edge("Vigil Knight", _gates, 2), _edge("Zombie", _gates, 1), _edge("Zombie", _gates, 3) ],
-		[ _edge("Darkrider", _gates, 1), _edge("Ghost", "hunt", 4) ],
-		[ _edge("Darkrider", _gates, 3), _edge("Zombie", _gates, 0), _edge("Zombie", _gates, 4) ],
-		[ _edge("Revenant", "hunt", 2), _edge("Ghoul", _gates, 1), _edge("Vigil Knight", _gates, 3), _edge("Skeleton", _gates, 0), _edge("Skeleton", _gates, 4) ]
+	static _waves = [
+		[["Skeleton", 2, "gates"]],
+		[["Zombie", 2, "gates"]],
+		[["Skeleton", 3, "gates"], ["Zombie", 2, "gates"]],
+		[["Zombie", 3, "gates"], ["Skeleton", 2, "gates"]],
+		[["Skeleton", 4, "gates"], ["Zombie", 2, "gates"]],
+		[["Skeleton", 3, "gates"], ["Zombie", 2, "gates"], ["Ghost", 1, "hunt"]],
+		[["Zombie", 3, "gates"], ["Skeleton", 2, "gates"], ["Necromancer", 1, "support"], ["Ghost", 1, "hunt"]],
+		[["Skeleton", 4, "gates"], ["Zombie", 2, "gates"], ["Darkrider", 1, "gates"]],
+		[["Skeleton", 3, "gates"], ["Zombie", 3, "gates"], ["Ghost", 1, "hunt"], ["Necromancer", 1, "support"]],
+		[["Skeleton", 3, "gates"], ["Zombie", 2, "gates"], ["Darkrider", 1, "gates"], ["Ghost", 1, "hunt"], ["Vigil Knight", 1, "gates"]],
+		[["Skeleton", 4, "gates", "up"], ["Zombie", 3, "gates"], ["Darkrider", 1, "gates"]],
+		[["Skeleton", 3, "gates"], ["Zombie", 3, "gates", "up"], ["Ghost", 2, "hunt"], ["Necromancer", 1, "support"]],
+		[["Skeleton", 4, "gates", "up"], ["Zombie", 2, "gates"], ["Darkrider", 1, "gates"], ["Vigil Knight", 1, "gates"], ["Ghoul", 1, "gates"]],
+		[["Skeleton", 3, "gates", "up"], ["Zombie", 3, "gates", "up"], ["Revenant", 1, "hunt"], ["Ghost", 2, "hunt"]],
+		[["Skeleton", 3, "gates", "up"], ["Zombie", 3, "gates", "up"], ["Vigil Knight", 1, "gates"], ["Revenant", 1, "hunt"], ["Ghoul", 1, "gates"], ["Darkrider", 1, "gates", "up"]]
 	];
+	//Where they arrive: the whole east side beyond the gates, from just behind the
+	//approach out to the edge (the first free hex is used; each unit starts its search
+	//at a different hex so a wave spreads out)
+	static _hexes = [[16, 4], [16, 5], [16, 6], [16, 7], [16, 8], [17, 4], [17, 5], [17, 6], [17, 7], [17, 8], [17, 9],
+		[18, 4], [18, 5], [18, 6], [18, 7], [18, 8], [19, 5], [19, 6], [19, 7], [19, 8], [19, 9]];
+	var _gates = ["north", "middle", "south"];
+	var _out = [];
+	for (var w = 0; w < array_length(_waves); w++)
+	{
+		var _turn = [];
+		for (var e = 0; e < array_length(_waves[w]); e++)
+		{
+			var _g = _waves[w][e];
+			var _how = (_g[2] == "gates") ? _gates : _g[2];
+			for (var k = 0; k < _g[1]; k++)
+			{
+				var _start = (array_length(_turn) * 5) mod array_length(_hexes);
+				var _opts = [];
+				for (var i = 0; i < array_length(_hexes); i++)
+				{
+					var _h = _hexes[(i + _start) mod array_length(_hexes)];
+					var _o = [_g[0], _h[0], _h[1], _how];
+					if array_length(_g) > 3 { array_push(_o, _g[3]); }
+					array_push(_opts, _o);
+				}
+				array_push(_turn, _opts);
+			}
+		}
+		array_push(_out, _turn);
+	}
+	return _out;
 }
 
 /// Survival levels: enemy turns still to come before you win (undefined elsewhere).
@@ -337,7 +357,10 @@ function scCampaignHudDraw()
 	draw_set_valign(fa_top);
 	draw_set_font(fnAudioButtons2);
 	var _word = (obGameMaster.lang == "brazilian") ? "Resista: " : "Hold: ";
-	draw_text(965, 900, _word + string(_left));
+	//Counted in turns like the turn counter above it (yours and theirs: 2 per round)
+	var _l = scCampaignLevel();
+	var _turns = max(0, _l.surviveTurns * 2 - obGameMaster.turnNumber + 1);
+	draw_text(965, 900, _word + string(_turns));
 }
 
 /// The player held out to the end of a survival level.
@@ -364,6 +387,17 @@ function scCampaignDebugWin()
 		scMatchEnd("P1", "objective", "H6", 30); //same as his Destroy event; the second call is ignored
 	}
 	else if !is_undefined(scCampaignTurnsLeft()) { scCampaignSurvived(); }
+}
+
+/// A level's barrierCol (H6): Player 1's units, flyers too, can't enter that column
+/// or any east of it. True if the barrier keeps _unit off _tile.
+function scCampaignBarrier(_tile, _unit)
+{
+	if !variable_instance_exists(_unit, "pController") || _unit.pController != obPlayer1 { return false; }
+	if !scCampaignActive() { return false; }
+	var _l = scCampaignLevel();
+	if !variable_struct_exists(_l, "barrierCol") { return false; }
+	return scHexCol(_tile.x) >= _l.barrierCol;
 }
 
 /// True in a campaign level run by the director.
@@ -531,6 +565,7 @@ function scCampaignSpawn(_l)
 			_u.aiBehaviour = "leash"; _u.aiWatch = _l.siegeHex; _u.aiRadius = 1;
 		}
 		if array_length(_o) > 4 && _o[4] == "up" { scCampaignUpgrade(_u); }
+		if variable_struct_exists(_l, "marchIn") && _l.marchIn == true { _u.moves = _u.maxMoves; } //H6: straight into the march
 		_u.visible = false; //until the fog update says otherwise
 		array_push(_used, _t);
 		array_push(_spawned, _u);

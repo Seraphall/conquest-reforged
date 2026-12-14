@@ -490,7 +490,7 @@ else if room == rmMission
 		case "H6":
 			//(Brazilian Portuguese: English until it is translated)
 			draw_text(xoff, 340, "Hold the Line");
-			draw_text(xoff, 390, "Objective: Survive 15 turns. Your base must not fall.");
+			draw_text(xoff, 390, "Objective: Hold out until turn 30. Your base must not fall.");
 			draw_text(xoff, 480, "Ryelius has ridden ahead to face the leader of the Undead, leaving the settlement in your hands.");
 			draw_text(xoff, 520, "With Voranthos fallen his host has no master, and it throws everything it has left at the walls.");
 			draw_text(xoff, 560, "Hold the three gates until the Emperor's relief column arrives.");
