@@ -348,19 +348,43 @@ function scCampaignTurnsLeft()
 	return max(0, _l.surviveTurns - obGameMaster.campTurn);
 }
 
-/// obGameMaster Draw: a survival level's "Hold" counter under the turn number.
-function scCampaignHudDraw()
+/// scEndTurn, when you end your turn in a survival level: show "N turns remaining"
+/// (counted like the turn counter: yours and theirs, 2 a round) in the middle of the
+/// screen for a couple of seconds.
+function scCampaignHoldBanner()
 {
 	var _left = scCampaignTurnsLeft();
-	if is_undefined(_left) || obGameMaster.turnNumber < 1 { return; }
-	draw_set_halign(fa_center);
-	draw_set_valign(fa_top);
-	draw_set_font(fnAudioButtons2);
-	var _word = (obGameMaster.lang == "brazilian") ? "Resista: " : "Hold: ";
-	//Counted in turns like the turn counter above it (yours and theirs: 2 per round)
+	if is_undefined(_left) { return; }
 	var _l = scCampaignLevel();
-	var _turns = max(0, _l.surviveTurns * 2 - obGameMaster.turnNumber + 1);
-	draw_text(965, 900, _word + string(_turns));
+	obGameMaster.holdBannerTurns = max(0, _l.surviveTurns * 2 - obGameMaster.turnNumber);
+	obGameMaster.holdBanner = 150;
+}
+
+/// obGameMaster Draw GUI: the banner, fading in and out.
+function scCampaignHoldBannerDraw()
+{
+	var _gm = obGameMaster;
+	if !variable_instance_exists(_gm, "holdBanner") || _gm.holdBanner <= 0 { return; }
+	_gm.holdBanner--;
+	if scMatchEnded() { _gm.holdBanner = 0; return; }
+	var _a = clamp(min(150 - _gm.holdBanner, _gm.holdBanner) / 20, 0, 1);
+	var _gw = display_get_gui_width();
+	var _gh = display_get_gui_height();
+	draw_set_alpha(0.6 * _a);
+	draw_set_color(c_black);
+	draw_rectangle(0, _gh / 2 - 70, _gw, _gh / 2 + 70, false);
+	draw_set_alpha(_a);
+	draw_set_color(c_white);
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_middle);
+	draw_set_font(fnMenu);
+	var _n = _gm.holdBannerTurns;
+	var _txt;
+	if _gm.lang == "brazilian" { _txt = (_n == 1) ? "Resta 1 turno" : "Restam " + string(_n) + " turnos"; }
+	else { _txt = (_n == 1) ? "1 turn remaining" : string(_n) + " turns remaining"; }
+	draw_text_transformed(_gw / 2, _gh / 2, _txt, 1.6, 1.6, 0);
+	draw_set_alpha(1);
+	draw_set_valign(fa_top);
 }
 
 /// The player held out to the end of a survival level.
