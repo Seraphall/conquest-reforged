@@ -274,6 +274,7 @@ function scCampaignLevel()
 			//north-east and south-east corners). Each march picks a gate at random.
 			spawns: scCampaignH6Spawns(),
 			backlog: true, //a unit with no room to arrive comes next turn instead
+			barrierCol: 14, //your units can't enter the gates or walls (column 14) or go past them
 			reckless: true //the horde attacks whatever it reaches, whatever the odds
 		};
 	}
@@ -337,7 +338,10 @@ function scCampaignHudDraw()
 	draw_set_valign(fa_top);
 	draw_set_font(fnAudioButtons2);
 	var _word = (obGameMaster.lang == "brazilian") ? "Resista: " : "Hold: ";
-	draw_text(965, 900, _word + string(_left));
+	//Counted in turns like the turn counter above it (yours and theirs: 2 per round)
+	var _l = scCampaignLevel();
+	var _turns = max(0, _l.surviveTurns * 2 - obGameMaster.turnNumber + 1);
+	draw_text(965, 900, _word + string(_turns));
 }
 
 /// The player held out to the end of a survival level.
@@ -364,6 +368,17 @@ function scCampaignDebugWin()
 		scMatchEnd("P1", "objective", "H6", 30); //same as his Destroy event; the second call is ignored
 	}
 	else if !is_undefined(scCampaignTurnsLeft()) { scCampaignSurvived(); }
+}
+
+/// A level's barrierCol (H6): Player 1's units, flyers too, can't enter that column
+/// or any east of it. True if the barrier keeps _unit off _tile.
+function scCampaignBarrier(_tile, _unit)
+{
+	if !variable_instance_exists(_unit, "pController") || _unit.pController != obPlayer1 { return false; }
+	if !scCampaignActive() { return false; }
+	var _l = scCampaignLevel();
+	if !variable_struct_exists(_l, "barrierCol") { return false; }
+	return scHexCol(_tile.x) >= _l.barrierCol;
 }
 
 /// True in a campaign level run by the director.

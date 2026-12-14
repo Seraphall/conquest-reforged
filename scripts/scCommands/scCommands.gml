@@ -151,6 +151,7 @@ function scCommandValid(_cmd)
 /// are for flyers only. Chaos tiles flip between the two each turn.
 function scTileWalkable(_tile, _unit)
 {
+	if scCampaignBarrier(_tile, _unit) { return false; } //H6: your side of the gates only
 	if _unit.flying == true { return true; }
 	if !variable_instance_exists(_tile, "passable") { return true; } //plain obTile
 	return (_tile.passable == true || _tile.passable == "true");
