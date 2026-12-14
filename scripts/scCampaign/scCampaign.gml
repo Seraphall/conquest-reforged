@@ -647,6 +647,7 @@ function scCampaignPlug(_ctx, _l)
 				if _u.ranged == true || _u.healer == true { continue; } //they can't block a melee hit
 				if _u.moves < 1 || scHexDistance(_u, _bld) <= 1 || scCampaignEngaged(_ctx, _u) { continue; }
 				if !scTileWalkable(_hole, _u) { continue; }
+				if scAiSpirit(_u) && !scAiForestTile(_hole) { continue; } //Spirit of the Forest: it would die there
 				var _d = scHexDistance(_u, _hole);
 				if _d < _bestD { _bestD = _d; _best = _u; }
 			}
@@ -929,6 +930,7 @@ function scCampaignMakeSpace(_ctx, _l)
 			if variable_struct_exists(_spawnHex, _key) || variable_struct_exists(_pathHex, _key) { continue; }
 			if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
 			if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+			if scAiSpirit(_u) && !scAiForestTile(_t) { continue; } //Spirit of the Forest: it would die there
 			if scAiTry({ type: "move", seat: 1, unit: _u.uid, col: scHexCol(_t.x), row: scHexRow(_t.x, _t.y) }) { return true; }
 		}
 	}
@@ -938,10 +940,12 @@ function scCampaignMakeSpace(_ctx, _l)
 /// First hex [col, row] of the shortest walk from _u to hex (_gc, _gr), over empty
 /// tiles it can stand on (and not into deploy zones); undefined if there's no way
 /// or it's already there. If the goal itself is taken, it heads for the closest
-/// reachable tile instead.
+/// reachable tile instead. A Spirit of the Forest only walks through forest (it
+/// would die anywhere else), so it gets as close as the forest lets it, then waits.
 function scCampaignStepTo(_u, _gc, _gr, _map)
 {
 	var _c0 = scHexCol(_u.x), _r0 = scHexRow(_u.x, _u.y);
+	var _spirit = scAiSpirit(_u);
 	if _c0 == _gc && _r0 == _gr { return undefined; }
 	var _gx = scHexX(_gc), _gy = scHexY(_gc, _gr);
 	var _bestD = scHexDistanceXY(_u.x, _u.y, _gx, _gy), _bestFirst = undefined, _bestSteps = 0;
@@ -962,6 +966,7 @@ function scCampaignStepTo(_u, _gc, _gr, _map)
 			_seen[$ _key] = true;
 			if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
 			if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+			if _spirit && !scAiForestTile(_t) { continue; }
 			var _first = is_undefined(_n[2]) ? [_c, _r] : _n[2];
 			var _steps = _n[3] + 1;
 			var _d = scHexDistanceXY(_t.x, _t.y, _gx, _gy);
