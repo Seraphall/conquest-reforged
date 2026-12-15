@@ -1,4 +1,31 @@
 /// @desc Run the lesson's steps (or lesson 9's hints) and the panel's buttons
+//Lesson 9 is over: its end screen's buttons
+if scTutorialEndScreen()
+{
+	var _e = obGameMaster.matchEnd;
+	var _won = (_e.winner == "P1");
+	if _won && !endMarked { endMarked = true; scTutorialMarkDone(9); }
+	if _e.t < _e.delay + MATCH_END_FADE + MATCH_END_CLICK || obGameMaster.confirmAction != "none" { exit; }
+	if !mouse_check_button_pressed(mb_left) { exit; }
+	var _mx = device_mouse_x_to_gui(0), _my = device_mouse_y_to_gui(0);
+	var _do = _won ? ["campaign", "vsai", "local"] : ["retry", "lessons", "menu"];
+	for (var i = 0; i < 3; i++)
+	{
+		var _r = endButtons[i];
+		if !point_in_rectangle(_mx, _my, _r[0], _r[1], _r[2], _r[3]) { continue; }
+		sfx(snButtonClick);
+		if _do[i] == "retry"
+		{
+			audio_stop_sound(snVictory);
+			audio_stop_sound(snVictory2);
+			obGameMaster.matchEnd = undefined;
+			scTutorialStart(9);
+		}
+		else { scTutorialLeave(_do[i]); }
+		exit;
+	}
+	exit;
+}
 if scMatchEnded() { exit; }
 
 //Lesson 9: show a hint the first time it applies; OK puts it away

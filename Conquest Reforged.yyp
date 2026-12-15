@@ -837,6 +837,7 @@
     {"id":{"name":"scEndTurn","path":"scripts/scEndTurn/scEndTurn.yy",},},
     {"id":{"name":"scFog","path":"scripts/scFog/scFog.yy",},},
     {"id":{"name":"scGameRandom","path":"scripts/scGameRandom/scGameRandom.yy",},},
+    {"id":{"name":"scGuide","path":"scripts/scGuide/scGuide.yy",},},
     {"id":{"name":"scHeal","path":"scripts/scHeal/scHeal.yy",},},
     {"id":{"name":"scHex","path":"scripts/scHex/scHex.yy",},},
     {"id":{"name":"scLevelCleanUp","path":"scripts/scLevelCleanUp/scLevelCleanUp.yy",},},
