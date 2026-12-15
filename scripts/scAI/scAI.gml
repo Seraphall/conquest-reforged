@@ -29,6 +29,11 @@
 ///    attack). Picks unit types for their stats and traits and to keep a mix of
 ///    ranged units and a healer. Energizes idle units, buys an upgrade for the
 ///    unit it will deploy next (upgrades go to one unit), names a Commander.
+///  - Commander timing: the buff (+2 on the Commander, +1 on everyone else) counts for
+///    every hit that follows, so Hard always names its Commander before it attacks or
+///    moves, and Normal does too whenever a fight is on (enemies near its units or its
+///    base), though now and then it forgets until the end of its turn. Easy names it
+///    at the end of its turn, after everything else.
 /// Difficulty (obGameMaster.aiLevel), see scAiSkill:
 ///  - Easy plays like someone new to the game: a lot of noise in every score, little
 ///    fear of your units, spends energy as soon as it has it, never buys upgrades, and
@@ -157,6 +162,8 @@ function scAiSkill(_key)
 		push: [0, 0, 1.5, 1.2],
 		pushCaution: [1, 1, 0.5, 0.3],
 		idle: [0, 0.1, 0, 0],
+		commandEarly: [0, 0, 1, 2], //0 end of turn, 1 when a fight is on, 2 always first
+		commandForget: [0, 0, 0.2, 0], //chance per turn of naming the Commander late anyway
 	};
 	if obGameMaster.gameType == "SP" { return (_key == "pushCaution") ? 1 : 0; }
 	return _t[$ _key][clamp(obGameMaster.aiLevel, 1, 3)];
@@ -438,6 +445,7 @@ function scAiContext(_me, _seat)
 function scAiAct(_me, _seat)
 {
 	var _ctx = scAiContext(_me, _seat);
+	if scAiCommanderEarly(_ctx) && scAiCommander(_ctx) { return true; } //before the buff is wasted
 	if scAiBestAttack(_ctx) { return true; }
 	if scAiHeal(_ctx) { return true; }
 	if scAiRedeploy(_ctx) { return true; }
@@ -793,6 +801,30 @@ function scAiEnergize(_ctx)
 		for (var j = 0; j < array_length(_ctx.foes); j++) { if scHexDistance(_ctx.foes[j], _u) <= 3 { _close = true; } }
 		if _close { continue; }
 		if scAiTry({ type: "energize", seat: _ctx.seat, unit: _u.uid }) { return true; }
+	}
+	return false;
+}
+
+/// True if the Commander should be named now, before attacking and moving, so every
+/// hit this turn gets the buff. Hard: always. Normal: when a fight is on (a visible enemy
+/// within 3 hexes of one of its field units, or near its base), unless it forgets this
+/// turn. Easy and the campaign: no, it's named at the end of the turn.
+function scAiCommanderEarly(_ctx)
+{
+	var _early = scAiSkill("commandEarly");
+	if _early <= 0 { return false; }
+	if _early >= 2 { return true; }
+	var _gm = obGameMaster;
+	if _gm.aiComTurn != _gm.turnNumber
+	{
+		_gm.aiComTurn = _gm.turnNumber;
+		_gm.aiComForget = (random(1) < scAiSkill("commandForget"));
+	}
+	if _gm.aiComForget { return false; }
+	if _ctx.intruder != noone { return true; }
+	for (var i = 0; i < array_length(_ctx.field); i++)
+	{
+		for (var j = 0; j < array_length(_ctx.foes); j++) { if scHexDistance(_ctx.foes[j], _ctx.field[i]) <= 3 { return true; } }
 	}
 	return false;
 }

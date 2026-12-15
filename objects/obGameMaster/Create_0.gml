@@ -51,6 +51,8 @@ aiLevel = 2; //difficulty: 1 Easy, 2 Normal, 3 Hard (title screen, under vs AI)
 aiCautionNow = -1; //bot caution while it scores moves (scAiBestMove); -1 = its level's usual
 aiIdle = {}; //Easy bot: units it forgets about this turn (scAiContext)
 aiIdleTurn = -1;
+aiComTurn = -1; //vs AI: the turn Normal last rolled to forget naming its Commander early (scAiCommanderEarly)
+aiComForget = false;
 
 //Set default game parameters
 pHealth = 10;
