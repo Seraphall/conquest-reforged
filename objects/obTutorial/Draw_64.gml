@@ -29,13 +29,19 @@ draw_set_color(TUT_ORANGE);
 draw_rectangle(_x1, _y1, _x2, _y2, true);
 draw_rectangle(_x1 + 1, _y1 + 1, _x2 - 1, _y2 - 1, true);
 
-draw_set_font(fnMenu);
+//The coach's own font (fnCoach, a larger copy of fnMenu), drawn with smoothing so thin
+//strokes (the bar of a t) don't drop out when it's scaled down. _f: text scale that
+//gives the same size whatever fnCoach's bitmap size is (fnMenu's lines are 68 high).
+draw_set_font(fnCoach);
+var _f = _k * 68 / max(1, string_height("M"));
+var _texFilter = gpu_get_texfilter(); //(put back afterwards: some platforms smooth everything)
+gpu_set_texfilter(true);
 draw_set_halign(fa_center);
 draw_set_valign(fa_top);
-var _ts = 0.55 * _k;
+var _ts = 0.55 * _f;
 draw_text_transformed(_cx, _y1 + 10 * _k, scText(lesson.title), _ts, _ts, 0);
 draw_set_color(c_white);
-_ts = 0.48 * _k;
+_ts = 0.48 * _f;
 draw_text_ext_transformed(_cx, _y1 + 50 * _k, scText(_text), -1, ((_x2 - _x1) - 24 * _k) / _ts, _ts, _ts, 0);
 
 draw_set_valign(fa_middle);
@@ -46,8 +52,9 @@ if hintMode
 	var _bx = ((btnOk[0] + btnOk[2]) / 2 - _vx) * _k;
 	var _bs = (btnOk[2] - btnOk[0]) * _k / sprite_get_width(spVS);
 	draw_sprite_ext(spVS, 0, _bx, _by, _bs, _bs, 0, c_white, 1);
-	draw_text_transformed(_bx, _by - 2 * _k, scText("tut.ok"), 0.5 * _k, 0.5 * _k, 0);
+	draw_text_transformed(_bx, _by - 2 * _k, scText("tut.ok"), 0.5 * _f, 0.5 * _f, 0);
 	draw_set_valign(fa_top);
+	gpu_set_texfilter(_texFilter);
 	exit;
 }
 var _s = lesson.steps[step];
@@ -58,7 +65,7 @@ if !failed && variable_struct_exists(_s, "next") && _s.next == true && hold == 0
 	var _bs = (btnNext[2] - btnNext[0]) * _k / sprite_get_width(spVS);
 	draw_sprite_ext(spVS, 0, _cx, _by, _bs, _bs, 0, c_white, 1);
 	var _last = (step == array_length(lesson.steps) - 1);
-	draw_text_transformed(_cx, _by - 2 * _k, scText(_last ? "tut.finish" : "tut.next"), 0.5 * _k, 0.5 * _k, 0);
+	draw_text_transformed(_cx, _by - 2 * _k, scText(_last ? "tut.finish" : "tut.next"), 0.5 * _f, 0.5 * _f, 0);
 }
 //Restart / Skip / Exit
 draw_set_color(c_ltgray);
@@ -68,7 +75,8 @@ for (var i = 0; i < 3; i++)
 	var _r = _small[i][0];
 	var _rx1 = (_r[0] - _vx) * _k, _ry1 = (_r[1] - _vy) * _k, _rx2 = (_r[2] - _vx) * _k, _ry2 = (_r[3] - _vy) * _k;
 	draw_rectangle(_rx1, _ry1, _rx2, _ry2, true);
-	draw_text_transformed((_rx1 + _rx2) / 2, (_ry1 + _ry2) / 2 - 2 * _k, scText(_small[i][1]), 0.36 * _k, 0.36 * _k, 0);
+	draw_text_transformed((_rx1 + _rx2) / 2, (_ry1 + _ry2) / 2 - 2 * _k, scText(_small[i][1]), 0.36 * _f, 0.36 * _f, 0);
 }
 draw_set_color(c_white);
 draw_set_valign(fa_top);
+gpu_set_texfilter(_texFilter);

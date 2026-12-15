@@ -36,7 +36,7 @@ function scTextTable()
 	_t[$ "tut1.goal"] = { en: "That is the enemy base. Each heart above it is 1 HV (health). Bring its HV to 0 and the battle is won.", pt: "" };
 	_t[$ "tut1.select"] = { en: "This Pikeman is yours. Click it to select it.", pt: "" };
 	_t[$ "tut1.arrows"] = { en: "The arrow over it shows it's selected.", pt: "" };
-	_t[$ "tut1.moveA"] = { en: "The boot means it can still move. Click hex A.", pt: "" };
+	_t[$ "tut1.moveA"] = { en: "The boot means it can still move. Click tile A.", pt: "" };
 	_t[$ "tut1.endTurn"] = { en: "Each unit gets one move and one attack a turn. It has used its move, so end your turn.", pt: "" };
 	_t[$ "tut1.enemyTurn"] = { en: "The enemy takes its turn now. Then it's yours again.", pt: "" };
 	_t[$ "tut1.moveB"] = { en: "Keep going: move to B, then end your turn.", pt: "" };
@@ -76,7 +76,7 @@ function scTextTable()
 
 	//Lesson 4: Eyes on the Ridge
 	_t[$ "tut4.title"] = { en: "Lesson 4: Eyes on the Ridge", pt: "" };
-	_t[$ "tut4.ranged"] = { en: "Archers are Ranged: they hit enemies exactly 2 hexes away, never next to them. The glowing hexes are its range.", pt: "" };
+	_t[$ "tut4.ranged"] = { en: "Archers are Ranged: they hit enemies exactly 2 tiles away, never next to them. The glowing tiles are its range.", pt: "" };
 	_t[$ "tut4.out"] = { en: "That Goblin is in range, but ranged units can't shoot from your Deployment Zone. Move the Archer out to B.", pt: "" };
 	_t[$ "tut4.moveOrShoot"] = { en: "A ranged unit can move or attack in a turn, not both. It's done for now. End your turn.", pt: "" };
 	_t[$ "tut4.shoot"] = { en: "The Centaur moved up, so it couldn't shoot this turn. It will next turn. Shoot the Goblin: melee units can't strike back at ranged attackers.", pt: "" };
@@ -88,7 +88,7 @@ function scTextTable()
 
 	//Lesson 5: Lay of the Land
 	_t[$ "tut5.title"] = { en: "Lesson 5: Lay of the Land", pt: "" };
-	_t[$ "tut5.terrain"] = { en: "Terrain changes a unit's numbers while it stands there. Hexes A, B and C each do something different.", pt: "" };
+	_t[$ "tut5.terrain"] = { en: "Terrain changes a unit's numbers while it stands there. Tiles A, B and C each do something different.", pt: "" };
 	_t[$ "tut5.hills"] = { en: "Hills give +1 AV. Move the Pikeman up to A and watch its AV go from 2 to 3.", pt: "" };
 	_t[$ "tut5.mud"] = { en: "That Goblin stands in Mud: -1 AV, so it hits for only 1. Attack it.", pt: "" };
 	_t[$ "tut5.bog"] = { en: "Bog costs an extra move. The Cavalier is Fast, with 2 moves. Move it into B.", pt: "" };
@@ -103,7 +103,8 @@ function scTextTable()
 	_t[$ "tut6.title"] = { en: "Lesson 6: Know Your Troops", pt: "" };
 	_t[$ "tut6.traits"] = { en: "The icons beside a unit are its traits. The Guide explains what each one does.", pt: "" };
 	_t[$ "tut6.heal"] = { en: "The Monk is a Healer. Once a turn it can spend its attack to heal a hurt ally next to it (not from your Deployment Zone). Select the Monk, then click the Paladin.", pt: "" };
-	_t[$ "tut6.fast"] = { en: "The Cavalier is Fast: 2 moves a turn. It can attack after one move, but not after two. Move to A and attack the Goblin.", pt: "" };
+	_t[$ "tut6.fast"] = { en: "The Cavalier is Fast: 2 moves a turn. It can attack after its first move, but not after its second. Move to A and attack the Goblin.", pt: "" };
+	_t[$ "tut6.fastAgain"] = { en: "It attacked after one move, so it still has its second. Move into the Goblin's tile.", pt: "" };
 	_t[$ "tut6.fly"] = { en: "The Griffin is Flying. Flyers cross rocks and can even land on them, and Mud and Bog don't slow or weaken them. Fly onto B.", pt: "" };
 	_t[$ "tut6.strike"] = { en: "Now strike the Centaur hiding behind the rocks.", pt: "" };
 	_t[$ "tut6.armor"] = { en: "End your turn and watch the Paladin. It's Armored: 2/3 of hits deal 1 less damage.", pt: "" };
@@ -113,7 +114,7 @@ function scTextTable()
 
 	//Lesson 7: Into the Fog
 	_t[$ "tut7.title"] = { en: "Lesson 7: Into the Fog", pt: "" };
-	_t[$ "tut7.fog"] = { en: "Fog of war: you only see the hexes near your units. Melee units see 1 hex around them, ranged units see 2.", pt: "" };
+	_t[$ "tut7.fog"] = { en: "Fog of war: you only see the tiles near your units. Melee units see 1 tile around them, ranged units see 2.", pt: "" };
 	_t[$ "tut7.look"] = { en: "The enemy is somewhere in that forest. Move the Archer to A to look further.", pt: "" };
 	_t[$ "tut7.found"] = { en: "Two Goblins! The enemy only sees what its units see, too.", pt: "" };
 	_t[$ "tut7.close"] = { en: "Your Archer is out in front. Move the Pikemen up beside it, then end your turn.", pt: "" };

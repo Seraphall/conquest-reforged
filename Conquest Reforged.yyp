@@ -449,6 +449,7 @@
     {"id":{"name":"Steamworks","path":"extensions/Steamworks/Steamworks.yy",},},
     {"id":{"name":"fnAudioButtons","path":"fonts/fnAudioButtons/fnAudioButtons.yy",},},
     {"id":{"name":"fnAudioButtons2","path":"fonts/fnAudioButtons2/fnAudioButtons2.yy",},},
+    {"id":{"name":"fnCoach","path":"fonts/fnCoach/fnCoach.yy",},},
     {"id":{"name":"fnDeploying","path":"fonts/fnDeploying/fnDeploying.yy",},},
     {"id":{"name":"fnGame","path":"fonts/fnGame/fnGame.yy",},},
     {"id":{"name":"fnGuide","path":"fonts/fnGuide/fnGuide.yy",},},
