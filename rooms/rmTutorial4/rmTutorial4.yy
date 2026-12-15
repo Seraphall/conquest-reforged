@@ -146,8 +146,8 @@
   ],
   "name":"rmTutorial4",
   "parent":{
-    "name":"Campaign",
-    "path":"folders/Rooms/Campaign.yy",
+    "name":"Tutorial",
+    "path":"folders/Rooms/Campaign/Tutorial.yy",
   },
   "parentRoom":null,
   "physicsSettings":{
