@@ -39,13 +39,20 @@ _ts = 0.48 * _k;
 draw_text_ext_transformed(_cx, _y1 + 50 * _k, scText(_text), -1, ((_x2 - _x1) - 24 * _k) / _ts, _ts, _ts, 0);
 
 draw_set_valign(fa_middle);
-//Lesson 9: just OK
+//Lesson 9: OK, and Exit (back to the title screen)
 if hintMode
 {
 	var _by = ((btnOk[1] + btnOk[3]) / 2 - _vy) * _k;
+	var _bx = ((btnOk[0] + btnOk[2]) / 2 - _vx) * _k;
 	var _bs = (btnOk[2] - btnOk[0]) * _k / sprite_get_width(spVS);
-	draw_sprite_ext(spVS, 0, _cx, _by, _bs, _bs, 0, c_white, 1);
-	draw_text_transformed(_cx, _by - 2 * _k, scText("tut.ok"), 0.5 * _k, 0.5 * _k, 0);
+	draw_sprite_ext(spVS, 0, _bx, _by, _bs, _bs, 0, c_white, 1);
+	draw_text_transformed(_bx, _by - 2 * _k, scText("tut.ok"), 0.5 * _k, 0.5 * _k, 0);
+	var _r = btnHintExit;
+	var _rx1 = (_r[0] - _vx) * _k, _ry1 = (_r[1] - _vy) * _k, _rx2 = (_r[2] - _vx) * _k, _ry2 = (_r[3] - _vy) * _k;
+	draw_set_color(c_ltgray);
+	draw_rectangle(_rx1, _ry1, _rx2, _ry2, true);
+	draw_text_transformed((_rx1 + _rx2) / 2, (_ry1 + _ry2) / 2 - 2 * _k, scText("tut.exit"), 0.4 * _k, 0.4 * _k, 0);
+	draw_set_color(c_white);
 	draw_set_valign(fa_top);
 	exit;
 }
@@ -59,10 +66,10 @@ if !failed && variable_struct_exists(_s, "next") && _s.next == true && hold == 0
 	var _last = (step == array_length(lesson.steps) - 1);
 	draw_text_transformed(_cx, _by - 2 * _k, scText(_last ? "tut.finish" : "tut.next"), 0.5 * _k, 0.5 * _k, 0);
 }
-//Restart lesson / Skip lesson
+//Restart / Skip / Exit
 draw_set_color(c_ltgray);
-var _small = [[btnRestart, "tut.restart"], [btnSkip, "tut.skip"]];
-for (var i = 0; i < 2; i++)
+var _small = [[btnRestart, "tut.restart"], [btnSkip, "tut.skip"], [btnExit, "tut.exit"]];
+for (var i = 0; i < 3; i++)
 {
 	var _r = _small[i][0];
 	var _rx1 = (_r[0] - _vx) * _k, _ry1 = (_r[1] - _vy) * _k, _rx2 = (_r[2] - _vx) * _k, _ry2 = (_r[3] - _vy) * _k;

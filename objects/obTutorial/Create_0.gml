@@ -4,6 +4,7 @@ lesson = scTutorialLesson(lessonNo);
 if is_undefined(lesson) { instance_destroy(); exit; }
 step = 0;
 hold = 0; //frames left before the next step shows (after one comes true)
+shown = 0; //frames the current step has been up (see the step key least)
 failed = false; //the step's fail() came true: only Restart lesson / Skip lesson are left
 did = []; //your commands during the current step: { type, name } (see scTutorialDid)
 
@@ -21,12 +22,16 @@ var _l = scCampaignLevel();
 panel = (is_struct(_l) && variable_struct_exists(_l, "coach")) ? _l.coach : [1225, 440, 1458, 830];
 var _cx = (panel[0] + panel[2]) / 2;
 btnNext = [_cx - 55, panel[3] - 106, _cx + 55, panel[3] - 70];
-btnRestart = [panel[0] + 6, panel[3] - 50, _cx - 3, panel[3] - 12];
-btnSkip = [_cx + 3, panel[3] - 50, panel[2] - 6, panel[3] - 12];
+//Restart / Skip / Exit: three buttons side by side along the bottom
+var _bw = (panel[2] - panel[0] - 18) / 3;
+btnRestart = [panel[0] + 6, panel[3] - 50, panel[0] + 6 + _bw, panel[3] - 12];
+btnSkip = [btnRestart[2] + 3, panel[3] - 50, btnRestart[2] + 3 + _bw, panel[3] - 12];
+btnExit = [btnSkip[2] + 3, panel[3] - 50, panel[2] - 6, panel[3] - 12];
 //Lesson 9's hint box: the middle of the board, with OK; no panel while no hint shows
 hintBox = [720, 450, 1170, 640];
 _cx = (hintBox[0] + hintBox[2]) / 2;
-btnOk = [_cx - 55, hintBox[3] - 46, _cx + 55, hintBox[3] - 10];
+btnOk = [_cx + 10, hintBox[3] - 46, _cx + 120, hintBox[3] - 10];
+btnHintExit = [_cx - 120, hintBox[3] - 46, _cx - 10, hintBox[3] - 10];
 if hintMode { panel = [-1, -1, -1, -1]; }
 
 /// May the player do this command now? (scTutorialAllows)
@@ -56,6 +61,7 @@ advance = function()
 {
 	step++;
 	did = [];
+	shown = 0;
 	while (step < array_length(lesson.steps))
 	{
 		var _s = lesson.steps[step];

@@ -27,8 +27,9 @@ function scTextTable()
 	//Tutorial coach panel
 	_t[$ "tut.next"] = { en: "Next", pt: "" };
 	_t[$ "tut.finish"] = { en: "Finish", pt: "" };
-	_t[$ "tut.restart"] = { en: "Restart lesson", pt: "" };
-	_t[$ "tut.skip"] = { en: "Skip lesson", pt: "" };
+	_t[$ "tut.restart"] = { en: "Restart", pt: "" };
+	_t[$ "tut.skip"] = { en: "Skip", pt: "" };
+	_t[$ "tut.exit"] = { en: "Exit", pt: "" };
 
 	//Lesson 1: First Steps
 	_t[$ "tut1.title"] = { en: "Lesson 1: First Steps", pt: "" };
@@ -50,7 +51,7 @@ function scTextTable()
 
 	//Lesson 2: Calling Reinforcements
 	_t[$ "tut2.title"] = { en: "Lesson 2: Calling Reinforcements", pt: "" };
-	_t[$ "tut2.energy"] = { en: "This is your Energy. Your Max goes up by 1 each turn, up to 10. Each turn you also gain 5 Energy, but never more than your Max.", pt: "" };
+	_t[$ "tut2.energy"] = { en: "These pips are your Energy. Your Max goes up by 1 each turn, up to 10. Each turn you also gain 5 Energy, but never more than your Max.", pt: "" };
 	_t[$ "tut2.building"] = { en: "Units come from your buildings. Click the Tier 1 building.", pt: "" };
 	_t[$ "tut2.pick"] = { en: "Tier 1 units cost 1 Energy, Tier 2 cost 3, Tier 3 cost 5. Pick the Swordsman.", pt: "" };
 	_t[$ "tut2.deploy"] = { en: "Place it in your Deployment Zone, on the glowing tile.", pt: "" };

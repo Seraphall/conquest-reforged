@@ -24,6 +24,11 @@ if hintMode
 		hint = -1;
 		panel = [-1, -1, -1, -1];
 	}
+	else if mouse_check_button_pressed(mb_left) && inRect(btnHintExit)
+	{
+		sfx(snButtonClick);
+		scRestartGame(); //back to the title screen
+	}
 	exit;
 }
 
@@ -38,7 +43,9 @@ if hold > 0
 	exit;
 }
 if !failed && variable_struct_exists(_s, "fail") && _s.fail() { failed = true; sfx(snError, 0); }
-if !failed && variable_struct_exists(_s, "done") && _s.done() { hold = TUT_HOLD; exit; }
+shown++;
+var _least = variable_struct_exists(_s, "least") ? _s.least : 0;
+if !failed && shown >= _least && variable_struct_exists(_s, "done") && _s.done() { hold = TUT_HOLD; exit; }
 
 if mouse_check_button_pressed(mb_left) && obGameMaster.confirmAction == "none"
 {
@@ -56,5 +63,10 @@ if mouse_check_button_pressed(mb_left) && obGameMaster.confirmAction == "none"
 	{
 		sfx(snButtonClick);
 		scTutorialStart(lessonNo + 1);
+	}
+	else if inRect(btnExit)
+	{
+		sfx(snButtonClick);
+		scRestartGame(); //back to the title screen
 	}
 }

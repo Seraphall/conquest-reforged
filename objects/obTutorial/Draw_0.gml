@@ -83,6 +83,15 @@ if hold == 0 && variable_struct_exists(_s, "show")
 				if _sees { scTutorialHexOutline(x, y, TUT_GOLD, _a * 0.8); }
 			}
 		}
+		else if variable_struct_exists(_h, "energy") && instance_exists(obPlayer1Base)
+		{
+			//Your Energy pips: a row above your base, growing left (see scBaseDraw)
+			var _b = instance_find(obPlayer1Base, 0);
+			draw_set_alpha(_a);
+			draw_set_color(TUT_GOLD);
+			for (var k = 0; k <= 2; k++) { draw_rectangle(_b.x - 200 - k, _b.y - 195 - k, _b.x + 52 + k, _b.y - 165 + k, true); }
+			scTutorialArrow(_b.x + 38, _b.y - 197);
+		}
 		else if variable_struct_exists(_h, "obj") && instance_exists(_h.obj)
 		{
 			var _i = instance_find(_h.obj, 0);

@@ -18,9 +18,11 @@
 ///    and Skip lesson are left (e.g. the unit you had to keep alive died).
 ///  - show() can point at { hex: [c, r] }, { hexes: [[c, r], ...] }, { unit: "Name" }
 ///    (yours), { foe: [c, r] } or { foe: "Name" } (the enemy's), { obj: object },
-///    { ring: "Name" } (the hexes your ranged unit can shoot) and { vision: true }
-///    (every hex your units can see).
-/// The panel always has Restart lesson and Skip lesson. The last step's button is
+///    { ring: "Name" } (the hexes your ranged unit can shoot), { vision: true }
+///    (every hex your units can see) and { energy: true } (your Energy pips).
+///  - least: n keeps a step up for at least n frames, so its text can be read (the
+///    enemy's turn passes at once when it has no units).
+/// The panel always has Restart, Skip and Exit (back to the title screen). The last step's button is
 /// Finish, which ends the lesson with the victory banner and goes on to the next one
 /// (after the last lesson: back to the title screen).
 /// Lessons 1 to 8 are each in their own room (rmTutorial1 to 8). Lesson 9 is a real
@@ -203,6 +205,10 @@ function scTutorialRoomStart()
 	if !variable_struct_exists(_l, "tutorial") { return; }
 	if variable_struct_exists(_l, "fog") && _l.fog == false { _gm.fogOff = true; }
 	_gm.tutorialLesson = _l.tutorial;
+	//Max Energy from the room's pEnergy now: turn 1 (obGameMaster Alarm_0) starts
+	//before the players' Step would set it, and would grant nothing
+	obPlayer1.enMa = _gm.pEnergy;
+	obPlayer2.enMa = _gm.pEnergy;
 	//Lesson 8 starts late in a match: the turn (obGameMaster Alarm_0 adds the 1, and
 	//each player's turn count), and Energy at its cap
 	if variable_struct_exists(_l, "startTurn") && _gm.turnNumber == 0
@@ -402,7 +408,7 @@ function scTutorialLesson1()
 				show: function() { return [{ obj: obButtonL }]; },
 				allow: function(_c) { return _c.type == "endTurn"; },
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut1.enemyTurn",
+			{ text: "tut1.enemyTurn", least: 120,
 				done: function() { return obGameMaster.activePlayer == obPlayer1 && obPlayer1.turnCount >= 2; } },
 			{ text: "tut1.moveB",
 				show: function() { return scTutorialUnitAt("Pikeman", 14, 6) ? [{ obj: obButtonL }] : [{ hex: [14, 6] }]; },
@@ -412,7 +418,7 @@ function scTutorialLesson1()
 					return _c.type == "endTurn" && scTutorialUnitAt("Pikeman", 14, 6);
 				},
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut1.enemyTurn",
+			{ text: "tut1.enemyTurn", least: 120,
 				done: function() { return obGameMaster.activePlayer == obPlayer1 && obPlayer1.turnCount >= 3; } },
 			{ text: "tut1.attack",
 				show: function() { return scTutorialUnitAt("Pikeman", 15, 6) ? [{ obj: obTutorialBase }] : [{ hex: [15, 6] }]; },
@@ -498,7 +504,7 @@ function scTutorialLesson2()
 		marks: [[10, 5, "A"], [11, 5, "B"], [11, 7, "C"]],
 		steps: [
 			{ text: "tut2.energy", next: true,
-				show: function() { return [{ obj: obPlayer1Base }]; } },
+				show: function() { return [{ energy: true }]; } },
 			{ text: "tut2.building",
 				show: function() { return [{ obj: obPlayer1T1 }]; },
 				done: function() { return instance_exists(obP1T1Selector3); } },
@@ -513,7 +519,7 @@ function scTutorialLesson2()
 				show: function() { return [{ obj: obButtonL }]; },
 				allow: function(_c) { return _c.type == "endTurn"; },
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut.enemyTurn",
+			{ text: "tut.enemyTurn", least: 120,
 				done: function() { return scTutorialYourTurn(2); } },
 			{ text: "tut2.redeploy",
 				show: function()
@@ -537,7 +543,7 @@ function scTutorialLesson2()
 					return _c.type == "endTurn" && obPlayer1.enAv < 1;
 				},
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut.enemyTurn",
+			{ text: "tut.enemyTurn", least: 120,
 				done: function() { return scTutorialYourTurn(3); } },
 			{ text: "tut2.tier2",
 				show: function() { return scTutorialDeployShow(obPlayer1T2, obP1T2Selector1, "Cavalier", 10, 7); },
@@ -585,7 +591,7 @@ function scTutorialLesson3()
 				show: function() { return [{ obj: obButtonL }]; },
 				allow: function(_c) { return _c.type == "endTurn"; },
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut.enemyTurn",
+			{ text: "tut.enemyTurn", least: 120,
 				done: function() { return scTutorialYourTurn(2); } },
 			{ text: "tut3.finish",
 				skip: function() { return scTutorialFoeAt(13, 5) == noone; },
@@ -618,7 +624,7 @@ function scTutorialLesson4()
 				show: function() { return [{ obj: obButtonL }]; },
 				allow: function(_c) { return _c.type == "endTurn"; },
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut.enemyTurn",
+			{ text: "tut.enemyTurn", least: 120,
 				done: function() { return scTutorialYourTurn(2); } },
 			{ text: "tut4.shoot",
 				show: function() { return [{ ring: "Archer" }, { foe: "Goblin" }]; },
@@ -632,7 +638,7 @@ function scTutorialLesson4()
 					return _c.type == "endTurn" && scTutorialUnitAt("Swordsman", 11, 6);
 				},
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut.enemyTurn",
+			{ text: "tut.enemyTurn", least: 120,
 				done: function() { return scTutorialYourTurn(3); } },
 			{ text: "tut4.shot", next: true,
 				show: function() { return [{ unit: "Swordsman" }]; } },
@@ -686,7 +692,7 @@ function scTutorialLesson5()
 				show: function() { return [{ hexes: [[16, 4], [16, 5], [16, 6]] }, { obj: obButtonL }]; },
 				allow: function(_c) { return _c.type == "endTurn"; },
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut.enemyTurn",
+			{ text: "tut.enemyTurn", least: 120,
 				done: function() { return scTutorialYourTurn(2); } },
 			{ text: "tut5.spirit", next: true,
 				skip: function() { return !scTutorialSpirit("Swordsman"); },
@@ -760,7 +766,7 @@ function scTutorialLesson6()
 				show: function() { return [{ obj: obButtonL }, { unit: "Paladin" }]; },
 				allow: function(_c) { return _c.type == "endTurn"; },
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut.enemyTurn",
+			{ text: "tut.enemyTurn", least: 120,
 				done: function() { return scTutorialYourTurn(2); } },
 			{ text: "tut6.clang", next: true,
 				show: function() { return [{ unit: "Paladin" }]; } },
@@ -794,7 +800,7 @@ function scTutorialLesson7()
 				show: function() { return [{ obj: obButtonL }]; },
 				allow: function(_c) { return (_c.type == "move" && scTutorialBy(_c, "Pikeman")) || _c.type == "endTurn"; },
 				done: function() { return obGameMaster.activePlayer == obPlayer2; } },
-			{ text: "tut.enemyTurn",
+			{ text: "tut.enemyTurn", least: 120,
 				done: function() { return scTutorialYourTurn(2); } },
 			{ text: "tut7.scout",
 				skip: function() { return scTutorialFoe("Centaur") == noone || scTutorialSeen("Centaur"); },
