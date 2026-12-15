@@ -65,7 +65,7 @@ function scTextTable()
 
 	//Lesson 3: Steel Meets Steel
 	_t[$ "tut3.title"] = { en: "Lesson 3: Steel Meets Steel", pt: "" };
-	_t[$ "tut3.numbers"] = { en: "Your Swordsman is selected, so its stats show: AV on the left is the most damage it can deal, HV on the right is its health. Your units' stats only show while they're selected; an enemy's only show during a fight.", pt: "" };
+	_t[$ "tut3.numbers"] = { en: "When your Swordsman is selected, its stats show: AV on the left is the most damage it can deal, HV on the right is its health. An enemy unit's stats only show during a fight.", pt: "" };
 	_t[$ "tut3.attackA"] = { en: "A hit rolls from the unit's Tier up to its AV. Your Swordsman is Tier 1 with AV 1, so it always deals 1. Attack Goblin A.", pt: "" };
 	_t[$ "tut3.struck"] = { en: "Goblin A survived, so it struck back. When melee hits melee, a defender that lives answers with its own AV.", pt: "" };
 	_t[$ "tut3.attackB"] = { en: "Goblin B has 1 HV left. Attack it with the Pikeman.", pt: "" };
