@@ -294,9 +294,12 @@ function scAiReady(_me, _needBases)
 	if _gm.aiWait > 0 { _gm.aiWait--; return false; }
 	var _busy = false;
 	with (obAbsoluteUnit) { if dying == false && (moving == true || target == true || state != "idle") { _busy = true; } }
-	if _busy && _gm.aiBusy < 240 { _gm.aiBusy++; return false; }
+	if _busy && _gm.aiBusy < 240 { _gm.aiBusy++; _gm.aiGap = 0; return false; }
 	if _busy { scAiUnstick(); } //4 seconds and still busy: something is stuck, don't wait on it every action
 	_gm.aiBusy = 0;
+	//A beat between actions, about as fast as a quick player clicks: the last action has
+	//finished playing, now a quarter second before the next one
+	if _gm.aiGap < 15 { _gm.aiGap++; return false; }
 	return true;
 }
 
@@ -332,7 +335,7 @@ function scAiStep()
 	if !scAiReady(_me, true) { return; }
 	obGameMaster.aiFresh = false;
 	var _seat = scSeat(_me);
-	if scAiAct(_me, _seat) { obGameMaster.aiWait = 15; obGameMaster.aiSettle = 0; obGameMaster.aiSettleBusy = 0; return; }
+	if scAiAct(_me, _seat) { obGameMaster.aiWait = 15; obGameMaster.aiSettle = 0; obGameMaster.aiSettleBusy = 0; obGameMaster.aiGap = 0; return; }
 	if !scAiBoardSettled() { return; } //nothing left to do: let the board settle first
 	scCommand({ type: "endTurn", seat: _seat });
 }
