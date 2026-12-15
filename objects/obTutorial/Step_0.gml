@@ -24,11 +24,6 @@ if hintMode
 		hint = -1;
 		panel = [-1, -1, -1, -1];
 	}
-	else if mouse_check_button_pressed(mb_left) && inRect(btnHintExit)
-	{
-		sfx(snButtonClick);
-		scRestartGame(); //back to the title screen
-	}
 	exit;
 }
 
@@ -43,6 +38,12 @@ if hold > 0
 	exit;
 }
 if !failed && variable_struct_exists(_s, "fail") && _s.fail() { failed = true; sfx(snError, 0); }
+//The step's enter(), once your turn is under way
+if !entered && obGameMaster.turnNumber >= 1 && obGameMaster.activePlayer == obPlayer1 && obGameMaster.alarm[0] <= 0
+{
+	entered = true;
+	if variable_struct_exists(_s, "enter") { _s.enter(); }
+}
 shown++;
 var _least = variable_struct_exists(_s, "least") ? _s.least : 0;
 if !failed && shown >= _least && variable_struct_exists(_s, "done") && _s.done() { hold = TUT_HOLD; exit; }
