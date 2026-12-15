@@ -12,6 +12,7 @@
 ///    (scCommandValid asks scTutorialAllows), so the player can't wander off. A step
 ///    with no allow lets no commands through. Selecting units is never blocked.
 ///  - skip() true jumps over a step (e.g. "strike again" when the first hit won).
+///  - enter() runs once when the step opens, on your turn (e.g. select a unit).
 ///  - onCmd(cmd) runs just before one of your allowed commands is carried out (used to
 ///    line up forced rolls, see scRollForce).
 ///  - fail() true stops the lesson: the panel shows failText and only Restart lesson
@@ -533,12 +534,25 @@ function scTutorialLesson2()
 				allow: function(_c) { return scTutorialAt(_c, "move", 11, 5) && scTutorialBy(_c, "Swordsman"); },
 				done: function() { return scTutorialUnitAt("Swordsman", 11, 5); } },
 			{ text: "tut2.spend",
-				show: function() { return (obPlayer1.enAv < 1) ? [{ obj: obButtonL }] : [{ obj: obPlayer1T1 }]; },
+				show: function()
+				{
+					if obPlayer1.enAv < 1 { return [{ obj: obButtonL }]; }
+					//The two glowing deploy tiles (A and the one behind it) while they're free
+					var _l = [], _free = [];
+					var _t = [[10, 5], [9, 5]];
+					for (var i = 0; i < 2; i++)
+					{
+						var _tile = scHexTileAt(_t[i][0], _t[i][1]);
+						if _tile != noone && _tile.occupied == false { array_push(_free, _t[i]); }
+					}
+					if array_length(_free) > 0 { array_push(_l, { hexes: _free }); }
+					if obPlayer1.deployingUnit == "none" { array_push(_l, { obj: obPlayer1T1 }); }
+					return _l;
+				},
 				allow: function(_c)
 				{
-					//Any Tier 1 unit, anywhere but the lower exit (kept for the Cavalier)
-					if _c.type == "deploy" { return _c.tier == 1 && !(_c.col == 10 && _c.row == 7); }
-					if _c.type == "redeploy" { return !(_c.col == 10 && _c.row == 7); }
+					//Any Tier 1 unit, on the two glowing tiles only
+					if _c.type == "deploy" { return _c.tier == 1 && _c.col >= 9 && _c.col <= 10 && _c.row == 5; }
 					if _c.type == "move" { return !(_c.col == 10 && _c.row == 7); }
 					return _c.type == "endTurn" && obPlayer1.enAv < 1;
 				},
@@ -568,7 +582,9 @@ function scTutorialLesson3()
 		marks: [[13, 5, "A"], [13, 7, "B"]],
 		steps: [
 			{ text: "tut3.numbers", next: true,
-				show: function() { return [{ unit: "Swordsman" }, { foe: [13, 5] }]; } },
+				//Selected from the start, so its stats are showing
+				enter: function() { with (scTutorialUnit("Swordsman")) { scUnitSelect(); } },
+				show: function() { return [{ unit: "Swordsman" }]; } },
 			{ text: "tut3.attackA",
 				show: function()
 				{
@@ -711,16 +727,14 @@ function scTutorialLesson5()
 				},
 				allow: function(_c)
 				{
-					//The Spirit stays out of fights, and on forest
-					if scTutorialBy(_c, "Swordsman") && scTutorialSpirit("Swordsman")
+					//The Spirit fights as normal, but stays on the Forest
+					if _c.type == "move" && scTutorialBy(_c, "Swordsman") && scTutorialSpirit("Swordsman")
 					{
-						return _c.type == "move" && scTutorialForest(_c.col, _c.row);
+						return scTutorialForest(_c.col, _c.row); //it can't leave the Forest
 					}
 					return true;
 				},
-				done: function() { return scTutorialFoesLeft() == 0; },
-				fail: function() { return scTutorialUnit("Swordsman") == noone; },
-				failText: "tut5.fail" },
+				done: function() { return scTutorialFoesLeft() == 0; } },
 			{ text: "tut5.won", next: true }
 		]
 	};

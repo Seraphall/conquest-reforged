@@ -4,6 +4,7 @@ lesson = scTutorialLesson(lessonNo);
 if is_undefined(lesson) { instance_destroy(); exit; }
 step = 0;
 hold = 0; //frames left before the next step shows (after one comes true)
+entered = false; //the current step's enter() has run
 shown = 0; //frames the current step has been up (see the step key least)
 failed = false; //the step's fail() came true: only Restart lesson / Skip lesson are left
 did = []; //your commands during the current step: { type, name } (see scTutorialDid)
@@ -30,8 +31,7 @@ btnExit = [btnSkip[2] + 3, panel[3] - 50, panel[2] - 6, panel[3] - 12];
 //Lesson 9's hint box: the middle of the board, with OK; no panel while no hint shows
 hintBox = [720, 450, 1170, 640];
 _cx = (hintBox[0] + hintBox[2]) / 2;
-btnOk = [_cx + 10, hintBox[3] - 46, _cx + 120, hintBox[3] - 10];
-btnHintExit = [_cx - 120, hintBox[3] - 46, _cx - 10, hintBox[3] - 10];
+btnOk = [_cx - 55, hintBox[3] - 46, _cx + 55, hintBox[3] - 10];
 if hintMode { panel = [-1, -1, -1, -1]; }
 
 /// May the player do this command now? (scTutorialAllows)
@@ -62,6 +62,7 @@ advance = function()
 	step++;
 	did = [];
 	shown = 0;
+	entered = false;
 	while (step < array_length(lesson.steps))
 	{
 		var _s = lesson.steps[step];

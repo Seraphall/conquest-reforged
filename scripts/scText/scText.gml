@@ -55,18 +55,18 @@ function scTextTable()
 	_t[$ "tut2.building"] = { en: "Units come from your buildings. Click the Tier 1 building.", pt: "" };
 	_t[$ "tut2.pick"] = { en: "Tier 1 units cost 1 Energy, Tier 2 cost 3, Tier 3 cost 5. Pick the Swordsman.", pt: "" };
 	_t[$ "tut2.deploy"] = { en: "Place it in your Deployment Zone, on the glowing tile.", pt: "" };
-	_t[$ "tut2.endTurn"] = { en: "New units can't move or attack on the turn they arrive. End your turn.", pt: "" };
-	_t[$ "tut2.redeploy"] = { en: "Your Swordsman is stuck: only the tiles at the gaps lead out. Inside your zone you can move a unit to any free tile for free. Select it, then click A.", pt: "" };
-	_t[$ "tut2.out"] = { en: "Now walk out to B. In your zone, enemies can't attack your units. Melee units can attack out of it, but ranged units can't shoot, healers can't heal, and no one there can be named Commander.", pt: "" };
-	_t[$ "tut2.spend"] = { en: "You have 2 Energy. Until your 5th turn you refill to your Max every turn, so Energy you don't spend is wasted. Deploy two more Tier 1 units, then end your turn.", pt: "" };
-	_t[$ "tut2.tier2"] = { en: "3 Energy: enough for Tier 2. Click the Tier 2 building, pick the Cavalier and place it on the lower exit tile.", pt: "" };
-	_t[$ "tut2.fast"] = { en: "Cavaliers are Fast: they can move on the turn they arrive. Move it out to C.", pt: "" };
-	_t[$ "tut2.won"] = { en: "Your army is growing. Spend your Energy every turn and keep the exits clear.", pt: "" };
+	_t[$ "tut2.endTurn"] = { en: "Units can't move or attack on the turn they're deployed. End your turn.", pt: "" };
+	_t[$ "tut2.redeploy"] = { en: "Your Swordsman is stuck: only the tiles directly behind the barriers lead out. Inside your Deployment Zone you can move a unit to any free tile for free. Select it, then click A.", pt: "" };
+	_t[$ "tut2.out"] = { en: "Now walk out to B. In your Deployment Zone, enemies can't attack your units. Melee units can attack out of it, but ranged units can't shoot, healers can't heal, and no unit there can be named Commander.", pt: "" };
+	_t[$ "tut2.spend"] = { en: "You have 2 Energy. Until your 5th turn you refill to your Max every turn, so Energy you don't spend is wasted. Deploy two more Tier 1 units on the glowing tiles, then end your turn.", pt: "" };
+	_t[$ "tut2.tier2"] = { en: "3 Energy: enough for Tier 2. Click the Tier 2 building, pick the Cavalier and deploy it on the glowing tile.", pt: "" };
+	_t[$ "tut2.fast"] = { en: "Cavaliers are Fast: they can move on the turn they're deployed. Move it out to C.", pt: "" };
+	_t[$ "tut2.won"] = { en: "Your army is growing. Spend your Energy every turn, and keep the tiles behind your barriers clear.", pt: "" };
 
 	//Lesson 3: Steel Meets Steel
 	_t[$ "tut3.title"] = { en: "Lesson 3: Steel Meets Steel", pt: "" };
-	_t[$ "tut3.numbers"] = { en: "Each unit shows its numbers: AV on the left is the most damage it can deal, HV on the right is its health.", pt: "" };
-	_t[$ "tut3.attackA"] = { en: "A hit rolls from the unit's Tier up to its AV. Your Swordsman is Tier 1 with AV 1, so it always deals 1. Select it and attack Goblin A.", pt: "" };
+	_t[$ "tut3.numbers"] = { en: "Your Swordsman is selected, so its stats show: AV on the left is the most damage it can deal, HV on the right is its health. Your units' stats only show while they're selected; an enemy's only show during a fight.", pt: "" };
+	_t[$ "tut3.attackA"] = { en: "A hit rolls from the unit's Tier up to its AV. Your Swordsman is Tier 1 with AV 1, so it always deals 1. Attack Goblin A.", pt: "" };
 	_t[$ "tut3.struck"] = { en: "Goblin A survived, so it struck back. When melee hits melee, a defender that lives answers with its own AV.", pt: "" };
 	_t[$ "tut3.attackB"] = { en: "Goblin B has 1 HV left. Attack it with the Pikeman.", pt: "" };
 	_t[$ "tut3.noStrike"] = { en: "No strike back: a unit killed by the attack can't answer. Finishing off hurt enemies is free.", pt: "" };
@@ -96,13 +96,12 @@ function scTextTable()
 	_t[$ "tut5.rocks"] = { en: "Rocks, mountains and water can't be crossed. Only flyers go over them; you'll meet one next lesson. End your turn.", pt: "" };
 	_t[$ "tut5.spirit"] = { en: "Your Swordsman had 1 HV, plus 1 from the Forest. The hit took its own HV to 0, so only the Forest keeps it alive: it's a Spirit of the Forest.", pt: "" };
 	_t[$ "tut5.spiritMove"] = { en: "A Spirit can move between Forest tiles but dies if it leaves them. Forest Hills count as Forest. Move it to C.", pt: "" };
-	_t[$ "tut5.finish"] = { en: "Any hit kills a Spirit, so keep it out of fights. Finish the Goblins with the others.", pt: "" };
-	_t[$ "tut5.fail"] = { en: "Your Spirit of the Forest is gone. Restart the lesson to try again.", pt: "" };
+	_t[$ "tut5.finish"] = { en: "A Spirit still fights like any unit on 1 HV; it just can't leave the Forest. Finish off the Goblins.", pt: "" };
 	_t[$ "tut5.won"] = { en: "Fight from Hills and Forest, and make the enemy come through Mud and Bog.", pt: "" };
 
 	//Lesson 6: Know Your Troops
 	_t[$ "tut6.title"] = { en: "Lesson 6: Know Your Troops", pt: "" };
-	_t[$ "tut6.traits"] = { en: "The icons beside a unit are its traits. The Guide's Terms/Traits page explains every one.", pt: "" };
+	_t[$ "tut6.traits"] = { en: "The icons beside a unit are its traits. The Guide explains what each one does.", pt: "" };
 	_t[$ "tut6.heal"] = { en: "The Monk is a Healer. Once a turn it can spend its attack to heal a hurt ally next to it (not from your Deployment Zone). Select the Monk, then click the Paladin.", pt: "" };
 	_t[$ "tut6.fast"] = { en: "The Cavalier is Fast: 2 moves a turn. It can attack after one move, but not after two. Move to A and attack the Goblin.", pt: "" };
 	_t[$ "tut6.fly"] = { en: "The Griffin is Flying. Flyers cross rocks and can even land on them, and Mud and Bog don't slow or weaken them. Fly onto B.", pt: "" };
@@ -127,7 +126,7 @@ function scTextTable()
 	_t[$ "tut8.upgrades"] = { en: "Upgrades open on your 8th turn for Tier 1, your 10th for Tier 2 and your 12th for Tier 3. Each costs the unit's Tier in Energy.", pt: "" };
 	_t[$ "tut8.buy"] = { en: "An upgrade gives a trait and +1 minimum damage, but only to the next unit of that type you deploy. Click the Tier 1 building and buy the Pikeman upgrade.", pt: "" };
 	_t[$ "tut8.deploy"] = { en: "Now deploy a Pikeman at A.", pt: "" };
-	_t[$ "tut8.double"] = { en: "It has Double Strike: two attacks a turn, and one on the turn it arrives. Melee units can attack out of your zone. Hit the Goblin.", pt: "" };
+	_t[$ "tut8.double"] = { en: "It has Double Strike: two attacks a turn, and one on the turn it's deployed. Melee units can attack out of your Deployment Zone. Hit the Goblin.", pt: "" };
 	_t[$ "tut8.commander"] = { en: "From your 13th turn you can name a Commander, for 3 Energy. It has to be out on the field. Select the Paladin, then click your base.", pt: "" };
 	_t[$ "tut8.buffs"] = { en: "Your Commander gets +2 AV and HV, and every other unit gets +1. If it dies, the others lose that +1, and any left on 1 HV die with it.", pt: "" };
 	_t[$ "tut8.ogre"] = { en: "Bring down the Ogre, but keep your Commander alive.", pt: "" };

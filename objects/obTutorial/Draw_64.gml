@@ -39,7 +39,7 @@ _ts = 0.48 * _k;
 draw_text_ext_transformed(_cx, _y1 + 50 * _k, scText(_text), -1, ((_x2 - _x1) - 24 * _k) / _ts, _ts, _ts, 0);
 
 draw_set_valign(fa_middle);
-//Lesson 9: OK, and Exit (back to the title screen)
+//Lesson 9: just OK
 if hintMode
 {
 	var _by = ((btnOk[1] + btnOk[3]) / 2 - _vy) * _k;
@@ -47,12 +47,6 @@ if hintMode
 	var _bs = (btnOk[2] - btnOk[0]) * _k / sprite_get_width(spVS);
 	draw_sprite_ext(spVS, 0, _bx, _by, _bs, _bs, 0, c_white, 1);
 	draw_text_transformed(_bx, _by - 2 * _k, scText("tut.ok"), 0.5 * _k, 0.5 * _k, 0);
-	var _r = btnHintExit;
-	var _rx1 = (_r[0] - _vx) * _k, _ry1 = (_r[1] - _vy) * _k, _rx2 = (_r[2] - _vx) * _k, _ry2 = (_r[3] - _vy) * _k;
-	draw_set_color(c_ltgray);
-	draw_rectangle(_rx1, _ry1, _rx2, _ry2, true);
-	draw_text_transformed((_rx1 + _rx2) / 2, (_ry1 + _ry2) / 2 - 2 * _k, scText("tut.exit"), 0.4 * _k, 0.4 * _k, 0);
-	draw_set_color(c_white);
 	draw_set_valign(fa_top);
 	exit;
 }
