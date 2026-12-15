@@ -1,5 +1,28 @@
 /// @desc The coach panel: lesson title, what to do, Next, Restart lesson, Skip lesson
-/// (lesson 9: the hint box with OK)
+/// (lesson 9: the hint box with OK, and its end screen)
+//Lesson 9 is over: under the result banner, a line and three buttons
+if scTutorialEndScreen()
+{
+	var _e = obGameMaster.matchEnd;
+	if _e.t < _e.delay + MATCH_END_FADE + MATCH_END_CLICK { exit; }
+	var _won = (_e.winner == "P1");
+	var _gw = display_get_gui_width(), _gh = display_get_gui_height();
+	draw_set_font(fnMenu);
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_middle);
+	draw_set_color(c_white);
+	draw_text(_gw / 2, _gh / 2 + 110, scText(_won ? "tut9.ready" : "tut9.again"));
+	var _labels = _won ? ["tut9.campaign", "tut9.vsai", "tut9.local"] : ["tut9.retry", "tut9.lessons", "tut9.menu"];
+	for (var i = 0; i < 3; i++)
+	{
+		var _r = endButtons[i];
+		var _bx = (_r[0] + _r[2]) / 2, _by = (_r[1] + _r[3]) / 2;
+		draw_sprite_ext(spVS, 0, _bx, _by, (_r[2] - _r[0]) / sprite_get_width(spVS), (_r[3] - _r[1]) / sprite_get_height(spVS), 0, c_white, 1);
+		draw_text(_bx, _by - 4, scText(_labels[i]));
+	}
+	draw_set_valign(fa_top);
+	exit;
+}
 if scMatchEnded() { exit; }
 if hintMode && hint == -1 { exit; }
 if !hintMode && step >= array_length(lesson.steps) { exit; }

@@ -250,6 +250,103 @@ function scTutorialPanelHit()
 	return point_in_rectangle(mouse_x, mouse_y, _r[0], _r[1], _r[2], _r[3]);
 }
 
+// --- progress and the end of the tutorial
+
+/// Which lessons you've finished: an array of 9 bools, kept in tutorial.json in the save
+/// folder (read once, then cached in obGameMaster.tutorialDone).
+function scTutorialProgress()
+{
+	var _gm = obGameMaster;
+	if is_array(_gm.tutorialDone) { return _gm.tutorialDone; }
+	_gm.tutorialDone = array_create(9, false);
+	if file_exists("tutorial.json")
+	{
+		var _buf = buffer_load("tutorial.json");
+		if _buf != -1
+		{
+			var _s = undefined;
+			try { _s = json_parse(buffer_read(_buf, buffer_string)); } catch (_e) { _s = undefined; }
+			buffer_delete(_buf);
+			if is_struct(_s) && variable_struct_exists(_s, "done") && is_array(_s.done)
+			{
+				for (var i = 0; i < min(9, array_length(_s.done)); i++) { _gm.tutorialDone[i] = (_s.done[i] == true); }
+			}
+		}
+	}
+	return _gm.tutorialDone;
+}
+
+/// Lesson _n is finished: remember it (tutorial.json).
+function scTutorialMarkDone(_n)
+{
+	if _n < 1 || _n > 9 { return; }
+	var _done = scTutorialProgress();
+	if _done[_n - 1] { return; }
+	_done[_n - 1] = true;
+	var _json = json_stringify({ done: _done });
+	var _buf = buffer_create(string_byte_length(_json) + 1, buffer_fixed, 1);
+	buffer_write(_buf, buffer_string, _json);
+	buffer_save(_buf, "tutorial.json");
+	buffer_delete(_buf);
+}
+
+/// True if any lesson is finished (the title's Tutorial button then offers the list).
+function scTutorialAnyDone()
+{
+	var _done = scTutorialProgress();
+	for (var i = 0; i < 9; i++) { if _done[i] { return true; } }
+	return false;
+}
+
+/// Lesson 9 has ended and its own end screen (obTutorial) takes over from "Click to
+/// continue" (see scMatchEndStep and scMatchEndDraw).
+function scTutorialEndScreen()
+{
+	return scMatchEnded() && obGameMaster.mission == "T9" && instance_exists(obTutorial) && obTutorial.hintMode;
+}
+
+/// Lesson 9's end screen buttons that leave the tutorial (Campaign, vs AI, Local Match,
+/// Lessons, Menu): restart the game for a clean slate, and have the title screen go on to
+/// _where ("campaign", "vsai", "local", "lessons" or "menu") as it opens (obTutorialButton).
+function scTutorialLeave(_where)
+{
+	var _buf = buffer_create(string_byte_length(_where) + 1, buffer_fixed, 1);
+	buffer_write(_buf, buffer_string, _where);
+	buffer_save(_buf, "tutorial_next.txt");
+	buffer_delete(_buf);
+	scRestartGame();
+}
+
+/// The title screen has opened: carry out a scTutorialLeave, if there is one waiting.
+function scTutorialArrive()
+{
+	if !file_exists("tutorial_next.txt") { return ""; }
+	var _buf = buffer_load("tutorial_next.txt");
+	file_delete("tutorial_next.txt");
+	if _buf == -1 { return ""; }
+	var _where = buffer_read(_buf, buffer_string);
+	buffer_delete(_buf);
+	switch (_where)
+	{
+		case "campaign":
+			obGameMaster.gameType = "SP";
+			scJukeboxTrack(snStartMenu);
+			scMenuUi("menu", "menu");
+			room_goto(rmStartMenuCampaign);
+			break;
+		case "vsai":
+			scAiStart();
+			break;
+		case "local":
+			obGameMaster.gameType = "MP";
+			scJukeboxTrack(snStartMenu);
+			scMenuUi("menu", "menu");
+			room_goto(rmStartMenu);
+			break;
+	}
+	return _where;
+}
+
 // --- helpers for the lesson steps
 
 /// Your first unit called _name, or noone.

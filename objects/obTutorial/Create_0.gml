@@ -72,9 +72,20 @@ advance = function()
 	if step >= array_length(lesson.steps)
 	{
 		//The victory banner, then the next lesson (none left: the title screen)
+		scTutorialMarkDone(lessonNo);
 		scMatchEnd("P1", "objective", "tutorial" + string(lessonNo + 1), 20);
 	}
 };
+
+//Lesson 9's end screen (GUI coordinates, see Draw GUI): three buttons under the banner
+var _gw = display_get_gui_width(), _gh = display_get_gui_height();
+endButtons = [];
+for (var i = 0; i < 3; i++)
+{
+	var _bx = _gw / 2 + (i - 1) * 260;
+	array_push(endButtons, [_bx - 115, _gh / 2 + 190, _bx + 115, _gh / 2 + 250]);
+}
+endMarked = false; //lesson 9's win has been saved
 
 /// True if the mouse is in a [x1, y1, x2, y2] room rectangle
 inRect = function(_r)
