@@ -84,6 +84,7 @@ function scMatchEndStep()
 	if _e.t >= _e.delay && !_e.music { scMatchEndMusic(_e); }
 	if _e.t < _e.delay + MATCH_END_FADE + MATCH_END_CLICK { return; }
 	if obGameMaster.confirmAction != "none" { return; } //the quit/restart question is up
+	if scTutorialEndScreen() { return; } //lesson 9: its own end screen's buttons (obTutorial)
 	if mouse_check_button_pressed(mb_left) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)
 	{
 		scMatchEndContinue();
@@ -161,7 +162,7 @@ function scMatchEndDraw()
 		draw_set_alpha(_a);
 		draw_text(_gw / 2, _gh / 2 + 70, _br ? "Missão cumprida!" : "Mission complete!");
 	}
-	if _e.t >= _e.delay + MATCH_END_FADE + MATCH_END_CLICK
+	if _e.t >= _e.delay + MATCH_END_FADE + MATCH_END_CLICK && !scTutorialEndScreen()
 	{
 		draw_set_alpha(0.6 + 0.4 * sin(current_time / 300));
 		draw_text(_gw / 2, _gh / 2 + 150, _br ? "Clique para continuar" : "Click to continue");

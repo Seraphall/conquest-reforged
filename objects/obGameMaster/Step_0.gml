@@ -1,5 +1,6 @@
 ///@desc Track/Set Parameters
 steam_update();
+scGuideStep(); //Guide reference pages: trait sound buttons (see scGuide)
 
 //Online: hide the cursor while this window doesn't have focus (two windows on one PC
 //would otherwise both draw it where the shared mouse is)
