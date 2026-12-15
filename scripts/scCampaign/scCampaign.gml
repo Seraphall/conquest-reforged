@@ -1223,7 +1223,8 @@ function scCampaignStep()
 		_gm.aiWait = 15;
 		return;
 	}
-	if scCampaignAct() { _gm.aiWait = 15; return; }
+	if scCampaignAct() { _gm.aiWait = 15; _gm.aiSettle = 0; _gm.aiSettleBusy = 0; return; }
+	if !scAiBoardSettled() { return; } //nothing left to do: let the board settle first
 	//A survival level: that was the last enemy turn, you held
 	var _left = scCampaignTurnsLeft();
 	if !is_undefined(_left) && _left <= 0 { scCampaignSurvived(); return; }
