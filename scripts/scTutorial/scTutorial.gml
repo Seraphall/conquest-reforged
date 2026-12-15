@@ -752,6 +752,8 @@ function scTutorialLesson6()
 		marks: [[13, 5, "A"], [15, 8, "B"]],
 		steps: [
 			{ text: "tut6.traits", next: true,
+				//Selected from the start, so its traits and stats are showing
+				enter: function() { with (scTutorialUnit("Paladin")) { scUnitSelect(); } },
 				show: function() { return [{ unit: "Paladin" }]; } },
 			{ text: "tut6.heal",
 				show: function()
@@ -768,6 +770,11 @@ function scTutorialLesson6()
 					return scTutorialAt(_c, "move", 13, 5) || (scTutorialHits(_c, 14, 5) && scTutorialUnitAt("Cavalier", 13, 5));
 				},
 				done: function() { return scTutorialDid("attack", "Cavalier"); } },
+			{ text: "tut6.fastAgain",
+				skip: function() { return scTutorialFoeAt(14, 5) != noone || !scTutorialUnitAt("Cavalier", 13, 5); },
+				show: function() { return [{ hex: [14, 5] }]; },
+				allow: function(_c) { return scTutorialAt(_c, "move", 14, 5) && scTutorialBy(_c, "Cavalier"); },
+				done: function() { return scTutorialUnitAt("Cavalier", 14, 5); } },
 			{ text: "tut6.fly",
 				show: function() { return [{ hex: [15, 8] }]; },
 				allow: function(_c) { return scTutorialAt(_c, "move", 15, 8) && scTutorialBy(_c, "Griffin"); },
