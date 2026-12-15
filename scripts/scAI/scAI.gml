@@ -35,9 +35,10 @@
 ///    base), though now and then it forgets until the end of its turn. Easy names it
 ///    at the end of its turn, after everything else.
 /// Difficulty (obGameMaster.aiLevel), see scAiSkill:
-///  - Easy plays like someone new to the game: a lot of noise in every score, little
-///    fear of your units, spends energy as soon as it has it, never buys upgrades, and
-///    forgets about some of its units each turn.
+///  - Easy plays like someone new to the game: a lot of noise in every score, wary of
+///    trading units, spends energy as soon as it has it, never buys upgrades, and
+///    forgets about a quarter of its units each turn. (Boldness is strength in this game,
+///    so Easy is the most cautious level: a decent player should almost never lose to it.)
 ///  - Normal plays like an average player: a little noise, gathers before attacking,
 ///    and pushes on once its army is clearly stronger than what it can see.
 ///  - Hard plays its best: no noise, bold, spends all its energy, pushes as soon as
@@ -143,7 +144,7 @@ function scAiNoise() { static _n = [0, 2.5, 0.6, 0]; if obGameMaster.gameType ==
 function scAiCaution()
 {
 	if obGameMaster.aiCautionNow >= 0 { return obGameMaster.aiCautionNow; } //set while scoring moves (scAiBestMove)
-	static _c = [0, 0.3, 0.4, 0.15];
+	static _c = [0, 0.85, 0.4, 0.15];
 	if obGameMaster.gameType == "SP" { return 0.4; }
 	return _c[clamp(obGameMaster.aiLevel, 1, 3)];
 }
@@ -161,7 +162,7 @@ function scAiSkill(_key)
 		doorPen: [0, 1, 1, 2],
 		push: [0, 0, 1.5, 1.2],
 		pushCaution: [1, 1, 0.5, 0.3],
-		idle: [0, 0.1, 0, 0],
+		idle: [0, 0.25, 0, 0],
 		commandEarly: [0, 0, 1, 2], //0 end of turn, 1 when a fight is on, 2 always first
 		commandForget: [0, 0, 0.2, 0], //chance per turn of naming the Commander late anyway
 	};
