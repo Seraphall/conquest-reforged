@@ -769,9 +769,10 @@ function scTutorialLesson6()
 					if !scTutorialBy(_c, "Cavalier") { return false; }
 					return scTutorialAt(_c, "move", 13, 5) || (scTutorialHits(_c, 14, 5) && scTutorialUnitAt("Cavalier", 13, 5));
 				},
-				done: function() { return scTutorialDid("attack", "Cavalier"); } },
+				//(waits for the hit to land: the Goblin dies a moment after the attack starts)
+				done: function() { return scTutorialDid("attack", "Cavalier") && scTutorialFoeAt(14, 5) == noone; } },
 			{ text: "tut6.fastAgain",
-				skip: function() { return scTutorialFoeAt(14, 5) != noone || !scTutorialUnitAt("Cavalier", 13, 5); },
+				skip: function() { return !scTutorialUnitAt("Cavalier", 13, 5); },
 				show: function() { return [{ hex: [14, 5] }]; },
 				allow: function(_c) { return scTutorialAt(_c, "move", 14, 5) && scTutorialBy(_c, "Cavalier"); },
 				done: function() { return scTutorialUnitAt("Cavalier", 14, 5); } },
