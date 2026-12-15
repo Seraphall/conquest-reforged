@@ -53,6 +53,8 @@ aiIdle = {}; //Easy bot: units it forgets about this turn (scAiContext)
 aiIdleTurn = -1;
 aiComTurn = -1; //vs AI: the turn Normal last rolled to forget naming its Commander early (scAiCommanderEarly)
 aiComForget = false;
+aiSettle = 0; //steps the board has been still while the bot waits to end its turn (scAiBoardSettled)
+aiSettleBusy = 0; //steps it has waited on something still busy
 
 //Set default game parameters
 pHealth = 10;

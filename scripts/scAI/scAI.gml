@@ -288,6 +288,8 @@ function scAiReady(_me, _needBases)
 		_gm.aiWait = 40; //a short pause before it starts
 		_gm.aiBusy = 0;
 		_gm.aiFresh = true;
+		_gm.aiSettle = 0;
+		_gm.aiSettleBusy = 0;
 	}
 	if _gm.aiWait > 0 { _gm.aiWait--; return false; }
 	var _busy = false;
@@ -330,8 +332,28 @@ function scAiStep()
 	if !scAiReady(_me, true) { return; }
 	obGameMaster.aiFresh = false;
 	var _seat = scSeat(_me);
-	if scAiAct(_me, _seat) { obGameMaster.aiWait = 15; return; }
+	if scAiAct(_me, _seat) { obGameMaster.aiWait = 15; obGameMaster.aiSettle = 0; obGameMaster.aiSettleBusy = 0; return; }
+	if !scAiBoardSettled() { return; } //nothing left to do: let the board settle first
 	scCommand({ type: "endTurn", seat: _seat });
+}
+
+/// Before the bot (or the campaign enemy) ends its turn: true once the board has been
+/// still for half a second: no unit moving, attacking, being hit or dying (until it's
+/// gone), and no Treant roots playing. Something still busy after 10 seconds is
+/// reported and settled (scAiUnstick) so the turn can't hang.
+function scAiBoardSettled()
+{
+	var _gm = obGameMaster;
+	var _busy = instance_exists(obRoots) || instance_exists(obRootsC) || instance_exists(obRootsU) || instance_exists(obRootsCU);
+	with (obAbsoluteUnit) { if dying == true || moving == true || target == true || state != "idle" { _busy = true; } }
+	if _busy
+	{
+		_gm.aiSettleBusy++;
+		if _gm.aiSettleBusy < 600 { _gm.aiSettle = 0; return false; }
+		if _gm.aiSettleBusy == 600 { scAiUnstick(); } //then stop waiting on it
+	}
+	_gm.aiSettle++;
+	return _gm.aiSettle >= 30;
 }
 
 /// What the bot knows this action: its units, the enemy units it can see, the
