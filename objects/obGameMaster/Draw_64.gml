@@ -237,19 +237,19 @@ else if room == rmMission
 			draw_text(xoff, 340, "The Undying Host");
 			draw_text(xoff, 390, "Objective: Kill Voranthos. Ryelius must survive.");
 			draw_text(xoff, 480, "The settlement holds, but the Undead keep rising from the wastes.");
-			draw_text(xoff, 520, "Our scouts have found their master: the Undead lord Voranthos, who lends his host the will to rise again.");
-			draw_text(xoff, 560, "Strike him down where he stands and his army will crumble.");
+			draw_text(xoff, 520, "Our scouts have found their master: the Undead lord Voranthos. His very presence inspires his Undead host");
+			draw_text(xoff, 560, "Strike him down where he stands and his forces will be significantly crippled.");
 			draw_text(xoff, 600, "Ryelius leads the charge. See to it he does not fall.");
 		break;
 		
 		case "H6":
 			//(Brazilian Portuguese: English until it is translated)
 			draw_text(xoff, 340, "Hold the Line");
-			draw_text(xoff, 390, "Objective: Hold out until turn 30. The town and your base share one health pool.");
-			draw_text(xoff, 480, "Ryelius has ridden ahead to face the leader of the Undead, leaving the town in your hands.");
-			draw_text(xoff, 520, "With Voranthos fallen his host has no master, and it throws everything it has left at the town.");
-			draw_text(xoff, 560, "Every blow against the town weakens your keep. Watch the flanks: some will slip around to it.");
-			draw_text(xoff, 600, "Hold until the Emperor's relief column arrives. Beware: rocks will not stop the Ghosts.");
+			draw_text(xoff, 390, "Objective: Hold out until turn 30. Protect the town from waves of Undead.");
+			draw_text(xoff, 480, "Ryelius has ridden ahead to face the leader of the Undead army, leaving the town in your hands.");
+			draw_text(xoff, 520, "With Voranthos fallen, his host has become mindless and now threaten the town.");
+			draw_text(xoff, 560, "Bolster the town's defenses and hold fast against the Undead until reinforcements arrive.");
+			draw_text(xoff, 600, "Do not allow the town to fall.");
 		break;
 	}
 	draw_set_color(c_white);
