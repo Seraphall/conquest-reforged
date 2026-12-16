@@ -114,3 +114,16 @@ function scApplyUnitStats(_key)
 		variable_instance_set(id, _names[i], _s[$ _names[i]]);
 	}
 }
+
+/// One stat of a unit from the table, e.g. scUnitStat("Pikeman", "BAV").
+/// Anything that SHOWS a unit's stats before it exists on the board (deploy selectors,
+/// faction showcases, tutorial text) reads them through here, so the table stays the
+/// only place a number is written.
+function scUnitStat(_key, _stat)
+{
+	var _table = scUnitStats();
+	var _s = _table[$ _key];
+	if (is_undefined(_s)) { show_error("scUnitStat: no unit called \"" + string(_key) + "\" in scUnitStats", true); }
+	var _v = _s[$ _stat];
+	return is_undefined(_v) ? 0 : _v;
+}
