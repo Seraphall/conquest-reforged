@@ -9,8 +9,48 @@ function scText(_key)
 	var _t = scTextTable();
 	var _e = _t[$ _key];
 	if is_undefined(_e) { return _key; }
-	if obGameMaster.lang == "brazilian" && _e.pt != "" { return _e.pt; }
-	return _e.en;
+	if obGameMaster.lang == "brazilian" && _e.pt != "" { return scTextStats(_e.pt); }
+	return scTextStats(_e.en);
+}
+
+/// Fills unit stat tokens from the unit stats table (scUnitStats), so text never
+/// goes stale after a balance change. {Pikeman.AV} = its AV, {Pikeman.HV} = its HV,
+/// {Pikeman.Tier}, {Pikeman.Moves} = its max moves. A +N or -N after the stat adds
+/// or subtracts: {Goblin.AV-1}. Write units by their key in scUnitStats.
+function scTextStats(_s)
+{
+	if string_pos("{", _s) == 0 { return _s; }
+	var _out = "";
+	var _p = string_pos("{", _s);
+	while _p > 0
+	{
+		var _end = string_pos_ext("}", _s, _p);
+		if _end == 0 { break; }
+		_out += string_copy(_s, 1, _p - 1);
+		var _tok = string_copy(_s, _p + 1, _end - _p - 1);
+		_s = string_delete(_s, 1, _end);
+		var _dot = string_pos(".", _tok);
+		if _dot == 0 { _out += "{" + _tok + "}"; _p = string_pos("{", _s); continue; }
+		var _unit = string_copy(_tok, 1, _dot - 1);
+		var _stat = string_delete(_tok, 1, _dot);
+		var _add = 0;
+		var _op = max(string_pos("+", _stat), string_pos("-", _stat));
+		if _op > 0
+		{
+			_add = real(string_delete(_stat, 1, _op));
+			if string_char_at(_stat, _op) == "-" { _add = -_add; }
+			_stat = string_copy(_stat, 1, _op - 1);
+		}
+		switch (_stat)
+		{
+			case "AV": _stat = "BAV"; break;
+			case "HV": _stat = "BHV"; break;
+			case "Moves": _stat = "maxMoves"; break;
+		}
+		_out += string(scUnitStat(_unit, _stat) + _add);
+		_p = string_pos("{", _s);
+	}
+	return _out + _s;
 }
 
 /// key: { en, pt }
@@ -41,7 +81,7 @@ function scTextTable()
 	_t[$ "tut1.enemyTurn"] = { en: "The enemy takes its turn now.", pt: "" };
 	_t[$ "tut1.moveB"] = { en: "Keep going: move your Pikeman to B, then end your turn.", pt: "" };
 	_t[$ "tut1.attack"] = { en: "Move to C. When the selection arrow is green, that means the unit can still attack. Click the enemy base to attack it.", pt: "" };
-	_t[$ "tut1.damage"] = { en: "A hit deals a random amount from the unit's Tier up to its AV. A Pikeman is Tier 1 with AV 2, so it deals 1 to 2 damage.", pt: "" };
+	_t[$ "tut1.damage"] = { en: "A hit deals a random amount from the unit's Tier up to its AV. A Pikeman is Tier {Pikeman.Tier} with AV {Pikeman.AV}, so it deals {Pikeman.Tier} to {Pikeman.AV} damage.", pt: "" };
 	_t[$ "tut1.again"] = { en: "The base still stands. End your turn, then strike it again.", pt: "" };
 	_t[$ "tut1.won"] = { en: "The enemy base has fallen. You are victorious!", pt: "" };
 
@@ -66,7 +106,7 @@ function scTextTable()
 	//Lesson 3: Steel Meets Steel
 	_t[$ "tut3.title"] = { en: "Lesson 3: Steel Meets Steel", pt: "" };
 	_t[$ "tut3.numbers"] = { en: "When a unit is selected, its stats show: AV on the left is the most damage it can deal, HV on the right is its health. An enemy unit's stats only show during a fight.", pt: "" };
-	_t[$ "tut3.attackA"] = { en: "Remember: A hit rolls from the unit's Tier up to its AV. Your Swordsman is Tier 1 with AV 1, so it always deals 1. Attack Goblin A.", pt: "" };
+	_t[$ "tut3.attackA"] = { en: "Remember: A hit rolls from the unit's Tier up to its AV. Your Swordsman is Tier {Swordsman.Tier} with AV {Swordsman.AV}, so it always deals {Swordsman.AV}. Attack Goblin A.", pt: "" };
 	_t[$ "tut3.struck"] = { en: "Goblin A survived, so it struck back. When melee attacks melee, a defender that survives will almost always attack back.", pt: "" };
 	_t[$ "tut3.attackB"] = { en: "Goblin B has 1 HV left. Kill it with the Pikeman.", pt: "" };
 	_t[$ "tut3.noStrike"] = { en: "No counterattack: a dead unit can't hit you back! Finishing off weak enemies is free.", pt: "" };
@@ -89,8 +129,8 @@ function scTextTable()
 	//Lesson 5: Lay of the Land
 	_t[$ "tut5.title"] = { en: "Lesson 5: Lay of the Land", pt: "" };
 	_t[$ "tut5.terrain"] = { en: "Terrain changes a unit's stats while it occupies that tile. Tiles A, B and C each do something different.", pt: "" };
-	_t[$ "tut5.hills"] = { en: "Hills give +1 AV. Move the Pikeman up to A and notice its AV goes from 2 to 3 and is shown in green.", pt: "" };
-	_t[$ "tut5.mud"] = { en: "That Goblin stands in Mud: -1 AV, so it hits for only 1. Attack it.", pt: "" };
+	_t[$ "tut5.hills"] = { en: "Hills give +1 AV. Move the Pikeman up to A and notice its AV goes from {Pikeman.AV} to {Pikeman.AV+1} and is shown in green.", pt: "" };
+	_t[$ "tut5.mud"] = { en: "That Goblin stands in Mud: -1 AV, so it hits for only {Goblin.AV-1}. Attack it.", pt: "" };
 	_t[$ "tut5.bog"] = { en: "Bog costs an extra move. The Cavalier is Fast, with 2 moves. Move it into B.", pt: "" };
 	_t[$ "tut5.bogMoves"] = { en: "Entering the Bog used up its second move. With no move left, the Bog would have taken one next turn instead.", pt: "" };
 	_t[$ "tut5.rocks"] = { en: "Rocks, mountains and water can't be crossed. Only flyers go over them; you'll meet one next lesson. End your turn.", pt: "" };

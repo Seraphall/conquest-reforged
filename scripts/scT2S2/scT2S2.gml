@@ -18,9 +18,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 2);
+				scDrawText(x - 50, y + 10, scUnitStat("Monk", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, scUnitStat("Monk", "BHV"));
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
 			case "Clan":
@@ -34,9 +34,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, scUnitStat("Shaman", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, scUnitStat("Shaman", "BHV"));
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
 			case "Necropolis":
@@ -50,9 +50,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 5);
+				scDrawText(x - 50, y + 10, scUnitStat("Ghost", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, scUnitStat("Ghost", "BHV"));
 				draw_sprite(spFlyingIcon, 0, x + 50, y - 20);
 				break;
 			case "Tower":
@@ -66,9 +66,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 4);
+				scDrawText(x - 50, y + 10, scUnitStat("Bladedancer", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 6);
+				scDrawText(x + 50, y + 10, scUnitStat("Bladedancer", "BHV"));
 				break;
 			case "Faeland":
 				switch (AP.enAv >= 3 && AP.T2Count < AP.T2Cap)
@@ -81,9 +81,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 5);
+				scDrawText(x - 50, y + 10, scUnitStat("Satyr", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 5);
+				scDrawText(x + 50, y + 10, scUnitStat("Satyr", "BHV"));
 				break;
 			case "Inferno":
 				switch (AP.enAv >= 3 && AP.T2Count < AP.T2Cap)
@@ -96,9 +96,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 4);
+				scDrawText(x - 50, y + 10, scUnitStat("Fiend", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 2);
+				scDrawText(x + 50, y + 10, scUnitStat("Fiend", "BHV"));
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
 			case "Mountain":
@@ -112,9 +112,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 2);
+				scDrawText(x - 50, y + 10, scUnitStat("Wizard", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, scUnitStat("Wizard", "BHV"));
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
 			case "Ziggurat":
@@ -128,9 +128,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 5);
+				scDrawText(x - 50, y + 10, scUnitStat("Stalker", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, scUnitStat("Stalker", "BHV"));
 				draw_sprite(spMoveIcon, 0, x + 50, y - 20);
 				break;
 		}
@@ -150,9 +150,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 2);
+				scDrawText(x - 50, y + 10, scUnitStat("Monk", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, scUnitStat("Monk", "BHV"));
 				draw_sprite(spArmoredIcon, 0, x + 50, y - 20);
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
@@ -167,9 +167,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, scUnitStat("Shaman", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, scUnitStat("Shaman", "BHV"));
 				draw_sprite(spHealerIconEn, 0, x + 50, y - 20);
 				break;
 			case "Necropolis":
@@ -183,9 +183,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 5);
+				scDrawText(x - 50, y + 10, scUnitStat("Ghost", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, scUnitStat("Ghost", "BHV"));
 				draw_sprite(spFlyingIcon, 0, x + 50, y - 20);
 				draw_sprite(spUndyingIcon, 0, x + 50, y - 20);
 				break;
@@ -200,9 +200,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 4);
+				scDrawText(x - 50, y + 10, scUnitStat("Bladedancer", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 6);
+				scDrawText(x + 50, y + 10, scUnitStat("Bladedancer", "BHV"));
 				draw_sprite(spDoubleStrikeIcon, 0, x + 50, y - 20);
 				break;
 			case "Faeland":
@@ -216,9 +216,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 5);
+				scDrawText(x - 50, y + 10, scUnitStat("Satyr", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 5);
+				scDrawText(x + 50, y + 10, scUnitStat("Satyr", "BHV"));
 				draw_sprite(spEnergyIcon, 0, x + 50, y - 20);
 				break;
 			case "Inferno":
@@ -232,9 +232,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 4);
+				scDrawText(x - 50, y + 10, scUnitStat("Fiend", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 2);
+				scDrawText(x + 50, y + 10, scUnitStat("Fiend", "BHV"));
 				draw_sprite(spDoubleStrikeIcon, 0, x + 50, y - 20);
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
@@ -249,9 +249,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 2);
+				scDrawText(x - 50, y + 10, scUnitStat("Wizard", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, scUnitStat("Wizard", "BHV"));
 				draw_sprite(spEnergyIcon, 0, x + 50, y - 20);
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
@@ -266,9 +266,9 @@ function scT2S2(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				scDrawText(x - 50, y + 10, 5);
+				scDrawText(x - 50, y + 10, scUnitStat("Stalker", "BAV"));
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				scDrawText(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, scUnitStat("Stalker", "BHV"));
 				draw_sprite(spMoveIcon, 0, x + 50, y - 20);
 				draw_sprite(spSlowIcon, 0, x + 65, y - 20);
 				break;
