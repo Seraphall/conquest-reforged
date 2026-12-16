@@ -992,7 +992,7 @@ function scTutorialLesson9()
 			{ text: "tut9.start",
 				when: function() { return obGameMaster.turnNumber >= 1 && obGameMaster.activePlayer == obPlayer1; } },
 			{ text: "tut9.energy",
-				when: function() { return obTutorial.wasted && scTutorialYourTurn(2) && obPlayer1.turnCount <= 4; } //(from turn 5 saving up is a real play) },
+				when: function() { return obTutorial.wasted && scTutorialYourTurn(2) && obPlayer1.turnCount <= 4; } }, //(from turn 5 saving up is a real play)
 			{ text: "tut9.attack",
 				when: function() { return scTutorialYourTurn(6) && !obTutorial.attacked; } },
 			{ text: "tut9.base",
