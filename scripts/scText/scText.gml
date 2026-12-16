@@ -177,7 +177,7 @@ function scTextTable()
 	_t[$ "gt.slow.n"] = { en: "Slow", pt: "Lento" };
 	_t[$ "gt.slow"] = { en: "Each hit takes away 1 move: one the target still has this turn, or else one from its next turn. Hits stack, and the effect lasts one turn.", pt: "" };
 	_t[$ "gt.armored.n"] = { en: "Armored", pt: "Blindado" };
-	_t[$ "gt.armored"] = { en: "2 in 3 chance to take 1 less damage from a hit. A 1-damage hit is never reduced.", pt: "2/3 de chance de reduzir o dano recebido em 1. (Mínimo de 1)" };
+	_t[$ "gt.armored"] = { en: "2/3 chance to take 1 less damage from a hit. A 1-damage hit is never reduced.", pt: "2/3 de chance de reduzir o dano recebido em 1. (Mínimo de 1)" };
 	_t[$ "gt.doublestrike.n"] = { en: "Double Strike", pt: "Golpe Duplo" };
 	_t[$ "gt.doublestrike"] = { en: "2 attacks per turn, and 1 attack on the turn it's deployed.", pt: "1 ataque ao ser implantado, 2 ataques por turno." };
 	_t[$ "gt.energize.n"] = { en: "Energize", pt: "Energizar" };
@@ -187,11 +187,11 @@ function scTextTable()
 	_t[$ "gt.recycle.n"] = { en: "Recycle", pt: "Reciclagem" };
 	_t[$ "gt.recycle"] = { en: "Gives 1 Energy back when this unit dies.", pt: "Ganhe 1 de energia quando esta unidade morrer." };
 	_t[$ "gt.undying.n"] = { en: "Undying", pt: "Imortal" };
-	_t[$ "gt.undying"] = { en: "The first time it would die, 1 in 2 chance to survive with 1 HV.", pt: "1/2 de chance de sobreviver a primeira morte com 1 de V.S." };
+	_t[$ "gt.undying"] = { en: "The first time it would die, 1/2 chance to survive with 1 HV.", pt: "1/2 de chance de sobreviver a primeira morte com 1 de V.S." };
 	_t[$ "gt.cripple.n"] = { en: "Cripple", pt: "Aleijado" };
-	_t[$ "gt.cripple"] = { en: "Each hit lowers the target's AV by 1 for good, but never below 1.", pt: "Reduz o V.A. da unidade atingida em 1. (Mínimo de 1)" };
+	_t[$ "gt.cripple"] = { en: "Each hit lowers the target's AV by 1 permanently, but never below 1.", pt: "Reduz o V.A. da unidade atingida em 1. (Mínimo de 1)" };
 	_t[$ "gt.wound.n"] = { en: "Wound", pt: "Ferido" };
-	_t[$ "gt.wound"] = { en: "Each hit lowers the target's max HV by 1 for good.", pt: "Reduz o V.S. Máximo da unidade atingida em 1." };
+	_t[$ "gt.wound"] = { en: "Each hit lowers the target's max HV by 1 permanently.", pt: "Reduz o V.S. Máximo da unidade atingida em 1." };
 	_t[$ "gt.vampirism.n"] = { en: "Vampirism", pt: "Vampirismo" };
 	_t[$ "gt.vampirism"] = { en: "1 in 2 chance to heal 2 HV when it attacks, before damage is dealt.", pt: "1/2 de chance de curar em 2 ao causar dano (antes que o dano seja calculado)." };
 	_t[$ "gt.energydrain.n"] = { en: "Energy Drain", pt: "Dreno de Energia" };
