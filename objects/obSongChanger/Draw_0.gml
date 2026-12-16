@@ -8,10 +8,10 @@ if obGameMaster.turnNumber > 0 && room != rmInfoScreen
 	switch (obGameMaster.lang)
 	{
 		case "english":
-			draw_text(x, y + 25, "Song");
+			scDrawText(x, y + 25, "Song");
 			break;
 		case "brazilian":
-			draw_text(x, y + 25, "Canção");
+			scDrawText(x, y + 25, "Canção");
 			break;
 	}
 	draw_set_valign(fa_top);

@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scDrawText",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scDrawText",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

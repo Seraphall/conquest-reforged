@@ -6,22 +6,22 @@ draw_set_color(c_black);
 switch (obGameMaster.lang)
 {
 	case "english":
-		draw_text(x + 20, y - 55, "/turn");
+		scDrawText(x + 20, y - 55, "/turn");
 		break;
 	case "brazilian":
-		draw_text(x + 20, y - 55, "/turno");
+		scDrawText(x + 20, y - 55, "/turno");
 		break;
 }
 draw_set_color(c_white);
-draw_text(x, y, string(obGameMaster.pCharge));
+scDrawText(x, y, string(obGameMaster.pCharge));
 draw_set_color(c_black);
 switch (obGameMaster.lang)
 {
 	case "english":
-		draw_text(x, y + 50, "Charge");
+		scDrawText(x, y + 50, "Charge");
 		break;
 	case "brazilian":
-	draw_text(x, y + 50, "Carga");
+	scDrawText(x, y + 50, "Carga");
 		break;
 }
 draw_set_color(c_white);

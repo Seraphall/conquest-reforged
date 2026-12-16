@@ -494,7 +494,7 @@ function scCampaignHoldBannerDraw()
 	var _txt;
 	if _gm.lang == "brazilian" { _txt = (_n == 1) ? "Resta 1 turno" : "Restam " + string(_n) + " turnos"; }
 	else { _txt = (_n == 1) ? "1 turn remaining" : string(_n) + " turns remaining"; }
-	draw_text_transformed(_gw / 2, _gh / 2, _txt, 1.6, 1.6, 0);
+	scDrawTextTransformed(_gw / 2, _gh / 2, _txt, 1.6, 1.6, 0);
 	draw_set_alpha(1);
 	draw_set_valign(fa_top);
 }

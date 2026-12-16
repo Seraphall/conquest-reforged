@@ -11,11 +11,11 @@ switch (state)
 		if room == rmTitleScreen
 		{
 			draw_sprite(spVS, 0, 640, 960);
-			draw_text(640, 955, (obGameMaster.lang == "brazilian") ? "vs IA" : "vs AI");
+			scDrawText(640, 955, (obGameMaster.lang == "brazilian") ? "vs IA" : "vs AI");
 			draw_sprite(spVS, 0, 960, 960);
-			draw_text(960, 955, scNetText("button"));
+			scDrawText(960, 955, scNetText("button"));
 			draw_sprite(spVS, 0, 1280, 960);
-			draw_text(1280, 955, scNetText("lanButton"));
+			scDrawText(1280, 955, scNetText("lanButton"));
 		}
 		break;
 	case "creating": case "hosting": case "joining": case "waiting": case "lost": case "nosteam": case "lanmenu":
@@ -27,8 +27,8 @@ switch (state)
 		var _main = (state == "lost") ? scNetText(lostWhy) : scNetText(state);
 		if state == "hosting" && transport == "lan" { _main = scNetText("lanhosting"); }
 		var _sub = (state == "lost" || state == "nosteam") ? scNetText("back") : scNetText("cancel");
-		draw_text_ext_transformed(_w / 2, _h / 2 - 30, _main, -1, 1400, 0.7, 0.7, 0);
-		draw_text_transformed(_w / 2, _h / 2 + 60, _sub, 0.5, 0.5, 0);
+		scDrawTextExtTransformed(_w / 2, _h / 2 - 30, _main, -1, 1400, 0.7, 0.7, 0);
+		scDrawTextTransformed(_w / 2, _h / 2 + 60, _sub, 0.5, 0.5, 0);
 		break;
 	case "setup":
 		if scNetHostWaitingPick()
@@ -38,13 +38,13 @@ switch (state)
 			draw_rectangle(0, 0, _w, _h, false);
 			draw_set_alpha(1);
 			draw_set_color(c_white);
-			draw_text_ext_transformed(_w / 2, _h / 2, scNetText("theirPick"), -1, 1400, 0.7, 0.7, 0);
+			scDrawTextExtTransformed(_w / 2, _h / 2, scNetText("theirPick"), -1, 1400, 0.7, 0.7, 0);
 		}
 		break;
 	case "match":
 		if obGameMaster.turnNumber > 0 && obGameMaster.activePlayer != obGameMaster.localPlayer
 		{
-			draw_text_transformed(_w / 2, 40, scNetText("theirTurn"), 0.6, 0.6, 0);
+			scDrawTextTransformed(_w / 2, 40, scNetText("theirTurn"), 0.6, 0.6, 0);
 		}
 		break;
 }

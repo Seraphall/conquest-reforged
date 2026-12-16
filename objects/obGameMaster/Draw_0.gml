@@ -9,7 +9,7 @@ if room == rmTitleScreen
 		draw_set_halign(fa_center);
 		draw_set_valign(fa_top);
 		draw_set_color(c_white);
-		draw_text(room_width / 2, 1000, scText("title.keys"));
+		scDrawText(room_width / 2, 1000, scText("title.keys"));
 	}
 }
 
@@ -19,6 +19,6 @@ if room != rmGameOver && room != rmInfoScreen
 	{
 		draw_set_valign(fa_top);
 		draw_set_font(fnAudioButtons2);
-		draw_text(950, 860, turnNumber);
+		scDrawText(950, 860, turnNumber);
 	}
 }

@@ -6,9 +6,9 @@ draw_set_halign(fa_center);
 switch (lang)
 {
 	case "english":
-		draw_text(x, y - 5, "Exit");
+		scDrawText(x, y - 5, "Exit");
 		break;
 	case "brazilian":
-		draw_text(x, y - 5, "Saída");
+		scDrawText(x, y - 5, "Saída");
 		break;
 }

@@ -59,7 +59,7 @@ function scGuideDraw(_title, _list)
 	draw_set_color(c_black);
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_top);
-	draw_text(960, 88, scText(_title)); //(level with the arrows: fnGuide text sits ~40 px below its y)
+	scDrawText(960, 88, scText(_title)); //(level with the arrows: fnGuide text sits ~40 px below its y)
 
 	//The largest text scale (1 down to 0.7) at which both columns fit
 	var _n = array_length(_list);
@@ -106,7 +106,7 @@ function scGuideDraw(_title, _list)
 		{
 			draw_sprite(_icons[k], 0, _x + 14 + k * 16 - (array_length(_icons) - 1) * 8, _y + 40 * _scale);
 		}
-		draw_text_ext_transformed(_x + _textX, _y, _lines[i], _sep, _textW / _scale, _scale, _scale, 0);
+		scDrawTextExtTransformed(_x + _textX, _y, _lines[i], _sep, _textW / _scale, _scale, _scale, 0);
 		//Play button for a trait with its own sound
 		if _e.sound != noone
 		{
@@ -149,3 +149,25 @@ function scGuideStep()
 		if point_distance(_mx, _my, _b[i][0], _b[i][1]) <= 16 { sfx(_b[i][2]); return; }
 	}
 }
+
+
+/// Audio buttons in the Guide: x of the BGM (_side -1) or SFX (_side 1) group, in the middle of
+/// the gap between the page arrow on that side and the page title. The title's width is
+/// measured, so the groups follow whichever page (and language) is showing.
+function scGuideAudioX(_side)
+{
+	var _font = draw_get_font();
+	draw_set_font(fnGuide);
+	var _half = string_width(scText(obGameMaster.info == 4 ? "guide.tiles" : "guide.terms")) / 2;
+	draw_set_font(_font);
+	if _side < 0
+	{
+		var _arrow = instance_exists(obArrowLeft) ? obArrowLeft.bbox_right : 182;
+		return round((_arrow + 960 - _half) / 2);
+	}
+	var _arrowR = instance_exists(obArrowRight) ? obArrowRight.bbox_left : 1682;
+	return round((960 + _half + _arrowR) / 2);
+}
+
+/// y of the audio buttons in the Guide: level with the page arrows and the title
+#macro GUIDE_AUDIO_Y 128

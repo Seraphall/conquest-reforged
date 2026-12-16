@@ -658,5 +658,5 @@ function scStatsDraw()
 	draw_rectangle(_w / 2 - 700, 20, _w / 2 + 700, 20 + _h, false);
 	draw_set_alpha(1);
 	draw_set_color(c_white);
-	draw_text(_w / 2, 30, obGameMaster.statsToast);
+	scDrawText(_w / 2, 30, obGameMaster.statsToast);
 }

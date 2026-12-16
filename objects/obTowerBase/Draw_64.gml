@@ -1,9 +1,9 @@
 switch (obGameMaster.lang)
 {
 	case "english":
-		draw_text(x, y - 175 , "Magikin Collective");
+		scDrawText(x, y - 175 , "Magikin Collective");
 		break;
 	case "brazilian":
-		draw_text(x, y - 175 , "Grupo de Magikins");
+		scDrawText(x, y - 175 , "Grupo de Magikins");
 		break;
 }

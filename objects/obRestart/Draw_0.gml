@@ -6,9 +6,9 @@ draw_set_halign(fa_center);
 switch (lang)
 {
 	case "english":
-		draw_text(x, y - 5, "Restart");
+		scDrawText(x, y - 5, "Restart");
 		break;
 	case "brazilian":
-		draw_text(x, y - 5, "Reiniciar");
+		scDrawText(x, y - 5, "Reiniciar");
 		break;
 }

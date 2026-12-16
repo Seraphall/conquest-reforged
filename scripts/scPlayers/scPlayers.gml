@@ -293,11 +293,11 @@ function scBaseDraw(_owner)
 		if _showTiers
 		{
 			draw_sprite(spIconBorderT1Small, 0, _tierX, y + 200);
-			draw_text(_tierX, y + 190, string(_owner.T1Count) + "/" + string(_owner.T1Cap))
+			scDrawText(_tierX, y + 190, string(_owner.T1Count) + "/" + string(_owner.T1Cap))
 			draw_sprite(spIconBorderT2Small, 0, _tierX, y + 240);
-			draw_text(_tierX, y + 230, string(_owner.T2Count) + "/" + string(_owner.T2Cap))
+			scDrawText(_tierX, y + 230, string(_owner.T2Count) + "/" + string(_owner.T2Cap))
 			draw_sprite(spIconBorderT3Small, 0, _tierX, y + 280);
-			draw_text(_tierX, y + 270, string(_owner.T3Count) + "/" + string(_owner.T3Cap))
+			scDrawText(_tierX, y + 270, string(_owner.T3Count) + "/" + string(_owner.T3Cap))
 		}
 	}
 

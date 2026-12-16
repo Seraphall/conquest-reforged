@@ -4,10 +4,10 @@ draw_set_valign(fa_middle);
 switch (obGameMaster.lang)
 {
 	case "english":
-		draw_text(x, y, "Back");
+		scDrawText(x, y, "Back");
 	break;
 		
 	case "brazilian":
-		draw_text(x, y, "Volte");
+		scDrawText(x, y, "Volte");
 	break;
 }

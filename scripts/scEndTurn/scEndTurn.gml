@@ -61,21 +61,21 @@ function scEndTurnButtonDraw(_player)
 		draw_self();
 		draw_set_font(fnAudioButtons2);
 		draw_set_valign(fa_top);
-		draw_text(x, y - 10, _player.turnCount);
+		scDrawText(x, y - 10, _player.turnCount);
 		if obGameMaster.activePlayer == _player 
 		{ 
 			switch (obGameMaster.lang)
 			{
 				case "english":
 					draw_set_font(fnAudioButtons2);
-					draw_text(x - 75, y - 10, "End");
-					draw_text(x + 75, y - 10, "Turn");
+					scDrawText(x - 75, y - 10, "End");
+					scDrawText(x + 75, y - 10, "Turn");
 				break;
 				
 				case "brazilian":
 					draw_set_font(fnAudioButtons2);
-					draw_text_transformed(x - 75, y - 10, "Encerrar", 0.75, 0.75, 0);
-					draw_text_transformed(x + 75, y - 10, "Turno", 0.75, 0.75, 0);
+					scDrawTextTransformed(x - 75, y - 10, "Encerrar", 0.75, 0.75, 0);
+					scDrawTextTransformed(x + 75, y - 10, "Turno", 0.75, 0.75, 0);
 				break;
 			}
 		}
