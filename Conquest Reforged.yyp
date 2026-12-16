@@ -871,6 +871,7 @@
     {"id":{"name":"scText","path":"scripts/scText/scText.yy",},},
     {"id":{"name":"scTileCheck","path":"scripts/scTileCheck/scTileCheck.yy",},},
     {"id":{"name":"scTileClickOwner","path":"scripts/scTileClickOwner/scTileClickOwner.yy",},},
+    {"id":{"name":"scTileSwap","path":"scripts/scTileSwap/scTileSwap.yy",},},
     {"id":{"name":"scTutorial","path":"scripts/scTutorial/scTutorial.yy",},},
     {"id":{"name":"scUnitReset","path":"scripts/scUnitReset/scUnitReset.yy",},},
     {"id":{"name":"scUnitSelect","path":"scripts/scUnitSelect/scUnitSelect.yy",},},

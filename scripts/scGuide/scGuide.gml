@@ -66,6 +66,7 @@ function scGuideDraw(_title, _list)
 	var _lines = array_create(_n, "");
 	for (var i = 0; i < _n; i++) { _lines[i] = scText(_list[i].key + ".n") + ": " + scText(_list[i].key); }
 	var _scale = 1, _split = _n, _heights = array_create(_n, 0);
+	var _best = infinity; //tallest column at the chosen split (declared here: it is used after the loop)
 	while (true)
 	{
 		var _total = 0;
@@ -75,7 +76,8 @@ function scGuideDraw(_title, _list)
 			_total += _heights[i];
 		}
 		//Split where the two columns come out most even
-		var _best = infinity, _acc = 0;
+		var _acc = 0;
+		_best = infinity;
 		for (var i = 1; i < _n; i++)
 		{
 			_acc += _heights[i - 1];

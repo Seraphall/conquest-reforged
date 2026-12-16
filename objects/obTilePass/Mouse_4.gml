@@ -1,4 +1,5 @@
 if scInputLocked() { exit; } //Handoff screen is up
+if scTileSwapLocked() { exit; } //This tile was just made by this same click
 if obGameMaster.turnNumber == 0
 {
 	if terrain == "none"
@@ -537,10 +538,12 @@ if obGameMaster.turnNumber == 0
 	}
 	else if terrain == "bog"
 	{
-		instance_change(obTileImpassC, false);
-		terrain = "none";
-		passable = "false";
-		scRandomImpass();
+		with (scTileSwap(obTileImpassC)) //(instance_change is deprecated)
+		{
+			terrain = "none";
+			passable = "false";
+			scRandomImpass();
+		}
 	}
 }
 else { scTileMoveClick(); }
