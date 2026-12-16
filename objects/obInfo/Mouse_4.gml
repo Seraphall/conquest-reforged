@@ -14,7 +14,7 @@ if toggle == true
 		if room == rmStartMenu || room == rmStartMenuCampaign
 		{
 			toggle = false;
-			obGameMaster.info++
+			obGameMaster.info = 3;
 			room_goto(rmInfoScreen);
 		}
 		else
@@ -22,7 +22,7 @@ if toggle == true
 			global.guideSnapshot = scCaptureState(); //Remember the board while the Guide is open
 			toggle = false;
 			obAudioMaster.placement = "menu";
-			obGameMaster.info++;
+			obGameMaster.info = 3;
 			room_goto(rmInfoScreen);
 		}
 	}
@@ -41,7 +41,7 @@ if toggle == true
 			if room == rmStartMenu || room == rmStartMenuCampaign
 			{
 				toggle = false;
-				obGameMaster.info++;
+				obGameMaster.info = 3;
 				room_goto(rmInfoScreen);
 			}
 			else
@@ -49,7 +49,7 @@ if toggle == true
 				global.guideSnapshot = scCaptureState(); //Remember the board while the Guide is open
 				toggle = false;
 				obAudioMaster.placement = "menu";
-				obGameMaster.info++;
+				obGameMaster.info = 3;
 				room_goto(rmInfoScreen);
 			}	
 		}

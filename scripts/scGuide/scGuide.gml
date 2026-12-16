@@ -8,7 +8,6 @@
 function scGuideTerms()
 {
 	static _e = [
-		{ key: "gt.tier", icons: [], sound: noone },
 		{ key: "gt.hv", icons: [spHealthIcon], sound: noone },
 		{ key: "gt.av", icons: [spAttackIcon], sound: noone },
 		{ key: "gt.strikeback", icons: [], sound: noone },
@@ -36,8 +35,6 @@ function scGuideTerms()
 function scGuideTiles()
 {
 	static _e = [
-		{ key: "gl.base", icons: [], sound: noone },
-		{ key: "gl.deploymentzone", icons: [], sound: noone },
 		{ key: "gl.forest", icons: [spHealthIcon], sound: noone },
 		{ key: "gl.spiritoftheforest", icons: [], sound: noone },
 		{ key: "gl.hills", icons: [spAttackIcon], sound: noone },
@@ -55,14 +52,14 @@ function scGuideTiles()
 /// note where its play buttons are for scGuideStep.
 function scGuideDraw(_title, _list)
 {
-	var _top = 300, _bottom = 1060; //(the title and the page arrows sit above 300)
+	var _top = 190, _bottom = 1060; //(the title sits between the page arrows, above 190)
 	var _cols = [100, 980], _colW = 840; //each column: icon, text, play button
 	var _textX = 40, _textW = 760, _sep = 40, _gap = 8;
 	draw_set_font(fnGuide);
 	draw_set_color(c_black);
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_top);
-	draw_text(960, 250, scText(_title));
+	draw_text(960, 88, scText(_title)); //(level with the arrows: fnGuide text sits ~40 px below its y)
 
 	//The largest text scale (1 down to 0.7) at which both columns fit
 	var _n = array_length(_list);
@@ -87,6 +84,12 @@ function scGuideDraw(_title, _list)
 		}
 		if _best <= _bottom - _top || _scale <= 0.7 { break; }
 		_scale -= 0.05;
+	}
+	//A short page spreads its entries out a little instead of bunching at the top
+	if _best < _bottom - _top
+	{
+		var _more = min(32, (_bottom - _top - _best) / max(_split, _n - _split));
+		for (var i = 0; i < _n; i++) { _heights[i] += _more; }
 	}
 
 	draw_set_halign(fa_left);

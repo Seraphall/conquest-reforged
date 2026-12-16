@@ -1,7 +1,7 @@
 /// @desc Go Back
 if room == rmInfoScreen
 {
-	if obGameMaster.info > 1 
+	if obGameMaster.info > 3 
 	{ 
 		sfx(snTurnPage, 0);
 		obGameMaster.info--; 
