@@ -6,11 +6,11 @@ draw_set_halign(fa_center);
 switch (lang)
 {
 	case "english":
-		draw_text(x, y - 5, "Campaign");
-		draw_text(x, y + 50, "BETA");
+		scDrawText(x, y - 5, "Campaign");
+		scDrawText(x, y + 50, "BETA");
 		break;
 	case "brazilian":
-		draw_text(x, y - 5, "Campanha");
-		draw_text(x, y + 50, "BETA");
+		scDrawText(x, y - 5, "Campanha");
+		scDrawText(x, y + 50, "BETA");
 		break;
 }

@@ -830,6 +830,7 @@
     {"id":{"name":"scDeploy","path":"scripts/scDeploy/scDeploy.yy",},},
     {"id":{"name":"scDeploymentName","path":"scripts/scDeploymentName/scDeploymentName.yy",},},
     {"id":{"name":"scDeploymentVisual","path":"scripts/scDeploymentVisual/scDeploymentVisual.yy",},},
+    {"id":{"name":"scDrawText","path":"scripts/scDrawText/scDrawText.yy",},},
     {"id":{"name":"scEndTurn","path":"scripts/scEndTurn/scEndTurn.yy",},},
     {"id":{"name":"scFog","path":"scripts/scFog/scFog.yy",},},
     {"id":{"name":"scGameRandom","path":"scripts/scGameRandom/scGameRandom.yy",},},

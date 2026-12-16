@@ -24,4 +24,10 @@ else if placement == "end"
 	y = 863;
 	sprite_index = spArrowUpBlack; 
 }
-
+//Guide pages: beside the page title, in the middle of the gap to the page arrow (see scGuide)
+if room == rmInfoScreen
+{
+	x = scGuideAudioX(1) - 65;
+	y = GUIDE_AUDIO_Y - 1;
+	sprite_index = spArrowUpBlack;
+}

@@ -21,9 +21,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, 3);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 5);
+				scDrawText(x + 50, y + 10, 5);
 				draw_sprite(spMoveIcon, 0, x + 50, y - 20);
 				break;
 			case "Clan":
@@ -37,9 +37,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 4);
+				scDrawText(x - 50, y + 10, 4);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, 4);
 				draw_sprite(spMoveIcon, 0, x + 50, y - 20);
 				break;
 			case "Necropolis":
@@ -53,9 +53,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, 3);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, 3);
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
 			case "Tower":
@@ -69,9 +69,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 2);
+				scDrawText(x - 50, y + 10, 2);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, 4);
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
 			case "Faeland":
@@ -85,9 +85,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 2);
+				scDrawText(x - 50, y + 10, 2);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, 4);
 				draw_sprite(spRangedIcon, 0, x + 50, y - 20);
 				break;
 			case "Inferno":
@@ -101,9 +101,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, 3);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, 3);
 				draw_sprite(spRangedIcon, 0, x + 50, y - 20);
 				break;
 			case "Mountain":
@@ -117,9 +117,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 5);
+				scDrawText(x - 50, y + 10, 5);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 5);
+				scDrawText(x + 50, y + 10, 5);
 				break;
 			case "Ziggurat":
 				switch (AP.enAv >= 3 && AP.T2Count < AP.T2Cap)
@@ -132,9 +132,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, 3);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, 3);
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
 		}
@@ -154,9 +154,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, 3);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 5);
+				scDrawText(x + 50, y + 10, 5);
 				draw_sprite(spMoveIcon, 0, x + 50, y - 20);
 				draw_sprite(spMoveIcon, 0, x + 65, y - 20);
 				break;
@@ -171,9 +171,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 4);
+				scDrawText(x - 50, y + 10, 4);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, 4);
 				draw_sprite(spDoubleStrikeIcon, 0, x + 50, y - 20);
 				draw_sprite(spMoveIcon, 0, x + 50, y - 20);
 				break;
@@ -188,9 +188,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, 3);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, 3);
 				draw_sprite(spCrippleIcon, 0, x + 50, y - 20);
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
@@ -205,9 +205,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 2);
+				scDrawText(x - 50, y + 10, 2);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, 4);
 				draw_sprite(spFlyingIcon, 0, x + 50, y - 20);
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;
@@ -222,9 +222,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 2);
+				scDrawText(x - 50, y + 10, 2);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 4);
+				scDrawText(x + 50, y + 10, 4);
 				draw_sprite(spSlowIcon, 0, x + 50, y - 20);
 				draw_sprite(spRangedIcon, 0, x + 50, y - 20);
 				break;
@@ -239,9 +239,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, 3);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, 3);
 				draw_sprite(spFrenzyIcon, 0, x + 50, y - 20);
 				draw_sprite(spRangedIcon, 0, x + 50, y - 20);
 				break;
@@ -256,9 +256,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 5);
+				scDrawText(x - 50, y + 10, 5);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 5);
+				scDrawText(x + 50, y + 10, 5);
 				draw_sprite(spDoubleStrikeIcon, 0, x + 50, y - 20);
 				break;
 			case "Ziggurat":
@@ -272,9 +272,9 @@ function scT2S1(AP){
 						break;
 				}
 				draw_sprite(spAttackIcon, 0, x - 50, y + 20);
-				draw_text(x - 50, y + 10, 3);
+				scDrawText(x - 50, y + 10, 3);
 				draw_sprite(spHealthIcon, 0, x + 50, y + 20);
-				draw_text(x + 50, y + 10, 3);
+				scDrawText(x + 50, y + 10, 3);
 				draw_sprite(spEnergyIcon, 0, x + 50, y - 20);
 				draw_sprite(spHealerIcon, 0, x + 50, y - 20);
 				break;

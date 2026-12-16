@@ -11,14 +11,14 @@ if scTutorialEndScreen()
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);
 	draw_set_color(c_white);
-	draw_text(_gw / 2, _gh / 2 + 110, scText(_won ? "tut9.ready" : "tut9.again"));
+	scDrawText(_gw / 2, _gh / 2 + 110, scText(_won ? "tut9.ready" : "tut9.again"));
 	var _labels = _won ? ["tut9.campaign", "tut9.vsai", "tut9.local"] : ["tut9.retry", "tut9.lessons", "tut9.menu"];
 	for (var i = 0; i < 3; i++)
 	{
 		var _r = endButtons[i];
 		var _bx = (_r[0] + _r[2]) / 2, _by = (_r[1] + _r[3]) / 2;
 		draw_sprite_ext(spVS, 0, _bx, _by, (_r[2] - _r[0]) / sprite_get_width(spVS), (_r[3] - _r[1]) / sprite_get_height(spVS), 0, c_white, 1);
-		draw_text(_bx, _by - 4, scText(_labels[i]));
+		scDrawText(_bx, _by - 4, scText(_labels[i]));
 	}
 	draw_set_valign(fa_top);
 	exit;
@@ -62,10 +62,10 @@ gpu_set_texfilter(true);
 draw_set_halign(fa_center);
 draw_set_valign(fa_top);
 var _ts = 0.55 * _f;
-draw_text_transformed(_cx, _y1 + 10 * _k, scText(lesson.title), _ts, _ts, 0);
+scDrawTextTransformed(_cx, _y1 + 10 * _k, scText(lesson.title), _ts, _ts, 0);
 draw_set_color(c_white);
 _ts = 0.48 * _f;
-draw_text_ext_transformed(_cx, _y1 + 50 * _k, scText(_text), -1, ((_x2 - _x1) - 24 * _k) / _ts, _ts, _ts, 0);
+scDrawTextExtTransformed(_cx, _y1 + 50 * _k, scText(_text), -1, ((_x2 - _x1) - 24 * _k) / _ts, _ts, _ts, 0);
 
 draw_set_valign(fa_middle);
 //Lesson 9: just OK
@@ -75,7 +75,7 @@ if hintMode
 	var _bx = ((btnOk[0] + btnOk[2]) / 2 - _vx) * _k;
 	var _bs = (btnOk[2] - btnOk[0]) * _k / sprite_get_width(spVS);
 	draw_sprite_ext(spVS, 0, _bx, _by, _bs, _bs, 0, c_white, 1);
-	draw_text_transformed(_bx, _by - 2 * _k, scText("tut.ok"), 0.5 * _f, 0.5 * _f, 0);
+	scDrawTextTransformed(_bx, _by - 2 * _k, scText("tut.ok"), 0.5 * _f, 0.5 * _f, 0);
 	draw_set_valign(fa_top);
 	gpu_set_texfilter(_texFilter);
 	exit;
@@ -88,7 +88,7 @@ if !failed && variable_struct_exists(_s, "next") && _s.next == true && hold == 0
 	var _bs = (btnNext[2] - btnNext[0]) * _k / sprite_get_width(spVS);
 	draw_sprite_ext(spVS, 0, _cx, _by, _bs, _bs, 0, c_white, 1);
 	var _last = (step == array_length(lesson.steps) - 1);
-	draw_text_transformed(_cx, _by - 2 * _k, scText(_last ? "tut.finish" : "tut.next"), 0.5 * _f, 0.5 * _f, 0);
+	scDrawTextTransformed(_cx, _by - 2 * _k, scText(_last ? "tut.finish" : "tut.next"), 0.5 * _f, 0.5 * _f, 0);
 }
 //Restart / Skip / Exit
 draw_set_color(c_ltgray);
@@ -98,7 +98,7 @@ for (var i = 0; i < 3; i++)
 	var _r = _small[i][0];
 	var _rx1 = (_r[0] - _vx) * _k, _ry1 = (_r[1] - _vy) * _k, _rx2 = (_r[2] - _vx) * _k, _ry2 = (_r[3] - _vy) * _k;
 	draw_rectangle(_rx1, _ry1, _rx2, _ry2, true);
-	draw_text_transformed((_rx1 + _rx2) / 2, (_ry1 + _ry2) / 2 - 2 * _k, scText(_small[i][1]), 0.36 * _f, 0.36 * _f, 0);
+	scDrawTextTransformed((_rx1 + _rx2) / 2, (_ry1 + _ry2) / 2 - 2 * _k, scText(_small[i][1]), 0.36 * _f, 0.36 * _f, 0);
 }
 draw_set_color(c_white);
 draw_set_valign(fa_top);

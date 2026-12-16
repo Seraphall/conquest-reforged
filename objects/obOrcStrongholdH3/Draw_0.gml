@@ -21,6 +21,6 @@ if visible == true
 if obPlayer1.selectedUnit != noone
 {
 	unitDist = distance_to_object(obPlayer1.selectedUnit);
-	draw_text(x, y, unitDist);
+	scDrawText(x, y, unitDist);
 }
 */

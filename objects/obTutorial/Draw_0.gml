@@ -15,7 +15,7 @@ for (var i = 0; i < array_length(_marks); i++)
 	{
 		draw_set_alpha(0.9);
 		draw_set_color(c_white);
-		draw_text_transformed(_x, _y, _m[2], 0.9, 0.9, 0);
+		scDrawTextTransformed(_x, _y, _m[2], 0.9, 0.9, 0);
 	}
 }
 

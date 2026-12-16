@@ -6,11 +6,11 @@ if obGameMaster.turnNumber == 0
 	switch (obGameMaster.lang)
 	{
 		case "english":
-			draw_text(x, y, "Start");
+			scDrawText(x, y, "Start");
 		break;
 		
 		case "brazilian":
-			draw_text(x, y, "Começar");
+			scDrawText(x, y, "Começar");
 		break;
 	}
 }

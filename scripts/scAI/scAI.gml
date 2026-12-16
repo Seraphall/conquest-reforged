@@ -106,7 +106,7 @@ function scAiDraw()
 	draw_set_valign(fa_middle);
 	draw_set_font(fnMenu);
 	draw_set_color(c_white);
-	draw_text_transformed(display_get_gui_width() / 2, 40, (obGameMaster.lang == "brazilian") ? "Vez da IA" : "AI's turn", 0.6, 0.6, 0);
+	scDrawTextTransformed(display_get_gui_width() / 2, 40, (obGameMaster.lang == "brazilian") ? "Vez da IA" : "AI's turn", 0.6, 0.6, 0);
 	draw_set_valign(fa_top);
 }
 
@@ -169,7 +169,7 @@ function scAiLevelDraw()
 	draw_set_font(fnMenu);
 	draw_set_color(c_white);
 	var _ai = (obGameMaster.lang == "brazilian") ? "IA: " : "AI: ";
-	draw_text_transformed(960, 674, _ai + scAiLevelName(_lvl), 0.7, 0.7, 0);
+	scDrawTextTransformed(960, 674, _ai + scAiLevelName(_lvl), 0.7, 0.7, 0);
 	draw_set_valign(fa_top);
 }
 

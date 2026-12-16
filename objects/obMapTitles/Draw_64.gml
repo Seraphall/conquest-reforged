@@ -8,31 +8,31 @@ if obGameMaster.lang == "english"
 	switch (room)
 	{
 		case rmAroundTheMountain:
-			draw_text(xoff, yoff, "Around the Mountain");
+			scDrawText(xoff, yoff, "Around the Mountain");
 		break;
 		
 		case rmThroughthePass:
-			draw_text(xoff, yoff, "Through the Pass");
+			scDrawText(xoff, yoff, "Through the Pass");
 		break;
 		
 		case rmBetweenHardPlaces:
-			draw_text(xoff, yoff, "Between Hard Places");
+			scDrawText(xoff, yoff, "Between Hard Places");
 		break;
 		
 		case rmTheOutback:
-			draw_text(xoff, yoff, "The Outback");
+			scDrawText(xoff, yoff, "The Outback");
 		break;
 		
 		case rmKingOfTheHill:
-			draw_text(xoff, yoff, "King of the Hill");
+			scDrawText(xoff, yoff, "King of the Hill");
 		break;
 		
 		case rmTheSwamp:
-			draw_text(xoff, yoff, "The Swamp");
+			scDrawText(xoff, yoff, "The Swamp");
 		break;
 		
 		case rmCompletelyCustom:
-			draw_text(xoff, yoff, "Completely Custom");
+			scDrawText(xoff, yoff, "Completely Custom");
 		break;
 	}
 }
@@ -41,31 +41,31 @@ else if  obGameMaster.lang == "brazilian"
 	switch (room)
 	{
 		case rmAroundTheMountain:
-			draw_text(xoff, yoff, "Entorno da Montanha");
+			scDrawText(xoff, yoff, "Entorno da Montanha");
 		break;
 		
 		case rmThroughthePass:
-			draw_text(xoff, yoff, "Através da Passagem");
+			scDrawText(xoff, yoff, "Através da Passagem");
 		break;
 		
 		case rmBetweenHardPlaces:
-			draw_text(xoff, yoff, "Entre Lugares Difíceis");
+			scDrawText(xoff, yoff, "Entre Lugares Difíceis");
 		break;
 		
 		case rmTheOutback:
-			draw_text(xoff, yoff, "Sertão");
+			scDrawText(xoff, yoff, "Sertão");
 		break;
 		
 		case rmKingOfTheHill:
-			draw_text(xoff, yoff, "Rei da Colina");
+			scDrawText(xoff, yoff, "Rei da Colina");
 		break;
 		
 		case rmTheSwamp:
-			draw_text(xoff, yoff, "O Pântano");
+			scDrawText(xoff, yoff, "O Pântano");
 		break;
 		
 		case rmCompletelyCustom:
-			draw_text(xoff, yoff, "Completamente Personalizado");
+			scDrawText(xoff, yoff, "Completamente Personalizado");
 		break;
 	}	
 }

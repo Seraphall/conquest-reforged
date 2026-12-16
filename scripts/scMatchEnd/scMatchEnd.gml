@@ -160,12 +160,12 @@ function scMatchEndDraw()
 	if _e.next != "gameover"
 	{
 		draw_set_alpha(_a);
-		draw_text(_gw / 2, _gh / 2 + 70, _br ? "Missão cumprida!" : "Mission complete!");
+		scDrawText(_gw / 2, _gh / 2 + 70, _br ? "Missão cumprida!" : "Mission complete!");
 	}
 	if _e.t >= _e.delay + MATCH_END_FADE + MATCH_END_CLICK && !scTutorialEndScreen()
 	{
 		draw_set_alpha(0.6 + 0.4 * sin(current_time / 300));
-		draw_text(_gw / 2, _gh / 2 + 150, _br ? "Clique para continuar" : "Click to continue");
+		scDrawText(_gw / 2, _gh / 2 + 150, _br ? "Clique para continuar" : "Click to continue");
 	}
 	draw_set_alpha(1);
 	draw_set_valign(fa_top); //(the game's text defaults: centred, top; see obGameMaster Draw Begin)

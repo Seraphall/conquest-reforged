@@ -89,14 +89,14 @@ function scHandoffDraw()
 	switch (obGameMaster.lang)
 	{
 		case "brazilian":
-			draw_text(_w / 2, _h / 2 - 40, _p1 ? "Vez do Atacante" : "Vez do Defensor");
+			scDrawText(_w / 2, _h / 2 - 40, _p1 ? "Vez do Atacante" : "Vez do Defensor");
 			draw_set_color(c_white);
-			draw_text_transformed(_w / 2, _h / 2 + 40, "Passe o controle e clique quando estiver pronto", 0.6, 0.6, 0);
+			scDrawTextTransformed(_w / 2, _h / 2 + 40, "Passe o controle e clique quando estiver pronto", 0.6, 0.6, 0);
 			break;
 		default:
-			draw_text(_w / 2, _h / 2 - 40, _p1 ? "Attacker's turn" : "Defender's turn");
+			scDrawText(_w / 2, _h / 2 - 40, _p1 ? "Attacker's turn" : "Defender's turn");
 			draw_set_color(c_white);
-			draw_text_transformed(_w / 2, _h / 2 + 40, "Pass the controls, then click when ready", 0.6, 0.6, 0);
+			scDrawTextTransformed(_w / 2, _h / 2 + 40, "Pass the controls, then click when ready", 0.6, 0.6, 0);
 			break;
 	}
 	draw_set_valign(fa_top);

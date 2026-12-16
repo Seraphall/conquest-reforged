@@ -33,15 +33,15 @@ if obGameMaster.turnNumber == 0
 /*if obGameMaster.activePlayer.selectedUnit != noone
 {
 	obDist = distance_to_object(obGameMaster.activePlayer.selectedUnit);
-	draw_text(x, y, obDist);
+	scDrawText(x, y, obDist);
 }*/
 
 //*DEBUG* - Check tile occupancy
 /*if occupied == true
 {
-	draw_text(x, y, "Occupied");
+	scDrawText(x, y, "Occupied");
 }
 else
 {
-	draw_text(x, y, "Unoccupied");
+	scDrawText(x, y, "Unoccupied");
 }*/

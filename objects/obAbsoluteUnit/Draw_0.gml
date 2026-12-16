@@ -5,13 +5,13 @@ if pController == obPlayer2 { image_xscale = -1; }
 draw_self();
 
 //*DEBUG* - Check terrain variable of occupied tile
-//draw_text(x, y, tileType);
+//scDrawText(x, y, tileType);
 
 //*DEBUG* - Check unit distances in relation to selected unit
 /*if obGameMaster.activePlayer.selectedUnit != noone
 {
 	obDist = distance_to_object(obGameMaster.activePlayer.selectedUnit);
-	draw_text(x, y, obDist);
+	scDrawText(x, y, obDist);
 }*/
 
 draw_set_font(fnAudioButtons2);
@@ -33,19 +33,19 @@ if selected == true
 	else { draw_sprite(spCommander, 0, x - 15, y + 35); }
 	if AV == BAV
 	{
-		if pController.command == false { draw_text(x - 15, y + 25, AV); }
+		if pController.command == false { scDrawText(x - 15, y + 25, AV); }
 		else
 		{
 			if commander == true
 			{
 				draw_set_color($32F1FF); //Gold
-				draw_text(x - 15, y + 25, AV);
+				scDrawText(x - 15, y + 25, AV);
 				draw_set_color(c_white);
 			}
 			else
 			{
 				draw_set_color($FFF765); //Blue Lite
-				draw_text(x - 15, y + 25, AV);
+				scDrawText(x - 15, y + 25, AV);
 				draw_set_color(c_white);
 			}
 		}
@@ -55,20 +55,20 @@ if selected == true
 		if commander == false
 		{
 			draw_set_color($54FF00); //Green
-			draw_text(x - 15, y + 25, AV);
+			scDrawText(x - 15, y + 25, AV);
 			draw_set_color(c_white);
 		}
 		else
 		{
 			draw_set_color($F0AE00); //Blue
-			draw_text(x - 15, y + 25, AV);
+			scDrawText(x - 15, y + 25, AV);
 			draw_set_color(c_white);
 		}
 	}
 	else if AV < BAV
 	{
 		draw_set_color($1811FF); //Red
-		draw_text(x - 15, y + 25, AV);
+		scDrawText(x - 15, y + 25, AV);
 		draw_set_color(c_white);
 	}
 
@@ -77,19 +77,19 @@ if selected == true
 	else { draw_sprite(spCommanderHealth, 0, x + 15, y + 35); }
 	if HV == BHV
 	{
-		if pController.command == false { draw_text(x + 15, y + 25, HV); }
+		if pController.command == false { scDrawText(x + 15, y + 25, HV); }
 		else
 		{
 			if commander == true
 			{
 				draw_set_color($32F1FF); //Gold
-				draw_text(x + 15, y + 25, HV);
+				scDrawText(x + 15, y + 25, HV);
 				draw_set_color(c_white);
 			}
 			else
 			{
 				draw_set_color($FFF765); //Blue Lite
-				draw_text(x + 15, y + 25, HV);
+				scDrawText(x + 15, y + 25, HV);
 				draw_set_color(c_white);
 			}
 		}
@@ -99,20 +99,20 @@ if selected == true
 		if commander == false
 		{
 			draw_set_color($54FF00); //Green
-			draw_text(x + 15, y + 25, HV);
+			scDrawText(x + 15, y + 25, HV);
 			draw_set_color(c_white);
 		}
 		else
 		{
 			draw_set_color($F0AE00); //Blue
-			draw_text(x + 15, y + 25, HV);
+			scDrawText(x + 15, y + 25, HV);
 			draw_set_color(c_white);
 		}
 	}
 	else if HV < BHV
 	{
 		draw_set_color(c_black);
-		draw_text(x + 15, y + 25, HV);
+		scDrawText(x + 15, y + 25, HV);
 		draw_set_color(c_white);
 	}
 	if armored == true { draw_sprite(spArmoredIcon, 0, x + 30, y + 5); }
@@ -137,19 +137,19 @@ else if target == true || battler == true //being attacked, or attacking (enemy 
 	else { draw_sprite(spCommander, 0, x - 15, y + 35); }
 	if AV == BAV
 	{
-		if pController.command == false { draw_text(x - 15, y + 25, AV); }
+		if pController.command == false { scDrawText(x - 15, y + 25, AV); }
 		else
 		{
 			if commander == true
 			{
 				draw_set_color($32F1FF); //Gold
-				draw_text(x - 15, y + 25, AV);
+				scDrawText(x - 15, y + 25, AV);
 				draw_set_color(c_white);
 			}
 			else
 			{
 				draw_set_color($FFF765); //Blue Lite
-				draw_text(x - 15, y + 25, AV);
+				scDrawText(x - 15, y + 25, AV);
 				draw_set_color(c_white);
 			}
 		}
@@ -159,20 +159,20 @@ else if target == true || battler == true //being attacked, or attacking (enemy 
 		if commander == false
 		{
 			draw_set_color($54FF00); //Green
-			draw_text(x - 15, y + 25, AV);
+			scDrawText(x - 15, y + 25, AV);
 			draw_set_color(c_white);
 		}
 		else
 		{
 			draw_set_color($F0AE00); //Blue
-			draw_text(x - 15, y + 25, AV);
+			scDrawText(x - 15, y + 25, AV);
 			draw_set_color(c_white);
 		}
 	}
 	else if AV < BAV
 	{
 		draw_set_color($1811FF); //Red
-		draw_text(x - 15, y + 25, AV);
+		scDrawText(x - 15, y + 25, AV);
 		draw_set_color(c_white);
 	}
 
@@ -181,19 +181,19 @@ else if target == true || battler == true //being attacked, or attacking (enemy 
 	else { draw_sprite(spCommanderHealth, 0, x + 15, y + 35); }
 	if HV == BHV
 	{
-		if pController.command == false { draw_text(x + 15, y + 25, HV); }
+		if pController.command == false { scDrawText(x + 15, y + 25, HV); }
 		else
 		{
 			if commander == true
 			{
 				draw_set_color($32F1FF); //Gold
-				draw_text(x + 15, y + 25, HV);
+				scDrawText(x + 15, y + 25, HV);
 				draw_set_color(c_white);
 			}
 			else
 			{
 				draw_set_color($FFF765); //Blue Lite
-				draw_text(x + 15, y + 25, HV);
+				scDrawText(x + 15, y + 25, HV);
 				draw_set_color(c_white);
 			}
 		}
@@ -203,20 +203,20 @@ else if target == true || battler == true //being attacked, or attacking (enemy 
 		if commander == false
 		{
 			draw_set_color($54FF00); //Green
-			draw_text(x + 15, y + 25, HV);
+			scDrawText(x + 15, y + 25, HV);
 			draw_set_color(c_white);
 		}
 		else
 		{
 			draw_set_color($F0AE00); //Blue
-			draw_text(x + 15, y + 25, HV);
+			scDrawText(x + 15, y + 25, HV);
 			draw_set_color(c_white);
 		}
 	}
 	else if HV < BHV
 	{
 		draw_set_color(c_black);
-		draw_text(x + 15, y + 25, HV);
+		scDrawText(x + 15, y + 25, HV);
 		draw_set_color(c_white);
 	}
 	//Draw Special

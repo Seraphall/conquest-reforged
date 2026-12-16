@@ -9,10 +9,10 @@ if toggle == true
 		switch (obGameMaster.lang)
 		{
 			case "english":
-				draw_text(x, y + 60, "Guide")
+				scDrawText(x, y + 60, "Guide")
 				break;
 			case "brazilian":
-				draw_text(x, y + 60, "Guia")
+				scDrawText(x, y + 60, "Guia")
 				break;
 		}
 		draw_set_valign(fa_top);
@@ -24,10 +24,10 @@ if toggle == true
 		switch (obGameMaster.lang)
 		{
 			case "english":
-				draw_text(x, y + 27, "Guide");
+				scDrawText(x, y + 27, "Guide");
 				break;
 			case "brazilian":
-				draw_text(x, y + 27, "Guia");
+				scDrawText(x, y + 27, "Guia");
 				break;
 		}
 		draw_set_valign(fa_top);	
