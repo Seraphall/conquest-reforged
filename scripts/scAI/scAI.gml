@@ -133,16 +133,20 @@ function scAiLevelName(_lvl)
 }
 
 /// The difficulty button on the vs AI faction select (rmStartMenu), between
-/// "Attacker: Choose your Faction" and the Random button. Only while you pick.
+/// the Guide button (960,335) and "Attacker: Choose your Faction". Only while you pick.
 function scAiLevelShown()
 {
 	return room == rmStartMenu && scAiActive() && obGameMaster.activePlayer == obPlayer1;
 }
 
+/// Centre of the difficulty button: halfway between the Guide label and the Attacker line.
+#macro AI_LEVEL_X 960
+#macro AI_LEVEL_Y 482
+
 /// The difficulty button: left, top, right, bottom (spDifficulty is 256x64, centred).
 function scAiLevelRect()
 {
-	return [960 - 128, 680 - 32, 960 + 128, 680 + 32];
+	return [AI_LEVEL_X - 128, AI_LEVEL_Y - 32, AI_LEVEL_X + 128, AI_LEVEL_Y + 32];
 }
 
 /// Click the difficulty button: the left arrow steps down, anywhere else steps up
@@ -163,13 +167,13 @@ function scAiLevelDraw()
 {
 	if !scAiLevelShown() { exit; }
 	var _lvl = clamp(obGameMaster.aiLevel, 1, 3);
-	draw_sprite(spDifficulty, _lvl - 1, 960, 680);
+	draw_sprite(spDifficulty, _lvl - 1, AI_LEVEL_X, AI_LEVEL_Y);
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);
 	draw_set_font(fnMenu);
 	draw_set_color(c_white);
 	var _ai = (obGameMaster.lang == "brazilian") ? "IA: " : "AI: ";
-	scDrawTextTransformed(960, 674, _ai + scAiLevelName(_lvl), 0.7, 0.7, 0);
+	scDrawTextTransformed(AI_LEVEL_X, AI_LEVEL_Y - 6, _ai + scAiLevelName(_lvl), 0.7, 0.7, 0);
 	draw_set_valign(fa_top);
 }
 
