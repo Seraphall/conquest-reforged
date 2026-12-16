@@ -257,7 +257,7 @@ function scBaseStep(_owner)
 	if HV <= 0 && dead == false
 	{
 		dead = true;
-		obEndMaster.winner = (_owner == obPlayer2) ? "P1" : "P2";
+		var _winner = (_owner == obPlayer2) ? "P1" : "P2"; //(scMatchEnd tells obEndMaster, which a tutorial battle may not have)
 		var _winnerBase = (_owner == obPlayer2) ? obPlayer1Base : obPlayer2Base;
 		if instance_exists(_winnerBase)
 		{
@@ -266,7 +266,7 @@ function scBaseStep(_owner)
 				scAchieve("NEAR_DEATH_EXPERIENCE", (_owner == obPlayer2) ? obPlayer1 : obPlayer2);
 			}
 		}
-		scMatchEnd(obEndMaster.winner, "base"); //last blow plays out, banner, then the game over screen
+		scMatchEnd(_winner, "base"); //last blow plays out, banner, then the game over screen
 	}
 }
 
