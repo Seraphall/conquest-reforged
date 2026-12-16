@@ -155,6 +155,7 @@ function scTextTable()
 	_t[$ "tut9.spirit"] = { en: "One of your units is a Spirit of the Forest: keep it on Forest tiles.", pt: "" };
 
 	//Guide: Terms/Traits and Tile Types pages (see scGuide). pt "" = not translated yet
+	_t[$ "title.keys"] = { en: "([R]: Restart game)            ([E]: Exit game)", pt: "([R]: Reiniciar o jogo)            ([E]: Sair do jogo)" };
 	_t[$ "guide.terms"] = { en: "Terms/Traits", pt: "Termos/Características" };
 	_t[$ "guide.tiles"] = { en: "Tile Types", pt: "Tipos de Piso" };
 	_t[$ "gt.hv.n"] = { en: "HV", pt: "V.S." };
