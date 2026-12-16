@@ -14,7 +14,7 @@ hintMode = variable_struct_exists(lesson, "hints");
 hint = -1; //the hint on screen, or -1
 hintSeen = [];
 if hintMode { hintSeen = array_create(array_length(lesson.hints), false); }
-wasted = false; //you ended one of your first 5 turns with Energy left
+wasted = false; //you ended one of your first 4 turns with Energy left
 attacked = false; //you have attacked something
 
 //The coach panel, in room coordinates (the level's coach: [x1, y1, x2, y2], else the
@@ -50,7 +50,7 @@ onCommand = function(_cmd)
 	var _u = variable_struct_exists(_cmd, "unit") ? scUnitByUid(_cmd.unit) : noone;
 	array_push(did, { type: _cmd.type, name: (_u != noone) ? _u.name : "" });
 	if _cmd.type == "attack" || _cmd.type == "baseAttack" { attacked = true; }
-	if _cmd.type == "endTurn" && obPlayer1.enAv > 0 && obPlayer1.turnCount <= 5 { wasted = true; }
+	if _cmd.type == "endTurn" && obPlayer1.enAv > 0 && obPlayer1.turnCount <= 4 { wasted = true; }
 	if hintMode || step >= array_length(lesson.steps) { return; }
 	var _s = lesson.steps[step];
 	if variable_struct_exists(_s, "onCmd") { _s.onCmd(_cmd); }
