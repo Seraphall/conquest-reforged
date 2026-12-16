@@ -1235,6 +1235,7 @@
     {"id":{"name":"spDefenderVictory","path":"sprites/spDefenderVictory/spDefenderVictory.yy",},},
     {"id":{"name":"spDefenderVictoryBrazil","path":"sprites/spDefenderVictoryBrazil/spDefenderVictoryBrazil.yy",},},
     {"id":{"name":"spDestination","path":"sprites/spDestination/spDestination.yy",},},
+    {"id":{"name":"spDifficulty","path":"sprites/spDifficulty/spDifficulty.yy",},},
     {"id":{"name":"spDirt","path":"sprites/spDirt/spDirt.yy",},},
     {"id":{"name":"spDirt2","path":"sprites/spDirt2/spDirt2.yy",},},
     {"id":{"name":"spDirtIcon","path":"sprites/spDirtIcon/spDirtIcon.yy",},},

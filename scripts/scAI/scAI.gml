@@ -132,10 +132,45 @@ function scAiLevelName(_lvl)
 	return "Normal";
 }
 
-/// The title screen's difficulty switch under the vs AI button.
+/// The difficulty button on the vs AI faction select (rmStartMenu), between
+/// "Attacker: Choose your Faction" and the Random button. Only while you pick.
+function scAiLevelShown()
+{
+	return room == rmStartMenu && scAiActive() && obGameMaster.activePlayer == obPlayer1;
+}
+
+/// The difficulty button: left, top, right, bottom (spDifficulty is 256x64, centred).
 function scAiLevelRect()
 {
-	return [640 - 96, 1030 - 22, 640 + 96, 1030 + 22];
+	return [960 - 128, 680 - 32, 960 + 128, 680 + 32];
+}
+
+/// Click the difficulty button: the left arrow steps down, anywhere else steps up
+/// (both wrap around). Called from obGameMaster Step.
+function scAiLevelClick()
+{
+	if !scAiLevelShown() || !mouse_check_button_pressed(mb_left) { exit; }
+	var _r = scAiLevelRect();
+	if !point_in_rectangle(mouse_x, mouse_y, _r[0], _r[1], _r[2], _r[3]) { exit; }
+	sfx(snSelect);
+	var _gm = obGameMaster;
+	if mouse_x < _r[0] + 64 { _gm.aiLevel = ((_gm.aiLevel + 1) mod 3) + 1; }
+	else { _gm.aiLevel = (_gm.aiLevel mod 3) + 1; }
+}
+
+/// Draw the difficulty button (obGameMaster Draw GUI): frame 0 Easy, 1 Normal, 2 Hard.
+function scAiLevelDraw()
+{
+	if !scAiLevelShown() { exit; }
+	var _lvl = clamp(obGameMaster.aiLevel, 1, 3);
+	draw_sprite(spDifficulty, _lvl - 1, 960, 680);
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_middle);
+	draw_set_font(fnMenu);
+	draw_set_color(c_white);
+	var _ai = (obGameMaster.lang == "brazilian") ? "IA: " : "AI: ";
+	draw_text_transformed(960, 674, _ai + scAiLevelName(_lvl), 0.7, 0.7, 0);
+	draw_set_valign(fa_top);
 }
 
 /// Score noise and how much the bot fears losing units, by difficulty.

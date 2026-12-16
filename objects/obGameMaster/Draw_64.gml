@@ -40,6 +40,8 @@ if room == rmStartMenu
 	}
 }
 
+scAiLevelDraw(); //vs AI: the difficulty button
+
 if room == rmStartMenuCampaign
 {
 	draw_set_halign(fa_center);
