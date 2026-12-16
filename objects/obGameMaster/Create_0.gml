@@ -49,7 +49,7 @@ tutorialDone = undefined; //finished lessons, read from tutorial.json when first
 holdBanner = 0; //survival levels: frames left of the "N turns remaining" banner (scCampaignHoldBanner)
 holdBannerTurns = 0;
 campBacklog = []; //campaign "backlog" levels: spawns still waiting for room (scCampaignSpawn) //campaign: enemy turns played this level (spawn cycle, see scCampaign)
-aiLevel = 2; //difficulty: 1 Easy, 2 Normal, 3 Hard (title screen, under vs AI)
+aiLevel = 2; //difficulty: 1 Easy, 2 Normal, 3 Hard (vs AI faction select, scAiLevelClick)
 aiCautionNow = -1; //bot caution while it scores moves (scAiBestMove); -1 = its level's usual
 aiIdle = {}; //Easy bot: units it forgets about this turn (scAiContext)
 aiIdleTurn = -1;
