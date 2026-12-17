@@ -12,8 +12,8 @@ switch (state)
 		{
 			draw_sprite(spVS, 0, 640, 960);
 			scDrawText(640, 955, (obGameMaster.lang == "brazilian") ? "vs IA" : "vs AI");
-			draw_sprite(spVS, 0, 960, 960);
-			scDrawText(960, 955, scNetText("button"));
+			draw_sprite(spVS, 0, 800, 864);
+			scDrawText(800, 859, scNetText("button")); //where Hot Seat used to be (Hot Seat is at 960,960)
 			draw_sprite(spVS, 0, 1280, 960);
 			scDrawText(1280, 955, scNetText("lanButton"));
 		}
