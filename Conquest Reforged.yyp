@@ -820,6 +820,7 @@
     {"id":{"name":"scAttack","path":"scripts/scAttack/scAttack.yy",},},
     {"id":{"name":"scBaseAttack","path":"scripts/scBaseAttack/scBaseAttack.yy",},},
     {"id":{"name":"scCampaign","path":"scripts/scCampaign/scCampaign.yy",},},
+    {"id":{"name":"scCampaignFactions","path":"scripts/scCampaignFactions/scCampaignFactions.yy",},},
     {"id":{"name":"scCommands","path":"scripts/scCommands/scCommands.yy",},},
     {"id":{"name":"scDeploy","path":"scripts/scDeploy/scDeploy.yy",},},
     {"id":{"name":"scDeploymentName","path":"scripts/scDeploymentName/scDeploymentName.yy",},},
