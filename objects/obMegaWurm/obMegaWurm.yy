@@ -10,8 +10,8 @@
   "name":"obMegaWurm",
   "overriddenProperties":[],
   "parent":{
-    "name":"Units",
-    "path":"folders/Objects/Factions/Ziggurat/Units.yy",
+    "name":"LevelH4",
+    "path":"folders/Objects/Campaign/Humans/LevelH4.yy",
   },
   "parentObjectId":{
     "name":"obZigguratUnit",

@@ -31,8 +31,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spEmpireBase",
-    "path":"sprites/spEmpireBase/spEmpireBase.yy",
+    "name":"spTown",
+    "path":"sprites/spTown/spTown.yy",
   },
   "spriteMaskId":null,
   "visible":true,
