@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scCampaignFactions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scCampaignFactions",
+  "parent":{
+    "name":"Scripts",
+    "path":"folders/Scripts.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

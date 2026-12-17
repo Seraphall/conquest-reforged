@@ -1,3 +1,4 @@
+scCampaignComingSoonDraw("Empire"); //campaign select: greyed + Coming Soon until opened
 switch (obGameMaster.lang)
 {
 	case "english":
