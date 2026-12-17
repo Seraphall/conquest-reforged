@@ -98,18 +98,6 @@ function scAiAfterLoad()
 	obGameMaster.aiTurn = -1;
 }
 
-/// "AI's turn" banner (obGameMaster Draw GUI).
-function scAiDraw()
-{
-	if !scAiActive() || obGameMaster.turnNumber < 1 || obGameMaster.activePlayer != obGameMaster.aiPlayer { return; }
-	draw_set_halign(fa_center);
-	draw_set_valign(fa_middle);
-	draw_set_font(fnMenu);
-	draw_set_color(c_white);
-	scDrawTextTransformed(display_get_gui_width() / 2, 40, (obGameMaster.lang == "brazilian") ? "Vez da IA" : "AI's turn", 0.6, 0.6, 0);
-	draw_set_valign(fa_top);
-}
-
 /// Run a command unless it was already tried this turn. True if it was applied.
 function scAiTry(_cmd)
 {
