@@ -332,8 +332,8 @@ function scMatchStartClick()
 /// The title screen's Online (Steam) and LAN buttons: left, top, right, bottom.
 function scNetButtonRect(_lan = false)
 {
-	var _x = _lan ? 1280 : 960; //(vs AI is at 640, see scAiButtonRect)
-	return [_x - 96, 960 - 32, _x + 96, 960 + 32];
+	if !_lan { return [800 - 96, 864 - 32, 800 + 96, 864 + 32]; } //Online: top row, left of Campaign
+	return [1280 - 96, 960 - 32, 1280 + 96, 960 + 32]; //(vs AI is at 640,960, Hot Seat at 960,960)
 }
 
 /// Text for the online status screen.

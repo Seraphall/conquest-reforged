@@ -2,7 +2,7 @@ if room == rmTitleScreen
 {
 	draw_sprite(spConquestLogo, 0, (room_width / 2), (room_height / 2) - 100);
 	draw_sprite(spReforgedLogo, 0, (room_width / 2) - 10, (room_height / 2));	
-	//Key hints (were on the Guide's old Welcome page), under the Online button
+	//Key hints (were on the Guide's old Welcome page), under the Hot Seat button
 	if !instance_exists(obNet) || obNet.state == "off"
 	{
 		draw_set_font(fnGuide);
