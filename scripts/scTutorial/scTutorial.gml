@@ -280,10 +280,13 @@ function scTutorialProgress()
 function scTutorialMarkDone(_n)
 {
 	if _n < 1 || _n > 9 { return; }
-	var _done = scTutorialProgress();
-	if _done[_n - 1] { return; }
-	_done[_n - 1] = true;
-	var _json = json_stringify({ done: _done });
+	scTutorialProgress(); //(loads the cache)
+	var _gm = obGameMaster;
+	if _gm.tutorialDone[_n - 1] { return; }
+	//Write into the cache itself: with copy on write on, setting an entry of an array
+	//this function got back from another would only change a copy
+	_gm.tutorialDone[_n - 1] = true;
+	var _json = json_stringify({ done: _gm.tutorialDone });
 	var _buf = buffer_create(string_byte_length(_json) + 1, buffer_fixed, 1);
 	buffer_write(_buf, buffer_string, _json);
 	buffer_save(_buf, "tutorial.json");
