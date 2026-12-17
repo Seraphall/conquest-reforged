@@ -12,7 +12,8 @@
 function scTileSwap(_obj)
 {
 	var _rng = variable_global_exists("gameRandomState") ? global.gameRandomState : undefined;
-	var _new = instance_create_layer(x, y, layer, _obj);
+	//Tiles made by code (map select) have no layer (layer = -1): use depth for those
+	var _new = layer_exists(layer) ? instance_create_layer(x, y, layer, _obj) : instance_create_depth(x, y, depth, _obj);
 	if (!is_undefined(_rng)) { global.gameRandomState = _rng; }
 
 	//Variables (terrain, passable, occupied, facing...) as they were on this tile
