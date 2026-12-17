@@ -157,7 +157,7 @@ function scMatchEndDraw()
 	draw_set_halign(fa_center);
 	draw_set_valign(fa_middle);
 	draw_set_font(fnMenu);
-	if _e.next != "gameover"
+	if _e.next != "gameover" || obGameMaster.resultDefender //a campaign objective, or a survival level held (H6 goes to the game over screen until H7 exists)
 	{
 		draw_set_alpha(_a);
 		scDrawText(_gw / 2, _gh / 2 + 70, _br ? "Missão cumprida!" : "Mission complete!");
