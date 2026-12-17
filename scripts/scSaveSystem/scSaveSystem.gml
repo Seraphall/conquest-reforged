@@ -232,10 +232,11 @@ function scRestoreState(_state)
 		if (variable_struct_exists(_byId, _key) && !variable_struct_exists(_kept, _key))
 		{
 			var _existing = _byId[$ _key];
-			if (instance_exists(_existing) && !_existing.persistent)
+			//Only reuse it if it's still the same object (e.g. a custom tile changed type):
+			//otherwise a new one is made below and Pass 3 removes the old one
+			if (instance_exists(_existing) && !_existing.persistent && _existing.object_index == _obj)
 			{
 				_inst = _existing;
-				if (_inst.object_index != _obj) { with (_inst) { instance_change(_obj, false); } }
 			}
 		}
 		if (_inst == noone) { _inst = instance_create_depth(_r.x, _r.y, _r.depth, _obj); }
