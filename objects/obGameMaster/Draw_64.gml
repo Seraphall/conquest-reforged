@@ -237,18 +237,18 @@ else if room == rmMission
 			scDrawText(xoff, 340, "The Undying Host");
 			scDrawText(xoff, 390, "Objective: Kill Voranthos. Ryelius must survive.");
 			scDrawText(xoff, 480, "The settlement holds, but the Undead keep rising from the wastes.");
-			scDrawText(xoff, 520, "Our scouts have found their master: the Undead lord Voranthos. His very presence inspires his Undead host");
-			scDrawText(xoff, 560, "Strike him down where he stands and his forces will be significantly crippled.");
+			scDrawText(xoff, 520, "Our scouts have found their master: the Undead lord Voranthos. His very presence inspires his undying host.");
+			scDrawText(xoff, 560, "He has taken up a defensive position, slay him and his forces will be significantly crippled.");
 			scDrawText(xoff, 600, "Ryelius leads the charge. See to it he does not fall.");
 		break;
 		
 		case "H6":
 			//(Brazilian Portuguese: English until it is translated)
 			scDrawText(xoff, 340, "Hold the Line");
-			scDrawText(xoff, 390, "Objective: Hold out until turn 30. Protect the town from waves of Undead.");
-			scDrawText(xoff, 480, "Ryelius has ridden ahead to face the leader of the Undead army, leaving the town in your hands.");
-			scDrawText(xoff, 520, "With Voranthos fallen, his host has become mindless and now threaten the town.");
-			scDrawText(xoff, 560, "Bolster the town's defenses and hold fast against the Undead until reinforcements arrive.");
+			scDrawText(xoff, 390, "Objective: Protect the town from the Undead for 30 turns.");
+			scDrawText(xoff, 480, "Ryelius has ridden ahead to face the leader of the Undead army.");
+			scDrawText(xoff, 520, "With Voranthos fallen, his host is weakened but still a threat.");
+			scDrawText(xoff, 560, "Bolster your defenses and hold fast against the Undead.");
 			scDrawText(xoff, 600, "Do not allow the town to fall.");
 		break;
 	}
