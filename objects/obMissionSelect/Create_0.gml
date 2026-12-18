@@ -2,6 +2,6 @@
 //Reached missions are lit and can be picked; the rest are dimmed and locked.
 //The list comes from scCampaignMissions, progress from scCampaignReached.
 missions = scCampaignMissions(obPlayer1.faction);
-panel = [600, 150, 1320, 820];
-rowTop = 250;
-rowH = 56;
+panel = [600, 270, 1320, 870]; //below the music and SFX controls (menu placement: y 72 and 203)
+rowTop = 360;
+rowH = 52;
