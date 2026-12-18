@@ -185,6 +185,15 @@ function scTextTable()
 	_t[$ "tut9.menu"] = { en: "Menu", pt: "" };
 	_t[$ "tut.pick"] = { en: "Lessons", pt: "" };
 	_t[$ "tut.back"] = { en: "Back", pt: "" };
+	//Campaign mission select (rmMissionSelect): one line per mission, as on its briefing
+	_t[$ "missions.pick"] = { en: "Missions", pt: "" };
+	_t[$ "missions.back"] = { en: "Back", pt: "Voltar" };
+	_t[$ "mission.H1"] = { en: "Orcs in the Hills", pt: "Ogros nas Colinas" };
+	_t[$ "mission.H2"] = { en: "Taking Initiative", pt: "Tomando a Iniciativa" };
+	_t[$ "mission.H3"] = { en: "The Heart of the Issue", pt: "A Origem do Problema" };
+	_t[$ "mission.H4"] = { en: "Treacherous Territory", pt: "Território Traiçoeiro" };
+	_t[$ "mission.H5"] = { en: "The Undying Host", pt: "" };
+	_t[$ "mission.H6"] = { en: "Hold the Line", pt: "" };
 	_t[$ "tut9.title"] = { en: "Lesson 9: Trial by Fire", pt: "" };
 	_t[$ "tut9.start"] = { en: "A real match now, against the Easy bot. Win it your way; I'll only speak up when it helps.", pt: "" };
 	_t[$ "tut9.energy"] = { en: "Until your 5th turn you refill to your Max every turn, so Energy left over is wasted. Spend every point.", pt: "" };
