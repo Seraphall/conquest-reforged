@@ -1,4 +1,4 @@
-/// @desc Back to Faction Select
+/// @desc Back to Faction Select (from the mission select, rmMissionSelect)
 sfx(snButtonClick);
 obPlayer1.faction = "none";
 obPlayer2.faction = "none";

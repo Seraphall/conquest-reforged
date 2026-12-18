@@ -1,6 +1,6 @@
 /// @desc
 //Campaign: nothing sets roomType on the way into a briefing or a level, so follow the room
-if room == rmMission { roomType = "briefing"; }
+if room == rmMission || room == rmMissionSelect { roomType = "briefing"; }
 else if room == rmLevelH1 || room == rmLevelH2 || room == rmLevelH3 || room == rmLevelH4 || room == rmLevelH5 || room == rmLevelH6 || room == rmLevelTemplate || scTutorialRoom() { roomType = "game"; }
 
 if roomType = "menu"
