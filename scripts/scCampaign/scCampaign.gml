@@ -327,7 +327,9 @@ function scCampaignLevel()
 			spawns: scCampaignH8Spawns(),
 			//Pit Brutes answer a threat to Gorg: when one of your units is within radius
 			//hexes of him, he drops all of them (up to max) at once in front of himself
-			bodyguards: { leader: obGorg, unit: "Pit Brute", radius: 3, max: 2 },
+			//They belong on the two hexes in front of him; dropped anywhere else, they
+			//walk there (once it's free) before they hold
+			bodyguards: { leader: obGorg, unit: "Pit Brute", radius: 3, max: 2, posts: [[17, 6], [17, 7]] },
 			commanderTurn: 1 //(scCommanderTurn) name a Commander from the first turn
 		};
 		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
@@ -563,8 +565,9 @@ function scCampaignH8Spawns()
 /// H8: a level's bodyguards ({ leader, unit, radius, max }). At the start of the enemy
 /// turn, if one of your units is within radius hexes of the leader and fewer than max
 /// bodyguards stand, the leader drops all the missing ones at once on the free hexes
-/// in front of him (the west side, facing you; then the free hexes nearest that unit),
-/// and they hold there.
+/// in front of him (his posts, else the west side facing you; then the free hexes
+/// nearest that unit), and they hold there. One that lands off a post walks to a free
+/// post first (aiPost, scCampaignToPost).
 function scCampaignBodyguards(_l)
 {
 	if !variable_struct_exists(_l, "bodyguards") { return; }
@@ -586,6 +589,16 @@ function scCampaignBodyguards(_l)
 	var _obj = asset_get_index("ob" + string_replace_all(_bg.unit, " ", ""));
 	if _obj == -1 { return; }
 	var _lc = scHexCol(_lead.x), _lr = scHexRow(_lead.x, _lead.y);
+	var _posts = variable_struct_exists(_bg, "posts") ? _bg.posts : [];
+	//Posts already claimed by a standing bodyguard
+	var _claimed = [];
+	with (obAbsoluteUnit)
+	{
+		if pController != obPlayer2 || dying == true || !variable_instance_exists(id, "aiBodyguard") || aiBodyguard != true { continue; }
+		var _pc = scHexCol(x), _pr = scHexRow(x, y);
+		if variable_instance_exists(id, "aiPost") && is_array(aiPost) { _pc = aiPost[0]; _pr = aiPost[1]; }
+		array_push(_claimed, string(_pc) + "," + string(_pr));
+	}
 	var _used = [];
 	repeat (_bg.max - _n)
 	{
@@ -596,9 +609,13 @@ function scCampaignBodyguards(_l)
 			{
 				var _t = scHexTileAt(c, r);
 				if _t == noone || _t.occupied == true || _t.occupier != noone || array_contains(_used, _t) { continue; }
+				//(a unit spawned this same step isn't on its tile's occupied flag yet)
+				if position_meeting(_t.x, _t.y, obAbsoluteUnit) { continue; }
 				if scHexDistance(_t, _lead) != 1 { continue; }
 				if variable_instance_exists(_t, "passable") && _t.passable != true && _t.passable != "true" { continue; }
-				var _s = ((c < _lc) ? 0 : 100) + scHexDistance(_t, _threat); //in front of him first
+				var _isPost = false;
+				for (var p = 0; p < array_length(_posts); p++) { if _posts[p][0] == c && _posts[p][1] == r { _isPost = true; } }
+				var _s = (_isPost ? 0 : ((c < _lc) ? 100 : 200)) + scHexDistance(_t, _threat); //his posts, then in front of him
 				if _s < _bestS { _bestS = _s; _best = _t; }
 			}
 		}
@@ -607,8 +624,40 @@ function scCampaignBodyguards(_l)
 		var _u = instance_create_depth(_best.x, _best.y, 0, _obj);
 		scCampaignAdopt(_u, "hold", "");
 		_u.aiBodyguard = true;
+		_u.aiPost = undefined;
+		var _bc = scHexCol(_best.x), _br = scHexRow(_best.x, _best.y);
+		var _key = string(_bc) + "," + string(_br);
+		var _onPost = false;
+		for (var p = 0; p < array_length(_posts); p++) { if _posts[p][0] == _bc && _posts[p][1] == _br { _onPost = true; } }
+		if _onPost { array_push(_claimed, _key); }
+		else
+		{
+			//Off a post: claim a free one to walk to
+			for (var p = 0; p < array_length(_posts); p++)
+			{
+				var _pk = string(_posts[p][0]) + "," + string(_posts[p][1]);
+				if array_contains(_claimed, _pk) { continue; }
+				_u.aiPost = _posts[p];
+				array_push(_claimed, _pk);
+				break;
+			}
+		}
 		_u.visible = false; //until the fog update says otherwise
 	}
+}
+
+/// A bodyguard dropped off its post walks there, one hex at a time, once the post is
+/// free (it waits where it is while something stands on it), then holds. True if it moved.
+function scCampaignToPost(_ctx, _u)
+{
+	if !variable_instance_exists(_u, "aiPost") || !is_array(_u.aiPost) { return false; }
+	var _c = scHexCol(_u.x), _r = scHexRow(_u.x, _u.y);
+	if _c == _u.aiPost[0] && _r == _u.aiPost[1] { _u.aiPost = undefined; _u.aiHome = [_c, _r]; return false; } //there
+	if _u.moves < 1 || _u.moving == true { return false; }
+	var _t = scHexTileAt(_u.aiPost[0], _u.aiPost[1]);
+	if _t == noone || _t.occupied == true || _t.occupier != noone { return false; }
+	var _step = scCampaignStepTo(_u, _u.aiPost[0], _u.aiPost[1], _ctx.map);
+	return is_array(_step) && scAiTry({ type: "move", seat: 1, unit: _u.uid, col: _step[0], row: _step[1] });
 }
 
 /// Survival levels: enemy turns still to come before you win (undefined elsewhere).
@@ -1510,6 +1559,7 @@ function scCampaignAct()
 		if !variable_instance_exists(_u, "aiBehaviour") || _u.tile == "D" { continue; }
 		if !variable_instance_exists(_u, "aiHome") { _u.aiHome = [scHexCol(_u.x), scHexRow(_u.x, _u.y)]; } //older saves
 		if _u.aiBehaviour == "sortie" && scCampaignSortie(_ctx, _u) { return true; }
+		if _u.aiBehaviour == "hold" && scCampaignToPost(_ctx, _u) { return true; } //H8: a Pit Brute off its post
 		if _u.aiBehaviour == "leash" && scCampaignLeash(_ctx, _l, _u) { return true; }
 		if _u.aiBehaviour == "support" && scCampaignSupport(_ctx, _u) { return true; }
 		if _u.aiBehaviour == "raid" && scCampaignRaid(_ctx, _u) { return true; }
