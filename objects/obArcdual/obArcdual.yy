@@ -36,8 +36,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spVampireIdle",
-    "path":"sprites/spVampireIdle/spVampireIdle.yy",
+    "name":"spArcdualIdle",
+    "path":"sprites/spArcdualIdle/spArcdualIdle.yy",
   },
   "spriteMaskId":null,
   "visible":true,
