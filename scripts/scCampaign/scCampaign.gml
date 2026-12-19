@@ -16,6 +16,11 @@
 ///      "leash": hit anything within leashRadius of its post (or of its watch hex,
 ///               within its own radius), then go back to its post; a badly hurt
 ///               one steps back to a healer
+///      "sortie": hold its post (H7's Vigil Knight on Arcdual's choke), but step
+///               out to hit a foe within 2 hexes of it and come straight back in
+///               the same turn (it needs its 2nd move to get back; with only one
+///               it goes out only for a likely kill, or when no foe could walk
+///               onto the post before it returns)
 ///      "ambush": sit still (in the fog) until one of your units comes within its
 ///               radius (2), then strike and hunt
 ///      "idle":  never move or attack (it still strikes back): tutorial lessons
@@ -292,7 +297,7 @@ function scCampaignLevel()
 				{ at: [16, 5], behaviour: "leash", radius: 3 },
 				{ at: [16, 8], behaviour: "leash", radius: 3 },
 				{ at: [17, 6], behaviour: "leash", radius: 3 },
-				{ at: [18, 8], behaviour: "hold" }, //Vigil Knight: never leaves the choke
+				{ at: [18, 8], behaviour: "sortie" }, //Vigil Knight: holds the choke, strikes out and back
 				{ at: [19, 8], behaviour: "support", stay: true, tend: 1 }, //Necromonger: holds the other one and heals
 				{ at: [19, 9], behaviour: "hold" } //Arcdual never leaves his corner
 			],
@@ -1170,6 +1175,56 @@ function scCampaignLeash(_ctx, _l, _u)
 	return scCampaignStepOnce(_u, _home[0], _home[1], _ctx.map);
 }
 
+/// "sortie": out of its post, hit something worth hitting, back in (see the list at
+/// the top). One action per call: the attack itself is scAiBestAttack's, which runs
+/// first each time. True if it moved.
+function scCampaignSortie(_ctx, _u)
+{
+	if _u.moves < 1 || _u.moving == true { return false; }
+	var _home = _u.aiHome;
+	var _c0 = scHexCol(_u.x), _r0 = scHexRow(_u.x, _u.y);
+	if _c0 != _home[0] || _r0 != _home[1]
+	{
+		//Out: back to the post (its attack is spent, or there was nothing left to hit)
+		var _step = scCampaignStepTo(_u, _home[0], _home[1], _ctx.map);
+		return is_array(_step) && scAiTry({ type: "move", seat: 1, unit: _u.uid, col: _step[0], row: _step[1] });
+	}
+	if _u.attacks < 1 || scCampaignEngaged(_ctx, _u) { return false; } //something is next to it: scAiBestAttack hits it from the post
+	var _back = (_u.moves >= 2); //can it make it back this turn?
+	var _safe = _back;
+	if !_back
+	{
+		//One move only (slowed): safe to go if no foe could walk onto the post before it returns
+		_safe = true;
+		for (var i = 0; i < array_length(_ctx.foes); i++)
+		{
+			var _f = _ctx.foes[i];
+			if _f.ranged != true && scHexDistance(_f, _u) <= _f.maxMoves { _safe = false; break; }
+		}
+	}
+	var _bestTile = noone, _bestS = 0.25; //(scAiBestAttack's bar)
+	var _adj = scAiNeighbours(_c0, _r0, _ctx.map);
+	for (var a = 0; a < array_length(_adj); a++)
+	{
+		var _t = _adj[a];
+		if _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
+		if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+		for (var j = 0; j < array_length(_ctx.targets); j++)
+		{
+			var _f = _ctx.targets[j];
+			if scHexDistanceXY(_t.x, _t.y, _f.x, _f.y) > 1 { continue; }
+			var _kill = scAiKillChance(_u, _f, _f.HV);
+			if !_safe && _kill < 0.5 { continue; } //the post would be open to a foe: only for a likely kill
+			var _s = scAiAttackScore(_u, _f);
+			if _f == _ctx.prioritySeen { _s += 3; } //Ryelius first
+			if _t.terrain == "hills" || _t.terrain == "forhills" { _s += 0.2; } //strike from the high ground
+			if _s > _bestS { _bestS = _s; _bestTile = _t; }
+		}
+	}
+	if _bestTile == noone { return false; }
+	return scAiTry({ type: "move", seat: 1, unit: _u.uid, col: scHexCol(_bestTile.x), row: scHexRow(_bestTile.x, _bestTile.y) });
+}
+
 /// "support": stay one hex behind the push (next to the most hurt friend, else the
 /// friend furthest forward), on the side away from the foe; else go home.
 function scCampaignSupport(_ctx, _u)
@@ -1330,6 +1385,7 @@ function scCampaignAct()
 		var _u = _ctx.mine[i];
 		if !variable_instance_exists(_u, "aiBehaviour") || _u.tile == "D" { continue; }
 		if !variable_instance_exists(_u, "aiHome") { _u.aiHome = [scHexCol(_u.x), scHexRow(_u.x, _u.y)]; } //older saves
+		if _u.aiBehaviour == "sortie" && scCampaignSortie(_ctx, _u) { return true; }
 		if _u.aiBehaviour == "leash" && scCampaignLeash(_ctx, _l, _u) { return true; }
 		if _u.aiBehaviour == "support" && scCampaignSupport(_ctx, _u) { return true; }
 		if _u.aiBehaviour == "raid" && scCampaignRaid(_ctx, _u) { return true; }

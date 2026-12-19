@@ -95,7 +95,7 @@ function scUnitStats()
 		_t[$ "Revenant"] = { name : "Revenant", Tier : 2, cost : 2, moves : 0, maxMoves : 1, BAV : 5, AV : 5, BHV : 5, HV : 5, MHV : 5, ranged : false, flying : false, healer : false, wound : true };
 		_t[$ "Ghoul"] = { name : "Ghoul", Tier : 2, cost : 2, moves : 0, maxMoves : 1, BAV : 4, AV : 4, BHV : 7, HV : 7, MHV : 7, ranged : false, flying : false, healer : false, slow : true };
 		_t[$ "Necromonger"] = { name : "Necromonger", Tier : 2, cost : 2, moves : 0, maxMoves : 1, BAV : 3, AV : 3, BHV : 5, HV : 5, MHV : 5, ranged : false, flying : false, healer : true, cripple : true };
-		_t[$ "Vigil Knight"] = { name : "Vigil Knight", Tier : 3, cost : 3, moves : 0, maxMoves : 1, BAV : 6, AV : 6, BHV : 9, HV : 9, MHV : 9, ranged : false, flying : false, healer : false, armored : true };
+		_t[$ "Vigil Knight"] = { name : "Vigil Knight", Tier : 3, cost : 3, moves : 1, maxMoves : 2, BAV : 6, AV : 6, BHV : 8, HV : 8, MHV : 8, ranged : false, flying : false, healer : false, armored : true };
 		_t[$ "Banshee"] = { name : "Banshee", Tier : 2, cost : 2, moves : 0, maxMoves : 1, BAV : 4, AV : 4, BHV : 5, HV : 5, MHV : 5, ranged : false, flying : true, healer : false, cripple : true };
 
 		global.unitStats = _t;
