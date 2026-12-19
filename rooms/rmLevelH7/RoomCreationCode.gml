@@ -109,3 +109,16 @@ switch (backNum)
 		layer_background_sprite(back_id, spBackground26);
 	break;
 }
+//H7: a fixed squad led by Ryelius, with no base and no deploying, so no energy,
+//upgrades or Commander purchase (Ryelius is a commander unit himself)
+obGameMaster.tileTheme = "grass";
+obGameMaster.commanderOn = false;
+obGameMaster.upgradesOn = false;
+obGameMaster.pCharge = 0;
+obGameMaster.pEnergy = 0;
+obPlayer1.enMa = 0;
+obPlayer1.enAv = 0;
+obPlayer1.enTo = 0;
+with obJukebox { scPlayerTheme(obPlayer1); }
+obPlayer2.faction = "Necropolis";
+with obJukebox { scPlayerTheme(obPlayer2); }
