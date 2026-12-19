@@ -261,6 +261,14 @@ function scCampaignLevel()
 				[]
 			]
 		};
+		//H7, Elite Task Force: a fixed squad led by Ryelius (no base, no deploying)
+		//goes after the leader of the Undead army. Placeholder until the map, squad
+		//and enemies are settled: units placed in the room become enemy guards.
+		_levels[$ "rmLevelH7"] = {
+			paths: {},
+			units: [],
+			priority: "Ryelius"
+		};
 		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
 		//Undying, but his leaderless host throws everything at the town in the middle
 		//of the map. The town shares your base's health: two fronts, one pool.
@@ -502,11 +510,13 @@ function scCampaignHoldBannerDraw()
 /// The player held out to the end of a survival level.
 function scCampaignSurvived()
 {
+	var _next = "gameover";
 	switch (room)
 	{
-		case rmLevelH6: obGameMaster.mission = "H7"; break;
+		case rmLevelH6: _next = "H7"; break; //on to H7's briefing
 	}
-	scMatchEnd("P1", "objective", "gameover"); //(H7 isn't built yet: the game over screen for now)
+	if _next != "gameover" { obGameMaster.mission = _next; }
+	scMatchEnd("P1", "objective", _next);
 }
 
 /// Debug: W wins the level on the player's turn where there is no objective building

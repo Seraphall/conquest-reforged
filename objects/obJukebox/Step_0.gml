@@ -9,7 +9,7 @@ if obGameMaster.gameType == "SP"
 {
 	var _track = currentTrack;
 	if room == rmMission || room == rmMissionSelect { _track = snMapSelect; }
-	else if room == rmLevelH1 || room == rmLevelH2 || room == rmLevelH3 || room == rmLevelH4 || room == rmLevelH5 || room == rmLevelH6 || room == rmLevelTemplate || scTutorialRoom()
+	else if room == rmLevelH1 || room == rmLevelH2 || room == rmLevelH3 || room == rmLevelH4 || room == rmLevelH5 || room == rmLevelH6 || room == rmLevelH7 || room == rmLevelTemplate || scTutorialRoom()
 	{
 		if is_undefined(p1theme) { scPlayerTheme(obPlayer1); }
 		p2theme = p1theme; //One theme for the whole mission, so turn changes don't fade it out

@@ -69,10 +69,9 @@ if suddenDeath == true
 	{
 		suddenTrig = true;
 		sfx(snSuddenDeath, 0);
-		obPlayer1Base.HV = 1;
-		obPlayer1Base.MHV = 1;
-		obPlayer2Base.HV = 1;
-		obPlayer2Base.MHV = 1;
+		//(a VS setting that stays on into the campaign, where a level may have no base: H7)
+		with (obPlayer1Base) { HV = 1; MHV = 1; }
+		with (obPlayer2Base) { HV = 1; MHV = 1; }
 	}
 }
 		
