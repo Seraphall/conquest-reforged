@@ -35,6 +35,7 @@
     {"$GMFolder":"","%Name":"Turn Limit","folderPath":"folders/Objects/Buttons/Options/Turn Limit.yy","name":"Turn Limit","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Campaign","folderPath":"folders/Objects/Campaign.yy","name":"Campaign","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Humans","folderPath":"folders/Objects/Campaign/Humans.yy","name":"Humans","resourceType":"GMFolder","resourceVersion":"2.0",},
+    {"$GMFolder":"","%Name":"LevelH8","folderPath":"folders/Objects/Campaign/Humans/LevelH8.yy","name":"LevelH8","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"Heroes","folderPath":"folders/Objects/Campaign/Humans/Heroes.yy","name":"Heroes","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"LevelH1","folderPath":"folders/Objects/Campaign/Humans/LevelH1.yy","name":"LevelH1","resourceType":"GMFolder","resourceVersion":"2.0",},
     {"$GMFolder":"","%Name":"LevelH2","folderPath":"folders/Objects/Campaign/Humans/LevelH2.yy","name":"LevelH2","resourceType":"GMFolder","resourceVersion":"2.0",},
@@ -800,6 +801,7 @@
     {"id":{"name":"rmLevelH5","path":"rooms/rmLevelH5/rmLevelH5.yy",},},
     {"id":{"name":"rmLevelH6","path":"rooms/rmLevelH6/rmLevelH6.yy",},},
     {"id":{"name":"rmLevelH7","path":"rooms/rmLevelH7/rmLevelH7.yy",},},
+    {"id":{"name":"rmLevelH8","path":"rooms/rmLevelH8/rmLevelH8.yy",},},
     {"id":{"name":"rmLevelTemplate","path":"rooms/rmLevelTemplate/rmLevelTemplate.yy",},},
     {"id":{"name":"rmMission","path":"rooms/rmMission/rmMission.yy",},},
     {"id":{"name":"rmMissionSelect","path":"rooms/rmMissionSelect/rmMissionSelect.yy",},},
@@ -2769,6 +2771,7 @@
     {"roomId":{"name":"rmZigguratShowcase","path":"rooms/rmZigguratShowcase/rmZigguratShowcase.yy",},},
     {"roomId":{"name":"rmLevelTemplate","path":"rooms/rmLevelTemplate/rmLevelTemplate.yy",},},
     {"roomId":{"name":"rmLevelH7","path":"rooms/rmLevelH7/rmLevelH7.yy",},},
+    {"roomId":{"name":"rmLevelH8","path":"rooms/rmLevelH8/rmLevelH8.yy",},},
   ],
   "templateType":null,
   "TextureGroups":[

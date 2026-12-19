@@ -34,8 +34,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spScorched",
-    "path":"sprites/spScorched/spScorched.yy",
+    "name":"spScorched2",
+    "path":"sprites/spScorched2/spScorched2.yy",
   },
   "spriteMaskId":null,
   "visible":true,
