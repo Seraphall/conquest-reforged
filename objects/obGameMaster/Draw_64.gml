@@ -255,11 +255,11 @@ else if room == rmMission
 		case "H7":
 			//(Brazilian Portuguese: English until it is translated. Draft text.)
 			scDrawText(xoff, 340, "Elite Task Force");
-			scDrawText(xoff, 390, "Objective: Defeat the leader of the Undead army. Ryelius must survive.");
+			scDrawText(xoff, 390, "Objective: Kill Arcdual, leader of the Undead army. Ryelius must survive.");
 			scDrawText(xoff, 480, "Your task force has caught up with Ryelius at the edge of the Undead lands.");
 			scDrawText(xoff, 520, "Together you will strike at the leader of the Undead army.");
 			scDrawText(xoff, 560, "There are no reinforcements out here. Every soldier counts.");
-			scDrawText(xoff, 600, "Destroy the Undead leader. See to it Ryelius does not fall.");
+			scDrawText(xoff, 600, "Arcdual must fall. See to it Ryelius does not.");
 		break;
 	}
 	draw_set_color(c_white);
