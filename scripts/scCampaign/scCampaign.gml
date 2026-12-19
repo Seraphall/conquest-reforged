@@ -680,17 +680,17 @@ function scCampaignDebugWin()
 	if !scCampaignActive() || scMatchEnded() || obGameMaster.activePlayer != obPlayer1 { return; }
 	if room == rmLevelH5
 	{
-		with (obVoranthos) { undying = false; BHV = 0; HV = 0; } //he falls (HV is rebuilt from BHV each step)
+		with (obVoranthos) { undying = false; BHV = -1; HV = 0; } //he falls (HV is rebuilt from BHV each step, +1 on forest)
 		obGameMaster.mission = "H6";
 		scMatchEnd("P1", "objective", "H6", 30); //same as his Destroy event; the second call is ignored
 	}
 	else if room == rmLevelH7
 	{
-		with (obArcdual) { undying = false; BHV = 0; HV = 0; } //he falls; his Destroy event ends the level
+		with (obArcdual) { undying = false; BHV = -1; HV = 0; } //he falls (-1: his forest corner adds 1 HV); his Destroy event ends the level
 	}
 	else if room == rmLevelH8
 	{
-		with (obGorg) { undying = false; BHV = 0; HV = 0; } //he falls; his Destroy event ends the level
+		with (obGorg) { undying = false; BHV = -1; HV = 0; } //he falls (-1 in case he stands on forest); his Destroy event ends the level
 	}
 	else if !is_undefined(scCampaignTurnsLeft()) { scCampaignSurvived(); }
 }
