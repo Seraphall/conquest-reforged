@@ -607,6 +607,7 @@
     {"id":{"name":"obPlayer2T1","path":"objects/obPlayer2T1/obPlayer2T1.yy",},},
     {"id":{"name":"obPlayer2T2","path":"objects/obPlayer2T2/obPlayer2T2.yy",},},
     {"id":{"name":"obPlayer2T3","path":"objects/obPlayer2T3/obPlayer2T3.yy",},},
+    {"id":{"name":"obProjectile","path":"objects/obProjectile/obProjectile.yy",},},
     {"id":{"name":"obRaider","path":"objects/obRaider/obRaider.yy",},},
     {"id":{"name":"obRemap","path":"objects/obRemap/obRemap.yy",},},
     {"id":{"name":"obRestart","path":"objects/obRestart/obRestart.yy",},},

@@ -57,6 +57,7 @@ function scBaseAttack(unit){
 		{
 			sfx(snBaseHit, 0);
 			scAchieve("SHOT_THROUGH_THE_BASE", unit.pController);
+			scProjectile(unit, id); //only a picture: the base takes the damage now, as before
 			unit.attacks -= 1;
 			unit.moves -= 1;
 			unit.image_index = 0;
