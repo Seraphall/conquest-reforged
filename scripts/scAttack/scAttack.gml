@@ -182,7 +182,7 @@ function scProjectileKind(_name)
 		case "Boltman":
 			return { spr : spBolt, release : 8, arc : 0 };
 		case "Gremlin":
-			return { spr : spBullet, release : 6, arc : 0 };
+			return { spr : spBullet, release : 10, arc : 0 };
 		case "Gog":
 			return { spr : spFireball, release : 12, arc : 16 };
 		case "Spider":
