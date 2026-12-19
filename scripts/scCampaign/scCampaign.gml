@@ -32,6 +32,9 @@
 ///    (it only heals friends within n hexes of its post) and
 ///    huntOnSight: true (turns "hunt" as soon as the priority unit is seen).
 ///  - priority: a unit name (Ryelius) every enemy hits first and hunters go for.
+///  - bodyguards: { leader, unit, radius, max }: when one of your units comes within
+///    radius hexes of the leader, a unit appears next to it and holds (H8's Pit Brutes).
+///  - commanderTurn: the first turn you can name a Commander (25 if not set).
 ///  - siegeHex/siegeRadius: while one of your units is that close to the hex, new
 ///    ground spawns defend it ("leash" on the hex) instead of doing their job.
 ///      "support": a healer that follows the push one hex behind and heals
@@ -305,12 +308,26 @@ function scCampaignLevel()
 		};
 		//H8, The Scorched Front: you have a base, energy, upgrades and a Commander from
 		//turn 1. Kill Gorg, the Demon Horde's Commander, on his hill at (18, 6) to win.
-		//Placeholder until the waves (columns 17 to 19) and custom demons are settled.
+		//Two Fiends beside him heal him; every 2nd enemy turn a wave of demons arrives
+		//in columns 17 to 19 and marches on your base at (10, 6); come within 3 hexes
+		//of Gorg and Pit Brutes appear at his side (scCampaignBodyguards).
 		_levels[$ "rmLevelH8"] = {
-			paths: {},
+			//Paths end next to your base (at 10, 6)
+			paths: {
+				north: [[16, 5], [15, 5], [14, 5], [13, 5], [12, 5], [11, 6]],
+				middle: [[16, 6], [15, 6], [14, 6], [13, 6], [12, 6], [11, 6]],
+				south: [[16, 7], [15, 8], [14, 7], [13, 7], [12, 7], [11, 7]]
+			},
+			foes: [["Fiend", 19, 6], ["Fiend", 19, 7]],
 			units: [
-				{ at: [18, 6], behaviour: "hold" } //Gorg never leaves his hill
+				{ at: [18, 6], behaviour: "hold" }, //Gorg never leaves his hill
+				{ at: [19, 6], behaviour: "support", stay: true, tend: 1 }, //Fiend: stays by Gorg and heals
+				{ at: [19, 7], behaviour: "support", stay: true, tend: 1 } //Fiend
 			],
+			spawns: scCampaignH8Spawns(),
+			//Pit Brutes answer a threat to Gorg: when one of your units is within radius
+			//hexes of him, one appears next to him (on the side of the threat), up to max
+			bodyguards: { leader: obGorg, unit: "Pit Brute", radius: 3, max: 2 },
 			commanderTurn: 1 //(scCommanderTurn) name a Commander from the first turn
 		};
 		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
@@ -501,6 +518,91 @@ function scCampaignH6Spawns()
 		array_push(_out, _turn);
 	}
 	return _out;
+}
+
+/// H8's waves: one every 2nd enemy turn (from the 2nd), on the free hexes of columns
+/// 17 to 19 (the front column first). Each wave is a plain T1 demon and an upgraded
+/// one, marching on your base, led by a custom demon (Fury, Cerberus, Magog,
+/// Cinderwing, Sin Eater in turn); every 4th wave the Infernal Warden leads instead.
+function scCampaignH8Spawns()
+{
+	static _hexes = [[17, 5], [17, 6], [17, 7], [17, 8], [18, 5], [18, 7], [18, 4], [18, 8], [19, 5], [19, 8]];
+	var _t1 = ["Imp", "Minion", "Darkhound"];
+	var _lead = [["Fury", "hunt"], ["Cerberus", "hunt"], ["Magog", ["north", "middle", "south"]],
+		["Cinderwing", ["raid:north", "raid:south"]], ["Sin Eater", "support"]];
+	var _lanes = ["north", "middle", "south"];
+	var _out = [];
+	for (var w = 1; w <= 20; w++) //20 waves (40 enemy turns), then it starts over
+	{
+		var _wave = [
+			[_t1[w mod 3], _lanes],
+			[_t1[(w - 1) mod 3], _lanes, "up"],
+			(w mod 4 == 0) ? ["Infernal Warden", "middle"] : _lead[(w - 1) mod 5]
+		];
+		var _turn = [];
+		for (var e = 0; e < array_length(_wave); e++)
+		{
+			var _g = _wave[e];
+			var _start = (e * 3) mod array_length(_hexes); //each unit starts its search further along
+			var _opts = [];
+			for (var i = 0; i < array_length(_hexes); i++)
+			{
+				var _h = _hexes[(i + _start) mod array_length(_hexes)];
+				var _o = [_g[0], _h[0], _h[1], _g[1]];
+				if array_length(_g) > 2 { array_push(_o, _g[2]); }
+				array_push(_opts, _o);
+			}
+			array_push(_turn, _opts);
+		}
+		array_push(_out, []); //the quiet turn
+		array_push(_out, _turn);
+	}
+	return _out;
+}
+
+/// H8: a level's bodyguards ({ leader, unit, radius, max }). At the start of the enemy
+/// turn, if one of your units is within radius hexes of the leader and fewer than max
+/// bodyguards stand, one appears on a free hex next to the leader, the one nearest
+/// that unit, and holds there.
+function scCampaignBodyguards(_l)
+{
+	if !variable_struct_exists(_l, "bodyguards") { return; }
+	var _bg = _l.bodyguards;
+	if !instance_exists(_bg.leader) { return; }
+	var _lead = instance_find(_bg.leader, 0);
+	if _lead.dying == true { return; }
+	var _n = 0;
+	with (obAbsoluteUnit) { if pController == obPlayer2 && dying == false && variable_instance_exists(id, "aiBodyguard") && aiBodyguard == true { _n++; } }
+	if _n >= _bg.max { return; }
+	var _threat = noone, _td = 999;
+	with (obAbsoluteUnit)
+	{
+		if pController != obPlayer1 || dying == true { continue; }
+		var _d = scHexDistance(id, _lead);
+		if _d <= _bg.radius && _d < _td { _td = _d; _threat = id; }
+	}
+	if _threat == noone { return; }
+	var _lc = scHexCol(_lead.x), _lr = scHexRow(_lead.x, _lead.y);
+	var _best = noone, _bestD = 999;
+	for (var c = _lc - 1; c <= _lc + 1; c++)
+	{
+		for (var r = _lr - 1; r <= _lr + 1; r++)
+		{
+			var _t = scHexTileAt(c, r);
+			if _t == noone || _t.occupied == true || _t.occupier != noone { continue; }
+			if scHexDistance(_t, _lead) != 1 { continue; }
+			if variable_instance_exists(_t, "passable") && _t.passable != true && _t.passable != "true" { continue; }
+			var _d = scHexDistance(_t, _threat);
+			if _d < _bestD { _bestD = _d; _best = _t; }
+		}
+	}
+	if _best == noone { return; }
+	var _obj = asset_get_index("ob" + string_replace_all(_bg.unit, " ", ""));
+	if _obj == -1 { return; }
+	var _u = instance_create_depth(_best.x, _best.y, 0, _obj);
+	scCampaignAdopt(_u, "hold", "");
+	_u.aiBodyguard = true;
+	_u.visible = false; //until the fog update says otherwise
 }
 
 /// Survival levels: enemy turns still to come before you win (undefined elsewhere).
@@ -908,14 +1010,15 @@ function scCampaignSpawn(_l)
 function scCampaignUpgrade(_u)
 {
 	static _ability = { Skeleton: "recycle", Zombie: "undying", Ghost: "undying", Necromancer: "cripple", Darkrider: "cripple",
-		Archer: "armored", Swordsman: "armored", Monk: "armored", Paladin: "healer" }; //(Empire: H7's squad)
+		Archer: "armored", Swordsman: "armored", Monk: "armored", Paladin: "healer", //(Empire: H7's squad)
+		Imp: "frenzy", Minion: "armored", Darkhound: "wound", Gog: "frenzy", Daemon: "frenzy", Ifrit: "wound" }; //(Demon Horde: H8)
 	_u.upTrig = true;
 	var _a = _ability[$ _u.name];
 	if !is_undefined(_a) { variable_instance_set(_u, _a, true); }
 	//The upgrades that aren't a plain flag (as in each unit's Step)
 	switch (_u.name)
 	{
-		case "Pikeman": _u.doubleStrike = true; break; //(the caller hands out the extra attack)
+		case "Pikeman": case "Fiend": _u.doubleStrike = true; break; //(the caller hands out the extra attack)
 		case "Cavalier": case "Griffin": _u.maxMoves += 1; break;
 	}
 }
@@ -1341,6 +1444,7 @@ function scCampaignStep()
 		//First action of the turn: buildings spawn
 		_gm.aiFresh = false;
 		var _new = scCampaignSpawn(scCampaignLevel());
+		scCampaignBodyguards(scCampaignLevel()); //H8: Pit Brutes to Gorg's side
 		scCampaignPairUp(scCampaignLevel());
 		scCampaignWaves(scCampaignLevel(), _new);
 		_gm.campTurn++;
