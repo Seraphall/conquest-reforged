@@ -83,3 +83,17 @@ function scUnitRange(_unit)
 	if (_unit.ranged) { return 2; }
 	return 1;
 }
+
+/// Room Start (not a loaded save): every unit placed in the room editor moves to
+/// the centre of the tile it was dropped on (the nearest one), so it doesn't need
+/// to be lined up by hand. Called from obGameMaster Room Start.
+function scUnitSnapRoomStart()
+{
+	with (obAbsoluteUnit)
+	{
+		var _c = scHexCol(x);
+		var _r = scHexRow(x, y);
+		x = scHexX(_c);
+		y = scHexY(_c, _r);
+	}
+}

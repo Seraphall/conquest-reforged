@@ -10,6 +10,7 @@ if variable_global_exists("pendingLoad") && is_struct(global.pendingLoad)
 	global.pendingLoad = undefined;
 	if asset_get_index(_state.room) == room { scRestoreState(_state); _loaded = true; }
 }
+if !_loaded { scUnitSnapRoomStart(); } //units placed in the room editor sit on their tile's centre
 scUnitUidRoomStart(_loaded);
 scCampaignRoomStart(_loaded);
 scTutorialRoomStart(); //a tutorial lesson: fog switch and the coach
