@@ -262,11 +262,40 @@ function scCampaignLevel()
 			]
 		};
 		//H7, Elite Task Force: a fixed squad led by Ryelius (no base, no deploying)
-		//goes after the leader of the Undead army. Placeholder until the map, squad
-		//and enemies are settled: units placed in the room become enemy guards.
+		//goes after Arcdual, the leader of the Undead army (a Commander). Kill him to
+		//win; lose Ryelius and you lose. Ryelius and Arcdual are placed in the room.
+		//Only (18, 8) and (19, 8) touch Arcdual's corner at (19, 9): his guard holds them.
 		_levels[$ "rmLevelH7"] = {
+			//Ryelius is at (8, 6). The rest of the squad: [type, col, row, { up }]
+			garrison: [
+				["Monk", 7, 7, { up: true }],
+				["Monk", 9, 6],
+				["Paladin", 9, 7],
+				["Cavalier", 8, 7, { up: true }],
+				["Pikeman", 10, 5, { up: true }],
+				["Archer", 7, 8, { up: true }],
+				["Swordsman", 8, 8, { up: true }]
+			],
+			//The undead (26 energy with Arcdual): pickets out front, a middle group
+			//by the rocks, and Arcdual's guard
+			foes: [
+				["Skeleton", 12, 5], ["Skeleton", 12, 8], ["Zombie", 12, 6], ["Spider", 13, 6],
+				["Ghost", 16, 5], ["Revenant", 16, 8], ["Ghoul", 17, 6],
+				["Vigil Knight", 18, 8], ["Necromonger", 19, 8]
+			],
 			paths: {},
-			units: [],
+			units: [
+				{ at: [12, 5], behaviour: "leash", radius: 3 },
+				{ at: [12, 8], behaviour: "leash", radius: 3 },
+				{ at: [12, 6], behaviour: "leash", radius: 3 },
+				{ at: [13, 6], behaviour: "leash", radius: 3 },
+				{ at: [16, 5], behaviour: "leash", radius: 3 },
+				{ at: [16, 8], behaviour: "leash", radius: 3 },
+				{ at: [17, 6], behaviour: "leash", radius: 3 },
+				{ at: [18, 8], behaviour: "hold" }, //Vigil Knight: never leaves the choke
+				{ at: [19, 8], behaviour: "support", stay: true, tend: 1 }, //Necromonger: holds the other one and heals
+				{ at: [19, 9], behaviour: "hold" } //Arcdual never leaves his corner
+			],
 			priority: "Ryelius"
 		};
 		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
@@ -532,6 +561,10 @@ function scCampaignDebugWin()
 		obGameMaster.mission = "H6";
 		scMatchEnd("P1", "objective", "H6", 30); //same as his Destroy event; the second call is ignored
 	}
+	else if room == rmLevelH7
+	{
+		with (obArcdual) { undying = false; BHV = 0; HV = 0; } //he falls; his Destroy event ends the level
+	}
 	else if !is_undefined(scCampaignTurnsLeft()) { scCampaignSurvived(); }
 }
 
@@ -603,10 +636,15 @@ function scCampaignGarrison(_l)
 		if _u.Tier == 1 { obPlayer1.T1Count++; }
 		else if _u.Tier == 2 { obPlayer1.T2Count++; }
 		else if _u.Tier == 3 { obPlayer1.T3Count++; }
+		//A 4th entry { hv: n } starts it hurt (scStatCheck adds the terrain on top),
+		//{ up: true } starts it upgraded (H7's squad)
+		if array_length(_g) > 3 && is_struct(_g[3])
+		{
+			if variable_struct_exists(_g[3], "up") && _g[3].up == true { scCampaignUpgrade(_u); }
+			if variable_struct_exists(_g[3], "hv") { _u.BHV = _g[3].hv; _u.HV = _g[3].hv; }
+		}
 		_u.moves = _u.maxMoves;
-		_u.attacks = 1;
-		//A 4th entry { hv: n } starts it hurt (scStatCheck adds the terrain on top)
-		if array_length(_g) > 3 && is_struct(_g[3]) && variable_struct_exists(_g[3], "hv") { _u.BHV = _g[3].hv; _u.HV = _g[3].hv; }
+		_u.attacks = (_u.doubleStrike == true) ? 2 : 1;
 	}
 }
 
@@ -850,10 +888,17 @@ function scCampaignSpawn(_l)
 /// (higher minimum damage, the upgraded sprites and the upgrade's ability).
 function scCampaignUpgrade(_u)
 {
-	static _ability = { Skeleton: "recycle", Zombie: "undying", Ghost: "undying", Necromancer: "cripple", Darkrider: "cripple" };
+	static _ability = { Skeleton: "recycle", Zombie: "undying", Ghost: "undying", Necromancer: "cripple", Darkrider: "cripple",
+		Archer: "armored", Swordsman: "armored", Monk: "armored", Paladin: "healer" }; //(Empire: H7's squad)
 	_u.upTrig = true;
 	var _a = _ability[$ _u.name];
 	if !is_undefined(_a) { variable_instance_set(_u, _a, true); }
+	//The upgrades that aren't a plain flag (as in each unit's Step)
+	switch (_u.name)
+	{
+		case "Pikeman": _u.doubleStrike = true; break; //(the caller hands out the extra attack)
+		case "Cavalier": case "Griffin": _u.maxMoves += 1; break;
+	}
 }
 
 /// Where a spawn goes: [option, tile] for the first option whose hex is free; if
