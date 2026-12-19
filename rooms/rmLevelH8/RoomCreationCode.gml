@@ -109,3 +109,19 @@ switch (backNum)
 		layer_background_sprite(back_id, spBackground26);
 	break;
 }
+/*H8: a normal base again, with energy, every upgrade and a Commander from turn 1
+(scCampaignLevel's commanderTurn). The Demon Horde has no base: kill Gorg to win*/
+obGameMaster.tileTheme = "grass";
+obGameMaster.commanderOn = true;
+obGameMaster.upgradesOn = true;
+obGameMaster.t1Up = true;
+obGameMaster.t2Up = true;
+obGameMaster.t3Up = true;
+obGameMaster.pCharge = 5;
+obGameMaster.pEnergy = 5;
+obPlayer1.enMa = 5;
+obPlayer1.enAv = 5;
+obPlayer1.enTo = 5;
+with obJukebox { scPlayerTheme(obPlayer1); }
+obPlayer2.faction = "Inferno";
+with obJukebox { scPlayerTheme(obPlayer2); }

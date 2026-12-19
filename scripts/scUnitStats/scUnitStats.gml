@@ -51,6 +51,7 @@ function scUnitStats()
 		_t[$ "Darkrider"] = { name : "Darkrider", Tier : 3, cost : 3, moves : 1, maxMoves : 2, BAV : 6, AV : 6, BHV : 7, HV : 7, MHV : 7, ranged : false, flying : false, healer : false };
 		_t[$ "Vampire"] = { name : "Vampire", Tier : 3, cost : 3, moves : 0, maxMoves : 1, BAV : 5, AV : 5, BHV : 9, HV : 9, MHV : 9, ranged : false, flying : false, healer : false };
 		_t[$ "Arcdual"] = { name : "Arcdual", Tier : 3, cost : 3, moves : 0, maxMoves : 1, BAV : 5, AV : 5, BHV : 9, HV : 9, MHV : 9, ranged : false, flying : false, healer : false }; //H7 boss: Vampire stats for now
+		_t[$ "Gorg"] = { name : "Gorg", Tier : 2, cost : 2, moves : 0, maxMoves : 1, BAV : 3, AV : 3, BHV : 3, HV : 3, MHV : 3, ranged : true, flying : false, healer : false }; //H8 boss: Gog stats for now
 		_t[$ "Voranthos"] = { name : "Voranthos", Tier : 3, cost : 3, moves : 1, maxMoves : 2, BAV : 6, AV : 6, BHV : 7, HV : 7, MHV : 7, ranged : false, flying : false, healer : false };
 
 		//Tower

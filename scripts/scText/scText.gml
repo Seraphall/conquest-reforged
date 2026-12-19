@@ -195,6 +195,7 @@ function scTextTable()
 	_t[$ "mission.H5"] = { en: "The Undying Host", pt: "" };
 	_t[$ "mission.H6"] = { en: "Hold the Line", pt: "" };
 	_t[$ "mission.H7"] = { en: "Elite Task Force", pt: "" };
+	_t[$ "mission.H8"] = { en: "The Scorched Front", pt: "" };
 	_t[$ "tut9.title"] = { en: "Lesson 9: Trial by Fire", pt: "" };
 	_t[$ "tut9.start"] = { en: "A real match now, against the Easy bot. Win it your way; I'll only speak up when it helps.", pt: "" };
 	_t[$ "tut9.energy"] = { en: "Until your 5th turn you refill to your Max every turn, so Energy left over is wasted. Spend every point.", pt: "" };
