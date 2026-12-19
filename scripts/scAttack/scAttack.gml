@@ -178,14 +178,16 @@ function scProjectileKind(_name)
 		case "Centaur":
 		case "Hunter":
 			return { spr : spArrow, part : 0, release : 18, arc : 14 };
-		case "Boltman":
-		case "Gremlin":
 		case "Shooter":
+			return { spr : spLizardArrow, part : 0, release : 18, arc : 14 };
+		case "Boltman":
 			return { spr : spBolt, part : 0, release : 8, arc : 0 };
+		case "Gremlin":
+			return { spr : spBullet, part : 0, release : 6, arc : 0 };
 		case "Gog":
 			return { spr : spFireball, part : 0, release : 12, arc : 6 };
 		case "Spider":
-			return { spr : spElementalProjectiles, part : 0, release : 10, arc : 4 }; //pink: venom
+			return { spr : spVenom, part : 0, release : 10, arc : 4 };
 	}
 	return undefined;
 }
