@@ -261,6 +261,16 @@ else if room == rmMission
 			scDrawText(xoff, 560, "There are no reinforcements out here. Every soldier counts.");
 			scDrawText(xoff, 600, "Arcdual must fall. See to it Ryelius does not.");
 		break;
+		
+		case "H8":
+			//(Brazilian Portuguese: English until it is translated. Draft text.)
+			scDrawText(xoff, 340, "The Scorched Front");
+			scDrawText(xoff, 390, "Objective: Kill Gorg, commander of the Demon Horde. Protect your base.");
+			scDrawText(xoff, 480, "With Arcdual fallen, the Undead army is broken, but a new threat burns in the east.");
+			scDrawText(xoff, 520, "The Demon Horde pours out of the scorched lands, led by the demon commander Gorg.");
+			scDrawText(xoff, 560, "He calls wave after wave of demons to his side. Your Commanders and upgrades are ready from the start.");
+			scDrawText(xoff, 600, "Break through and bring Gorg down.");
+		break;
 	}
 	draw_set_color(c_white);
 }

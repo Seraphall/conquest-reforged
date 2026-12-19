@@ -377,9 +377,15 @@ function scChooseFaction()
 
 /// First turn number on which _player can name a Commander. Player 1 can from turn 25 (their 13th
 /// turn). Outside the campaign, Player 2 can from turn 24 (their 12th), one turn before Player 1,
-/// to offset the first-move advantage.
+/// to offset the first-move advantage. A campaign level can open it sooner with its
+/// commanderTurn key (H8: from turn 1).
 function scCommanderTurn(_player)
 {
 	if obGameMaster.gameType != "SP" && _player == obPlayer2 { return 24; }
+	if scCampaignActive()
+	{
+		var _l = scCampaignLevel();
+		if variable_struct_exists(_l, "commanderTurn") { return _l.commanderTurn; }
+	}
 	return 25;
 }
