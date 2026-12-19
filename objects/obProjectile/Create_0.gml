@@ -1,0 +1,13 @@
+src = noone;
+dst = noone;
+spr = spArrow;
+partLeft = 0;
+arc = 0;
+wait = 0;
+flight = 1;
+t = 0;
+x0 = x;
+y0 = y;
+x1 = x;
+y1 = y;
+angle = 0;

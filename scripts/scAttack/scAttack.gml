@@ -26,6 +26,7 @@ function scAttack(attacker){
 	attacker.state = "attacking";
 	attacker.image_index = 0;
 	attacker.alarm[5] = 30; //back to idle after the swing
+	if attacker.ranged == true { scProjectile(attacker, id); }
 	if attacker.ranged == false
 	{
 		if attacker.name == "Treant" { scTreantRoots(attacker, x, y); }
@@ -64,6 +65,7 @@ function scRetaliate(_foe)
 	state = "attacking";
 	image_index = 0;
 	alarm[5] = 30; //back to idle after the swing
+	if ranged == true { scProjectile(id, _foe); }
 	if ranged == false
 	{
 		if name == "Treant" { scTreantRoots(id, _foe.x, _foe.y); }
@@ -129,4 +131,88 @@ function scVampireBite(_u)
 		if _u.tileType != "forest" && _u.tileType != "forhills" { _u.HV = _u.MHV; }
 		else { _u.HV = (_u.MHV + 1); }
 	}
+}
+
+/// Ranged attacks fly a projectile from the shooter to what it shoots at. It is only a
+/// picture: the hit and the damage keep their own timers (hit at 30 frames, damage at 60),
+/// and the projectile is timed to land on the hit, so nothing about the game changes.
+///  _from   the unit that shoots
+///  _to     the unit, base or building it shoots at
+function scProjectile(_from, _to)
+{
+	if !instance_exists(_from) || !instance_exists(_to) { exit; }
+	var _kind = scProjectileKind(_from.name);
+	if _kind == undefined { exit; }
+	var _p = instance_create_depth(_from.x, _from.y, -9500, obProjectile);
+	with (_p)
+	{
+		src = _from;
+		dst = _to;
+		spr = _kind.spr;
+		partLeft = _kind.part * 8; //spElementalProjectiles holds four 8x8 projectiles side by side
+		arc = _kind.arc;
+		wait = _kind.release; //frames until the attack animation lets go
+		flight = max(1, PROJECTILE_HIT - wait); //land when the hit animation starts
+		x0 = _from.x + 12 * sign(_to.x - _from.x); //from the front of the shooter
+		y0 = _from.y - 6;
+		x1 = _to.x;
+		y1 = _to.y - 4;
+		x = x0;
+		y = y0;
+		angle = point_direction(x0, y0, x1, y1);
+	}
+}
+
+#macro PROJECTILE_HIT 30   //the target's hit animation starts 30 frames after the attack (scAttack)
+#macro PROJECTILE_SCALE 1  //size of the projectile sprites (they are 8x8)
+
+/// Which projectile a ranged unit shoots: sprite, frame of spElementalProjectiles (0 for
+/// the single-image sprites), the attack frame it leaves the unit on (attack animations
+/// run at 10 fps, so one animation frame = 6 game frames) and how high it arcs in px.
+/// Change a unit's projectile here. Units not listed shoot nothing.
+function scProjectileKind(_name)
+{
+	switch (_name)
+	{
+		case "Archer":
+		case "Centaur":
+		case "Hunter":
+			return { spr : spArrow, part : 0, release : 18, arc : 14 };
+		case "Boltman":
+		case "Gremlin":
+		case "Shooter":
+			return { spr : spBolt, part : 0, release : 8, arc : 0 };
+		case "Gog":
+			return { spr : spFireball, part : 0, release : 12, arc : 6 };
+		case "Spider":
+			return { spr : spElementalProjectiles, part : 0, release : 10, arc : 4 }; //pink: venom
+	}
+	return undefined;
+}
+
+/// obProjectile Step: wait for the release, then fly, then vanish on landing.
+function scProjectileStep()
+{
+	if wait > 0 { wait--; exit; }
+	t++;
+	var _p = min(1, t / flight);
+	x = lerp(x0, x1, _p);
+	y = lerp(y0, y1, _p) - arc * 4 * _p * (1 - _p);
+	//point along the path (the slope of the arc at this point)
+	angle = point_direction(0, 0, x1 - x0, (y1 - y0) - arc * 4 * (1 - 2 * _p));
+	if t >= flight { instance_destroy(); }
+}
+
+/// obProjectile Draw: the 8x8 projectile, centred on (x, y) and turned along its path.
+/// Hidden while the shot hasn't left yet, and when the fog hides both ends of it.
+function scProjectileDraw()
+{
+	if wait > 0 { exit; }
+	var _seen = (instance_exists(src) && src.visible) || (instance_exists(dst) && dst.visible);
+	if !_seen { exit; }
+	var _h = 4 * PROJECTILE_SCALE; //half the projectile's size
+	//draw_sprite_general turns around the part's top-left corner, so start from there
+	var _tx = x - lengthdir_x(_h, angle) - lengthdir_x(_h, angle - 90);
+	var _ty = y - lengthdir_y(_h, angle) - lengthdir_y(_h, angle - 90);
+	draw_sprite_general(spr, 0, partLeft, 0, 8, 8, _tx, _ty, PROJECTILE_SCALE, PROJECTILE_SCALE, angle, c_white, c_white, c_white, c_white, 1);
 }
