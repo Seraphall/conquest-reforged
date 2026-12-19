@@ -1,7 +1,6 @@
 src = noone;
 dst = noone;
 spr = spArrow;
-partLeft = 0;
 arc = 0;
 wait = 0;
 flight = 1;
