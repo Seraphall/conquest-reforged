@@ -303,6 +303,16 @@ function scCampaignLevel()
 			],
 			priority: "Ryelius"
 		};
+		//H8, The Scorched Front: you have a base, energy, upgrades and a Commander from
+		//turn 1. Kill Gorg, the Demon Horde's Commander, on his hill at (18, 6) to win.
+		//Placeholder until the waves (columns 17 to 19) and custom demons are settled.
+		_levels[$ "rmLevelH8"] = {
+			paths: {},
+			units: [
+				{ at: [18, 6], behaviour: "hold" } //Gorg never leaves his hill
+			],
+			commanderTurn: 1 //(scCommanderTurn) name a Commander from the first turn
+		};
 		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
 		//Undying, but his leaderless host throws everything at the town in the middle
 		//of the map. The town shares your base's health: two fronts, one pool.
@@ -569,6 +579,10 @@ function scCampaignDebugWin()
 	else if room == rmLevelH7
 	{
 		with (obArcdual) { undying = false; BHV = 0; HV = 0; } //he falls; his Destroy event ends the level
+	}
+	else if room == rmLevelH8
+	{
+		with (obGorg) { undying = false; BHV = 0; HV = 0; } //he falls; his Destroy event ends the level
 	}
 	else if !is_undefined(scCampaignTurnsLeft()) { scCampaignSurvived(); }
 }
