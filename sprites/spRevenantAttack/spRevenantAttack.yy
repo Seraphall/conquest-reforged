@@ -29,7 +29,7 @@
   "origin":4,
   "parent":{
     "name":"Revenant",
-    "path":"folders/Sprites/Campaign/Revenant.yy",
+    "path":"folders/Sprites/Campaign/Undead/Revenant.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

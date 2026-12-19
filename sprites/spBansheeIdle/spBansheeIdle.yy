@@ -29,7 +29,7 @@
   "origin":4,
   "parent":{
     "name":"Banshee",
-    "path":"folders/Sprites/Campaign/Banshee.yy",
+    "path":"folders/Sprites/Campaign/Undead/Banshee.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

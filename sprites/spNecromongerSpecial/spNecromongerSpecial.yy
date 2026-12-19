@@ -29,7 +29,7 @@
   "origin":4,
   "parent":{
     "name":"Necromonger",
-    "path":"folders/Sprites/Campaign/Necromonger.yy",
+    "path":"folders/Sprites/Campaign/Undead/Necromonger.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

@@ -29,7 +29,7 @@
   "origin":4,
   "parent":{
     "name":"Gorg",
-    "path":"folders/Sprites/Campaign/Gorg.yy",
+    "path":"folders/Sprites/Campaign/Demons/Gorg.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

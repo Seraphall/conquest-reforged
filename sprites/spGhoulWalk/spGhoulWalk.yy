@@ -29,7 +29,7 @@
   "origin":4,
   "parent":{
     "name":"Ghoul",
-    "path":"folders/Sprites/Campaign/Ghoul.yy",
+    "path":"folders/Sprites/Campaign/Undead/Ghoul.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

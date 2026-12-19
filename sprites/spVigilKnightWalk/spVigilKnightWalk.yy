@@ -29,7 +29,7 @@
   "origin":4,
   "parent":{
     "name":"Vigil Knight",
-    "path":"folders/Sprites/Campaign/Vigil Knight.yy",
+    "path":"folders/Sprites/Campaign/Undead/Vigil Knight.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

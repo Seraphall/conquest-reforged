@@ -30,7 +30,7 @@
   "origin":4,
   "parent":{
     "name":"Arcdual",
-    "path":"folders/Sprites/Campaign/Arcdual.yy",
+    "path":"folders/Sprites/Campaign/Undead/Arcdual.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",
