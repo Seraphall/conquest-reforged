@@ -33,7 +33,7 @@
 ///    huntOnSight: true (turns "hunt" as soon as the priority unit is seen).
 ///  - priority: a unit name (Ryelius) every enemy hits first and hunters go for.
 ///  - bodyguards: { leader, unit, radius, max }: when one of your units comes within
-///    radius hexes of the leader, a unit appears next to it and holds (H8's Pit Brutes).
+///    radius hexes of the leader, the missing units appear in front of it and hold (H8's Pit Brutes).
 ///  - commanderTurn: the first turn you can name a Commander (25 if not set).
 ///  - siegeHex/siegeRadius: while one of your units is that close to the hex, new
 ///    ground spawns defend it ("leash" on the hex) instead of doing their job.
@@ -326,7 +326,7 @@ function scCampaignLevel()
 			],
 			spawns: scCampaignH8Spawns(),
 			//Pit Brutes answer a threat to Gorg: when one of your units is within radius
-			//hexes of him, one appears next to him (on the side of the threat), up to max
+			//hexes of him, he drops all of them (up to max) at once in front of himself
 			bodyguards: { leader: obGorg, unit: "Pit Brute", radius: 3, max: 2 },
 			commanderTurn: 1 //(scCommanderTurn) name a Commander from the first turn
 		};
@@ -562,8 +562,9 @@ function scCampaignH8Spawns()
 
 /// H8: a level's bodyguards ({ leader, unit, radius, max }). At the start of the enemy
 /// turn, if one of your units is within radius hexes of the leader and fewer than max
-/// bodyguards stand, one appears on a free hex next to the leader, the one nearest
-/// that unit, and holds there.
+/// bodyguards stand, the leader drops all the missing ones at once on the free hexes
+/// in front of him (the west side, facing you; then the free hexes nearest that unit),
+/// and they hold there.
 function scCampaignBodyguards(_l)
 {
 	if !variable_struct_exists(_l, "bodyguards") { return; }
@@ -582,27 +583,32 @@ function scCampaignBodyguards(_l)
 		if _d <= _bg.radius && _d < _td { _td = _d; _threat = id; }
 	}
 	if _threat == noone { return; }
-	var _lc = scHexCol(_lead.x), _lr = scHexRow(_lead.x, _lead.y);
-	var _best = noone, _bestD = 999;
-	for (var c = _lc - 1; c <= _lc + 1; c++)
-	{
-		for (var r = _lr - 1; r <= _lr + 1; r++)
-		{
-			var _t = scHexTileAt(c, r);
-			if _t == noone || _t.occupied == true || _t.occupier != noone { continue; }
-			if scHexDistance(_t, _lead) != 1 { continue; }
-			if variable_instance_exists(_t, "passable") && _t.passable != true && _t.passable != "true" { continue; }
-			var _d = scHexDistance(_t, _threat);
-			if _d < _bestD { _bestD = _d; _best = _t; }
-		}
-	}
-	if _best == noone { return; }
 	var _obj = asset_get_index("ob" + string_replace_all(_bg.unit, " ", ""));
 	if _obj == -1 { return; }
-	var _u = instance_create_depth(_best.x, _best.y, 0, _obj);
-	scCampaignAdopt(_u, "hold", "");
-	_u.aiBodyguard = true;
-	_u.visible = false; //until the fog update says otherwise
+	var _lc = scHexCol(_lead.x), _lr = scHexRow(_lead.x, _lead.y);
+	var _used = [];
+	repeat (_bg.max - _n)
+	{
+		var _best = noone, _bestS = 999;
+		for (var c = _lc - 1; c <= _lc + 1; c++)
+		{
+			for (var r = _lr - 1; r <= _lr + 1; r++)
+			{
+				var _t = scHexTileAt(c, r);
+				if _t == noone || _t.occupied == true || _t.occupier != noone || array_contains(_used, _t) { continue; }
+				if scHexDistance(_t, _lead) != 1 { continue; }
+				if variable_instance_exists(_t, "passable") && _t.passable != true && _t.passable != "true" { continue; }
+				var _s = ((c < _lc) ? 0 : 100) + scHexDistance(_t, _threat); //in front of him first
+				if _s < _bestS { _bestS = _s; _best = _t; }
+			}
+		}
+		if _best == noone { break; }
+		array_push(_used, _best);
+		var _u = instance_create_depth(_best.x, _best.y, 0, _obj);
+		scCampaignAdopt(_u, "hold", "");
+		_u.aiBodyguard = true;
+		_u.visible = false; //until the fog update says otherwise
+	}
 }
 
 /// Survival levels: enemy turns still to come before you win (undefined elsewhere).
