@@ -122,6 +122,7 @@ obGameMaster.pEnergy = 5;
 obPlayer1.enMa = 5;
 obPlayer1.enAv = 5;
 obPlayer1.enTo = 5;
+obPlayer1.command = false; //Ryelius isn't here: name your own Commander (H7's carries over otherwise)
 with obJukebox { scPlayerTheme(obPlayer1); }
 obPlayer2.faction = "Inferno";
 with obJukebox { scPlayerTheme(obPlayer2); }

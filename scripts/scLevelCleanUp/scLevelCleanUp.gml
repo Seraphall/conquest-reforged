@@ -8,5 +8,9 @@ function scLevelCleanUp(){
 	obPlayer1.enAv = 0;
 	obPlayer1.enMa = 0;
 	obPlayer1.enTo = 0;
+	//No Commander carried into the next level (a level's commander unit, like Ryelius,
+	//sets it again in its Create; Destroy events don't run when the room ends)
+	obPlayer1.command = false;
+	obPlayer2.command = false;
 	obGameMaster.turnNumber = 0;
 }
