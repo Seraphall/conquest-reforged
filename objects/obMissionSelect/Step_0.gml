@@ -1,5 +1,6 @@
 /// @desc Pick a reached mission: on to its briefing (locked ones only buzz)
 if !mouse_check_button_pressed(mb_left) { exit; }
+if scCampaignDifficultyClick() { exit; } //Easy / Normal / Hard
 var _faction = obPlayer1.faction;
 for (var i = 0; i < array_length(missions); i++)
 {

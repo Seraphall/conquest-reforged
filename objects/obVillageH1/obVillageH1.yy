@@ -32,8 +32,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"spEmpireT1Up",
-    "path":"sprites/spEmpireT1Up/spEmpireT1Up.yy",
+    "name":"spEmpireT1",
+    "path":"sprites/spEmpireT1/spEmpireT1.yy",
   },
   "spriteMaskId":null,
   "visible":true,

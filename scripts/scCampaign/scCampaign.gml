@@ -42,6 +42,8 @@
 ///    start. The enemy hits any it can reach before anything else ("villageAttack"), and
 ///    paths that end next to one find a free hex next to the nearest one standing.
 ///  - squad: true: no base, no deploying; you lose when your last unit dies (scCampaignWipeCheck).
+///  - easy: { ... } / hard: { ... }: keys that replace the level's own on Easy / Hard
+///    (obGameMaster.campLevel, picked on the mission select); Normal is the level as written.
 ///  - rock: [c, r], rockLaunch, rockEvery (H10): an Ifrit (unit entry rock: true) holds the
 ///    rock; a wave's Ifrit takes its place and the one it relieves raids along "back".
 ///    hutWaveKind: "base" plays scCampaignBaseWave, which places waves on hutWaveHexes.
@@ -69,6 +71,9 @@ function scCampaignLevel()
 	{
 		_levels = {};
 		//H1, Orcs in the Hills: destroy the Orcish Outpost (obOrcCampH1)
+		//H1's spawn options (one orc, the first free hex of each list)
+		var _h1Gob = [["Goblin", 17, 6, ["laneN", "laneS"]], ["Goblin", 16, 5, "laneN"], ["Goblin", 18, 5, ["laneN", "laneS"]]];
+		var _h1Har = [["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 17, 6, ["harpyN", "harpyS", "harpyMid"]]];
 		_levels[$ "rmLevelH1"] = {
 			//A squad level: no base, no energy, no deploying. Six plain T1s guard two
 			//villages in the far west (lose both, or the whole squad, and you lose) and
@@ -76,7 +81,7 @@ function scCampaignLevel()
 			//(15, 6) or the pass at (15, 8), then the hills at (11, 6)/(11, 7). Only
 			//(8, 5), (8, 6) and (8, 7) touch the villages.
 			squad: true,
-			villages: [[7, 6, spEmpireT1Up], [7, 7, spEmpireT2Up]],
+			villages: [[7, 6, spEmpireT1], [7, 7, spEmpireT2]],
 			villageObject: obVillageH1,
 			//Your squad at the start: [type, col, row]
 			garrison: [
@@ -112,16 +117,14 @@ function scCampaignLevel()
 			//In place of a path, "guard", "hunt" or "pair" gives the unit that behaviour,
 			//and a list of paths picks one of them at random.
 			spawner: obOrcCampH1,
-			//One orc every 2nd enemy turn (your squad never grows): a Goblin, a Harpy,
-			//a Harpy, and round again. The outpost burns, the spawns stop.
+			//Normal: one orc every 2nd enemy turn (your squad never grows): a Goblin, a
+			//Harpy, a Harpy, and round again. The outpost burns, the spawns stop.
 			spawns: [
-				[],
-				[ [["Goblin", 17, 6, ["laneN", "laneS"]], ["Goblin", 16, 5, "laneN"], ["Goblin", 18, 5, ["laneN", "laneS"]]] ],
-				[],
-				[ [["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 17, 6, ["harpyN", "harpyS", "harpyMid"]]] ],
-				[],
-				[ [["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 17, 6, ["harpyN", "harpyS", "harpyMid"]]] ]
-			]
+				[], [ _h1Gob ], [], [ _h1Har ], [], [ _h1Har ]
+			],
+			//Easy: one every 3rd enemy turn. Hard: two every 3 enemy turns, from the first.
+			easy: { spawns: [ [], [], [ _h1Gob ], [], [], [ _h1Har ], [], [], [ _h1Har ] ] },
+			hard: { spawns: [ [ _h1Gob ], [], [ _h1Har ], [ _h1Har ], [], [ _h1Gob ] ] }
 		};
 		//H2, the Orc War Camp: destroy the camp (obOrcCampH2) and the barracks
 		_levels[$ "rmLevelH2"] = {
@@ -565,8 +568,23 @@ function scCampaignLevel()
 			garrison: [["Paladin", 12, 6], ["Archer", 13, 7]]
 		};
 	}
-	var _l = _levels[$ room_get_name(room)];
-	return is_struct(_l) ? _l : undefined;
+	var _name = room_get_name(room);
+	var _l = _levels[$ _name];
+	if !is_struct(_l) { return undefined; }
+	//Difficulty (obGameMaster.campLevel): a level's easy / hard struct replaces those keys
+	static _byLevel = {};
+	var _key = (obGameMaster.campLevel == 1) ? "easy" : ((obGameMaster.campLevel == 3) ? "hard" : "");
+	if _key == "" || !variable_struct_exists(_l, _key) { return _l; }
+	var _cached = _byLevel[$ _name + ":" + _key];
+	if is_struct(_cached) { return _cached; }
+	var _m = {};
+	var _names = variable_struct_get_names(_l);
+	for (var i = 0; i < array_length(_names); i++) { _m[$ _names[i]] = _l[$ _names[i]]; }
+	var _over = _l[$ _key];
+	_names = variable_struct_get_names(_over);
+	for (var i = 0; i < array_length(_names); i++) { _m[$ _names[i]] = _over[$ _names[i]]; }
+	_byLevel[$ _name + ":" + _key] = _m;
+	return _m;
 }
 
 /// H6's waves, one entry per enemy turn: two quiet turns to set up, then an onslaught
