@@ -2086,3 +2086,21 @@ function scCampaignStepTo(_u, _gc, _gr, _map)
 	}
 	return _bestFirst;
 }
+
+/// A campaign building's health (villages, outposts, huts, bases): one heart with the
+/// number on it, like a unit's (the old row of pips spilled over the next hexes).
+/// White, as a unit's is when hurt. Call from the building's Draw: bottom right of its
+/// hex, where a unit shows its health (x + 15, y + 35).
+function scBuildingHealthDraw()
+{
+	var _x = x + 15, _y = y + 35;
+	draw_sprite(spHealthIcon, 0, _x, _y);
+	var _font = draw_get_font();
+	draw_set_font(fnAudioButtons2); //(the units' font)
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_top);
+	draw_set_color(c_white);
+	scDrawText(_x, _y - 10, max(0, HV));
+	draw_set_color(c_white);
+	draw_set_font(_font);
+}

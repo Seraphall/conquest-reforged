@@ -2,18 +2,7 @@
 if visible == true
 {
 	draw_self();
-	var xOffset = 50;
-	for(var i = 0; i < MHV; i++)
-	{
-		draw_sprite(spHealthIcon, 0, x + xOffset, y + 60);
-		xOffset -= 25;
-	}
-	xOffset = 50;
-	for(var i = 0; i < LHV; i++)
-	{
-		draw_sprite(spHealthIconEmpty, 0, x + xOffset, y + 60);
-		xOffset -= 25;
-	}
+	scBuildingHealthDraw(); //one heart with the number, bottom right like a unit's
 }
 
 // **DEBUG** Display unit distance
