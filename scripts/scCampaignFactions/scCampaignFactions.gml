@@ -117,10 +117,10 @@ function scCampaignProgressSave()
 	buffer_delete(_buf);
 }
 
-/// The campaign difficulty button on the mission select (rmMissionSelect), right of
-/// the Back button (800, 960). Same look as the vs AI one (spDifficulty, 256x64).
-#macro CAMP_LEVEL_X 1120
-#macro CAMP_LEVEL_Y 960
+/// The campaign difficulty button on the mission select (rmMissionSelect), centred
+/// above the Back button (960, 996). Same look as the vs AI one (spDifficulty, 256x64).
+#macro CAMP_LEVEL_X 960
+#macro CAMP_LEVEL_Y 916
 
 /// Click the difficulty button: the left arrow steps down, anywhere else steps up (both
 /// wrap around). The choice is saved at once. True if it was clicked (obMissionSelect Step).
