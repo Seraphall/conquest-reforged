@@ -36,7 +36,7 @@
 ///    radius hexes of the leader, the missing units appear in front of it and hold (H8's Pit Brutes).
 ///  - commanderTurn: the first turn you can name a Commander (25 if not set).
 ///  - huts: [[c, r], ...] and hutObject: buildings the level puts on those hexes at the
-///    start (H9's demon huts); hutWaves: true makes them send the waves (scCampaignHutWave).
+///    start (H9's demon huts); hutWaves: true makes the one on hutWaveFrom send hutWaveSize demons a wave (scCampaignHutWave).
 ///  - A unit entry can add up: true (it starts upgraded, see scCampaignUpgrade).
 ///  - siegeHex/siegeRadius: while one of your units is that close to the hex, new
 ///    ground spawns defend it ("leash" on the hex) instead of doing their job.
@@ -337,14 +337,15 @@ function scCampaignLevel()
 		};
 		//H9, Raze the Huts: your base, energy, upgrades and a Commander from turn 1, as in
 		//H8. Destroy the Demon Horde's three huts (obDemonHutH9, 3 HV each) to win. Each
-		//starts with two guards that hold the ground around it; every 2nd enemy turn each
-		//standing hut sends two demons at your base (scCampaignHutWave), so every hut you
-		//burn makes the waves smaller.
+		//starts with two guards that hold the ground around it. Every 2nd enemy turn the
+		//furthest hut, (19, 6), sends a wave at your base until it burns (scCampaignHutWave).
 		_levels[$ "rmLevelH9"] = {
 			//(Koji's tiles 7,1 / 9,5 / 13,2)
 			huts: [[13, 4], [15, 9], [19, 6]],
 			hutObject: obDemonHutH9,
 			hutWaves: true,
+			hutWaveFrom: [19, 6], //only the furthest hut sends waves
+			hutWaveSize: 4, //demons a wave: a custom lead, then T1s
 			//Paths end next to your base (at 10, 6). They only name the last hexes: a demon
 			//walks the shortest way there from whichever hut sent it.
 			paths: {
@@ -599,63 +600,66 @@ function scCampaignH8Spawns()
 	return _out;
 }
 
-/// H9's waves: every 2nd enemy turn (from the 2nd) each standing hut sends two demons,
-/// which march on your base, so every hut you burn takes two off each wave. One hut
-/// (a different one each wave) sends a custom demon to lead (Fury, Cerberus, Magog,
-/// Cinderwing, Sin Eater in turn; every 8th wave the Infernal Warden) and a plain T1;
-/// the others send an upgraded T1 and a plain T1. Each demon appears on the free hex
-/// nearest its hut (within 2), on the side away from your base. Returns this enemy
-/// turn's spawns, in the shape of one entry of a level's spawns list.
+/// H9's waves: every 2nd enemy turn (from the 2nd) the furthest hut (the level's
+/// hutWaveFrom hex) sends hutWaveSize demons at your base, for as long as it stands; the
+/// nearer huts send none, so burning them doesn't ease the waves. The first is a custom
+/// demon to lead (Fury, Cerberus, Magog, Cinderwing, Sin Eater in turn; every 8th wave
+/// the Infernal Warden), then T1s, upgraded and plain in turn. Each demon appears on
+/// the free hex nearest the hut (within 2), on the side away from your base. Returns
+/// this enemy turn's spawns, in the shape of one entry of a level's spawns list.
 function scCampaignHutWave(_l)
 {
 	var _ct = obGameMaster.campTurn;
 	if _ct mod 2 == 0 { return []; } //the quiet turn
 	var _w = (_ct + 1) div 2;
-	var _huts = [];
-	with (_l.hutObject) { if dead == false { array_push(_huts, id); } }
-	var _n = array_length(_huts);
-	if _n == 0 { return []; }
+	var _hut = noone;
+	var _from = _l.hutWaveFrom;
+	with (_l.hutObject)
+	{
+		if dead == false && scHexCol(x) == _from[0] && scHexRow(x, y) == _from[1] { _hut = id; }
+	}
+	if _hut == noone { return []; } //burned: no more waves
 	var _t1 = ["Imp", "Minion", "Darkhound"];
 	var _leads = [["Fury", "hunt"], ["Cerberus", "hunt"], ["Magog", ["north", "middle", "south"]],
 		["Cinderwing", ["raid:north", "raid:south"]], ["Sin Eater", "support"]];
 	var _lanes = ["north", "middle", "south"];
-	var _lead = (_w mod 8 == 0) ? ["Infernal Warden", "middle"] : _leads[(_w - 1) mod 5];
-	var _base = instance_exists(obPlayer1Base) ? instance_find(obPlayer1Base, 0) : noone;
-	var _turn = [];
-	for (var j = 0; j < _n; j++)
+	var _roles = [(_w mod 8 == 0) ? ["Infernal Warden", "middle"] : _leads[(_w - 1) mod 5]];
+	for (var k = 1; k < _l.hutWaveSize; k++)
 	{
-		var _hut = _huts[j];
-		var _first = (j == _w mod _n) ? _lead : [_t1[(_w + j) mod 3], _lanes, "up"];
-		var _roles = [_first, [_t1[(_w + j + 1) mod 3], _lanes]];
-		var _hc = scHexCol(_hut.x), _hr = scHexRow(_hut.x, _hut.y);
-		//The hexes within 2 of the hut: nearest first, then furthest from your base
-		var _cand = [];
-		for (var c = _hc - 2; c <= _hc + 2; c++)
+		var _r = [_t1[(_w - 2 + k) mod 3], _lanes];
+		if k mod 2 == 1 { array_push(_r, "up"); }
+		array_push(_roles, _r);
+	}
+	var _base = instance_exists(obPlayer1Base) ? instance_find(obPlayer1Base, 0) : noone;
+	var _hc = scHexCol(_hut.x), _hr = scHexRow(_hut.x, _hut.y);
+	//The hexes within 2 of the hut: nearest first, then furthest from your base
+	var _cand = [];
+	for (var c = _hc - 2; c <= _hc + 2; c++)
+	{
+		for (var r = _hr - 3; r <= _hr + 3; r++)
 		{
-			for (var r = _hr - 3; r <= _hr + 3; r++)
-			{
-				var _t = scHexTileAt(c, r);
-				if _t == noone { continue; }
-				var _d = scHexDistance(_t, _hut);
-				if _d < 1 || _d > 2 { continue; }
-				if variable_instance_exists(_t, "passable") && _t.passable != true && _t.passable != "true" { continue; }
-				if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
-				array_push(_cand, [_d * 100 - ((_base == noone) ? 0 : scHexDistance(_t, _base)), c, r]);
-			}
+			var _t = scHexTileAt(c, r);
+			if _t == noone { continue; }
+			var _d = scHexDistance(_t, _hut);
+			if _d < 1 || _d > 2 { continue; }
+			if variable_instance_exists(_t, "passable") && _t.passable != true && _t.passable != "true" { continue; }
+			if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+			array_push(_cand, [_d * 100 - ((_base == noone) ? 0 : scHexDistance(_t, _base)), c, r]);
 		}
-		array_sort(_cand, function(_a, _b) { return _a[0] - _b[0]; });
-		for (var e = 0; e < array_length(_roles); e++)
+	}
+	array_sort(_cand, function(_a, _b) { return _a[0] - _b[0]; });
+	var _turn = [];
+	for (var e = 0; e < array_length(_roles); e++)
+	{
+		var _g = _roles[e];
+		var _opts = [];
+		for (var i = 0; i < array_length(_cand); i++)
 		{
-			var _g = _roles[e];
-			var _opts = [];
-			for (var k = 0; k < array_length(_cand); k++)
-			{
-				var _o = [_g[0], _cand[k][1], _cand[k][2], _g[1]];
-				if array_length(_g) > 2 { array_push(_o, _g[2]); }
-				array_push(_opts, _o);
-			}
-			if array_length(_opts) > 0 { array_push(_turn, _opts); }
+			var _o = [_g[0], _cand[i][1], _cand[i][2], _g[1]];
+			if array_length(_g) > 2 { array_push(_o, _g[2]); }
+			array_push(_opts, _o);
 		}
+		if array_length(_opts) > 0 { array_push(_turn, _opts); }
 	}
 	return _turn;
 }
