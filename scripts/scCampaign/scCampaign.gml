@@ -42,6 +42,8 @@
 ///    start. The enemy hits any it can reach before anything else ("villageAttack"), and
 ///    paths that end next to one find a free hex next to the nearest one standing.
 ///  - squad: true: no base, no deploying; you lose when your last unit dies (scCampaignWipeCheck).
+///  - A spawn option may name its building as a 6th entry ([type, c, r, how, "", obX]): it
+///    only comes while that building stands (H2's camp and barracks, with no spawner).
 ///  - easy: { ... } / hard: { ... }: keys that replace the level's own on Easy / Hard
 ///    (obGameMaster.campLevel, picked on the mission select); Normal is the level as written.
 ///  - sentry: { post: [c, r], lanes: [...] } (H1): a unit (entry sentry: true) holds the post;
@@ -144,37 +146,53 @@ function scCampaignLevel()
 			hard: { garrison: [["Pikeman", 10, 6], ["Pikeman", 9, 5], ["Swordsman", 9, 6], ["Archer", 8, 6]] }
 		};
 		//H2, the Orc War Camp: destroy the camp (obOrcCampH2) and the barracks
+		//H2's squad: [type, col, row] (Normal: the H1 six, a Monk and a Cavalier)
+		var _h2T1 = [
+			["Pikeman", 10, 6], ["Pikeman", 10, 7],
+			["Swordsman", 9, 7], ["Swordsman", 9, 8],
+			["Archer", 8, 7], ["Archer", 8, 6]
+		];
+		//H2's spawn options: [type, col, row, how, "", building]; a unit whose building
+		//has burned doesn't come (the camp's hexes, then the barracks')
+		var _h2Camp = [[16, 5], [18, 5], [16, 6], [18, 6]];
+		var _h2Barr = [[16, 7], [18, 7], [17, 8], [16, 6], [18, 6]];
+		var _h2From = function(_type, _hexes, _bld)
+		{
+			var _o = [];
+			for (var i = 0; i < array_length(_hexes); i++) { array_push(_o, [_type, _hexes[i][0], _hexes[i][1], "hunt", "", _bld]); }
+			return [_o];
+		};
 		_levels[$ "rmLevelH2"] = {
-			//Paths end next to your base (at 10, 6)
-			paths: {
-				north: [[12, 4], [11, 5], [11, 6]],
-				south: [[12, 8], [11, 8], [11, 7]],
-				midN: [[15, 6], [14, 5], [13, 6], [12, 5], [11, 6]],
-				midS: [[15, 7], [14, 7], [13, 7], [12, 7], [11, 7]],
-				harpyN: [[18, 4], [17, 4], [16, 4], [15, 5], [14, 4], [13, 4], [12, 4], [11, 5], [11, 6]],
-				harpyS: [[18, 8], [17, 9], [16, 8], [15, 9], [14, 8], [13, 9], [12, 8], [11, 8], [11, 7]]
-			},
-			//The flank Goblins on the hills charge your base from both sides; the
-			//Raider counter-attacks near the buildings; the Shaman supports the push.
-			//The Centaurs hold their posts (not listed: guard).
+			//A squad level: no base, no energy, no deploying. Burn the camp (17, 6) and the
+			//barracks (17, 7); lose the whole squad and you lose. The only ground ways
+			//east: the forest at (14, 5) or at (14, 7).
+			squad: true,
+			garrison: array_concat(_h2T1, [["Monk", 10, 5], ["Cavalier", 8, 8]]),
+			//The hill Goblins wait in ambush until you come within 3; the Raider hits
+			//anything near the buildings; the Shaman supports. The Centaurs hold their
+			//posts (not listed: guard).
 			units: [
-				{ at: [13, 4], behaviour: "path", path: "north" },
-				{ at: [13, 9], behaviour: "path", path: "south" },
+				{ at: [13, 4], behaviour: "ambush", radius: 3 },
+				{ at: [13, 9], behaviour: "ambush", radius: 3 },
 				{ at: [16, 5], behaviour: "leash" },
 				{ at: [17, 5], behaviour: "support" }
 			],
 			leashRadius: 3,
-			waveWait: 2,
-			//Hit one of these and the waiting orcs within defendRadius come for you
+			//Close in on a building and the orcs around it plug the gaps next to it
 			defend: [obOrcCampH2, obOrcBarracksH2],
 			defendRadius: 3,
-			spawner: obOrcCampH2,
-			//Goblin pairs wait for the Raider, then push together behind it
+			//Each building sends its own orcs, who hunt your squad (no spawner: one
+			//building burning doesn't stop the other's). 16 enemy turns, cycled: the camp
+			//a Goblin or a Harpy every 4th turn, the barracks a Goblin or a Raider every 8th.
 			spawns: [
-				[ [["Goblin", 16, 6, "wave:midN"]], [["Goblin", 16, 7, "wave:midS"]] ],
-				[ [["Harpy", 18, 5, "raid:harpyN"]], [["Harpy", 18, 7, "raid:harpyS"]] ],
-				[ [["Raider", 16, 6, "hunt"], ["Raider", 16, 7, "hunt"]] ]
-			]
+				[], [], [], _h2From("Goblin", _h2Camp, obOrcCampH2),
+				[], _h2From("Goblin", _h2Barr, obOrcBarracksH2), [], _h2From("Harpy", _h2Camp, obOrcCampH2),
+				[], [], [], _h2From("Goblin", _h2Camp, obOrcCampH2),
+				[], _h2From("Raider", _h2Barr, obOrcBarracksH2), [], _h2From("Harpy", _h2Camp, obOrcCampH2)
+			],
+			//Easy: a second Monk. Hard: no Cavalier. The orcs are the same on every difficulty.
+			easy: { garrison: array_concat(_h2T1, [["Monk", 10, 5], ["Monk", 8, 8], ["Cavalier", 7, 7]]) },
+			hard: { garrison: array_concat(_h2T1, [["Monk", 10, 5]]) }
 		};
 		//H3, the Orc Stronghold: destroy the stronghold (obOrcStrongholdH3)
 		_levels[$ "rmLevelH3"] = {
@@ -1581,6 +1599,16 @@ function scCampaignSpawn(_l)
 	for (var g = 0; g < array_length(_turn); g++)
 	{
 		var _opts = _turn[g];
+		//H2: an option naming its building (6th entry) only while that building stands
+		var _live = [];
+		for (var k = 0; k < array_length(_opts); k++)
+		{
+			var _ob = _opts[k];
+			if array_length(_ob) > 5 && (!instance_exists(_ob[5]) || (variable_instance_exists(instance_find(_ob[5], 0), "dead") && instance_find(_ob[5], 0).dead == true)) { continue; }
+			array_push(_live, _ob);
+		}
+		if array_length(_live) == 0 { continue; }
+		_opts = _live;
 		var _pick = scCampaignSpawnTile(_opts, _used, _b);
 		if !is_array(_pick)
 		{
@@ -2170,8 +2198,19 @@ function scCampaignAct()
 			if _sc > _preyS { _preyS = _sc; _prey = _f; }
 		}
 		if _ctx.prioritySeen != noone { _prey = _ctx.prioritySeen; } //Ryelius first
+		if _prey == noone && _ctx.objective == noone
+		{
+			//Squad levels have no base to march on: the nearest of your units, seen or not
+			var _bd = 999;
+			with (obAbsoluteUnit)
+			{
+				if pController != obPlayer1 || dying == true { continue; }
+				var _d = scHexDistance(id, _hunters[0]);
+				if _d < _bd { _bd = _d; _prey = id; }
+			}
+		}
 		if _prey != noone { _ctx.objective = _prey; }
-		if scAiBestMove(_ctx) { return true; }
+		if _ctx.objective != noone && scAiBestMove(_ctx) { return true; } //(nobody left to hunt: nothing to do)
 		_ctx.mine = _allMine;
 	}
 	if scCampaignMakeSpace(_ctx, _l) { return true; }
