@@ -562,12 +562,13 @@ function scCampaignH6Spawns()
 
 /// H8's waves: one every 2nd enemy turn (from the 2nd), on the free hexes of columns
 /// 17 to 19 (the front column first). Each wave is a plain T1 demon and an upgraded
-/// one, marching on your base, led by a custom demon (Fury, Cerberus, Magog,
+/// one (every 2nd wave a Gog or Fiend in place of the plain one), marching on your base, led by a custom demon (Fury, Cerberus, Magog,
 /// Cinderwing, Sin Eater in turn); every 4th wave the Infernal Warden leads instead.
 function scCampaignH8Spawns()
 {
 	static _hexes = [[17, 5], [17, 6], [17, 7], [17, 8], [18, 5], [18, 7], [18, 4], [18, 8], [19, 5], [19, 8]];
 	var _t1 = ["Imp", "Minion", "Darkhound"];
+	var _t2 = ["Fiend", "Gog"];
 	var _lead = [["Fury", "hunt"], ["Cerberus", "hunt"], ["Magog", ["north", "middle", "south"]],
 		["Cinderwing", ["raid:north", "raid:south"]], ["Sin Eater", "support"]];
 	var _lanes = ["north", "middle", "south"];
@@ -575,7 +576,7 @@ function scCampaignH8Spawns()
 	for (var w = 1; w <= 20; w++) //20 waves (40 enemy turns), then it starts over
 	{
 		var _wave = [
-			[_t1[w mod 3], _lanes],
+			(w mod 2 == 0) ? [_t2[(w div 2) mod 2], _lanes] : [_t1[w mod 3], _lanes], //every 2nd wave a T2 in place of the plain T1
 			[_t1[(w - 1) mod 3], _lanes, "up"],
 			(w mod 4 == 0) ? ["Infernal Warden", "middle"] : _lead[(w - 1) mod 5]
 		];
@@ -604,7 +605,8 @@ function scCampaignH8Spawns()
 /// hutWaveFrom hex) sends hutWaveSize demons at your base, for as long as it stands; the
 /// nearer huts send none, so burning them doesn't ease the waves. The first is a custom
 /// demon to lead (Fury, Cerberus, Magog, Cinderwing, Sin Eater in turn; every 8th wave
-/// the Infernal Warden), then T1s, upgraded and plain in turn. Each demon appears on
+/// the Infernal Warden), then T1s, upgraded and plain in turn (every 2nd wave the 4th is a
+/// Fiend or Gog instead). Each demon appears on
 /// the free hex nearest the hut (within 2), on the side away from your base. Returns
 /// this enemy turn's spawns, in the shape of one entry of a level's spawns list.
 function scCampaignHutWave(_l)
@@ -620,6 +622,7 @@ function scCampaignHutWave(_l)
 	}
 	if _hut == noone { return []; } //burned: no more waves
 	var _t1 = ["Imp", "Minion", "Darkhound"];
+	var _t2 = ["Gog", "Fiend"];
 	var _leads = [["Fury", "hunt"], ["Cerberus", "hunt"], ["Magog", ["north", "middle", "south"]],
 		["Cinderwing", ["raid:north", "raid:south"]], ["Sin Eater", "support"]];
 	var _lanes = ["north", "middle", "south"];
@@ -628,6 +631,7 @@ function scCampaignHutWave(_l)
 	{
 		var _r = [_t1[(_w - 2 + k) mod 3], _lanes];
 		if k mod 2 == 1 { array_push(_r, "up"); }
+		if k == 3 && _w mod 2 == 0 { _r = [_t2[(_w div 2) mod 2], _lanes]; } //every 2nd wave a T2 in the 4th slot
 		array_push(_roles, _r);
 	}
 	var _base = instance_exists(obPlayer1Base) ? instance_find(obPlayer1Base, 0) : noone;
