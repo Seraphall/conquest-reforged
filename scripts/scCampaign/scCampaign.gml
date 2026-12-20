@@ -44,6 +44,8 @@
 ///  - villages: [[c, r, sprite], ...] and villageObject (H1): your buildings, placed at the
 ///    start. The enemy hits any it can reach before anything else ("villageAttack"), and
 ///    paths that end next to one find a free hex next to the nearest one standing.
+///  - remove: [[c, r], ...]: room-placed enemy units left out (per difficulty, H4).
+///  - emerge: { unit, at, near, radius, who }: a unit that appears once when who comes near (scCampaignEmerge).
 ///  - squad: true: no base, no deploying; you lose when your last unit dies (scCampaignWipeCheck).
 ///  - A spawn option may name its building as a 6th entry ([type, c, r, how, "", obX]): it
 ///    only comes while that building stands (H2's camp and barracks, with no spawner).
@@ -298,7 +300,18 @@ function scCampaignLevel()
 				{ at: [16, 5], behaviour: "ambush" },
 				{ at: [18, 6], behaviour: "ambush" }
 			], //(the Shooters aren't listed: they guard)
-			spawns: [] //none (Koji)
+			spawns: [], //none (Koji)
+			//Hard is the room's full lineup. Normal leaves out a Dreadfang and a Mancer; Easy
+			//also the other Mancer and every Wurm (and has no Mega Wurm).
+			remove: [[17, 7], [18, 7]],
+			//Normal and Hard: the Mega Wurm bursts out of the water at (16, 5) when Ryelius
+			//comes within 3 of the destination, and hunts him
+			emerge: { unit: "MegaWurm", at: [16, 5], near: [17, 8], radius: 3, who: "Ryelius" },
+			hard: { remove: [] },
+			easy: {
+				remove: [[17, 7], [18, 7], [16, 8], [12, 4], [13, 4], [13, 6], [15, 8], [16, 5], [18, 6]],
+				emerge: { unit: "MegaWurm", at: [16, 5], near: [17, 8], radius: -1, who: "Ryelius" } //(never)
+			}
 		};
 		//H5, Voranthos: kill Voranthos (Ryelius must survive). Every undead under his
 		//command has Undying; he waits in the north-east corner, walled in by his guard,
@@ -1061,6 +1074,34 @@ function scCampaignBlock(_ctx, _l)
 	return false;
 }
 
+/// Level key emerge: { unit, at: [c, r], near: [c, r], radius, who }: once per level, at
+/// the start of an enemy turn when the unit named who (Ryelius) is within radius of
+/// near, the unit appears on at (or the nearest free hex within 2) and hunts (H4's
+/// Mega Wurm, out of the water).
+function scCampaignEmerge(_l)
+{
+	if !variable_struct_exists(_l, "emerge") { return; }
+	var _gm = obGameMaster;
+	if variable_instance_exists(_gm, "campEmerged") && _gm.campEmerged == true { return; }
+	var _em = _l.emerge;
+	var _nx = scHexX(_em.near[0]), _ny = scHexY(_em.near[0], _em.near[1]);
+	var _seen = false;
+	with (obAbsoluteUnit)
+	{
+		if pController == obPlayer1 && dying == false && name == _em.who && scHexDistanceXY(x, y, _nx, _ny) <= _em.radius { _seen = true; }
+	}
+	if !_seen { return; }
+	var _obj = asset_get_index("ob" + string_replace_all(_em.unit, " ", ""));
+	if _obj == -1 { return; }
+	var _pick = scCampaignSpawnTile([[_em.unit, _em.at[0], _em.at[1], "hunt"]], [], noone);
+	if !is_array(_pick) { return; } //no room this turn: next turn
+	var _t = _pick[1];
+	var _u = instance_create_depth(_t.x, _t.y, 0, _obj);
+	scCampaignAdopt(_u, "hunt", "");
+	_u.visible = false; //until the fog update says otherwise
+	_gm.campEmerged = true;
+}
+
 /// The campaign difficulty for the enemy's play: 1 Easy, 2 Normal, 3 Hard (tutorial
 /// lessons always play Normal).
 function scCampaignLevelNow()
@@ -1588,10 +1629,22 @@ function scCampaignRoomStart(_loaded)
 	obGameMaster.campTurn = _loaded ? obGameMaster.campTurn : 0;
 	if _loaded { return; }
 	obGameMaster.campBacklog = []; //spawns still waiting for room ("backlog" levels)
+	obGameMaster.campEmerged = false; //H4: the Mega Wurm hasn't come out yet (scCampaignEmerge)
 	var _l = scCampaignLevel();
 	scCampaignHuts(_l); //H9's demon huts
 	scCampaignVillages(_l); //H1's villages
 	scCampaignFoes(_l); //units the level places itself (tutorial lessons)
+	//remove: [[c, r], ...]: room units this difficulty leaves out (H4's lineups)
+	if variable_struct_exists(_l, "remove")
+	{
+		var _rm = _l.remove;
+		with (obAbsoluteUnit)
+		{
+			if pController == obPlayer1 { continue; }
+			var _rc = scHexCol(x), _rr = scHexRow(x, y);
+			for (var i = 0; i < array_length(_rm); i++) { if _rm[i][0] == _rc && _rm[i][1] == _rr { instance_destroy(id, false); break; } }
+		}
+	}
 	with (obAbsoluteUnit)
 	{
 		if pController == obPlayer1 { continue; }
@@ -2144,6 +2197,7 @@ function scCampaignStep()
 		var _new = scCampaignSpawn(scCampaignLevel());
 		scCampaignBodyguards(scCampaignLevel()); //H8: Pit Brutes to Gorg's side
 		scCampaignSentryTick(scCampaignLevel()); //H1: a waiting Goblin takes over the watch
+		scCampaignEmerge(scCampaignLevel()); //H4: the Mega Wurm bursts out
 		scCampaignPairUp(scCampaignLevel());
 		scCampaignWaves(scCampaignLevel(), _new);
 		_gm.campTurn++;
