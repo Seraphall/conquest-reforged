@@ -271,6 +271,16 @@ else if room == rmMission
 			scDrawText(xoff, 560, "He calls wave after wave of demons to his side. Your Commanders and upgrades are ready from the start.");
 			scDrawText(xoff, 600, "Break through and bring Gorg down.");
 		break;
+		
+		case "H9":
+			//(Brazilian Portuguese: English until it is translated. Draft text.)
+			scDrawText(xoff, 340, "Raze the Huts");
+			scDrawText(xoff, 390, "Objective: Destroy all three demon huts. Protect your base.");
+			scDrawText(xoff, 480, "Gorg is dead, but the Demon Horde still has a foothold in the scorched lands.");
+			scDrawText(xoff, 520, "Three demon huts keep calling more demons through. Each one is guarded.");
+			scDrawText(xoff, 560, "Every hut you burn means fewer demons in each wave.");
+			scDrawText(xoff, 600, "Burn them all and drive the Horde out.");
+		break;
 	}
 	draw_set_color(c_white);
 }

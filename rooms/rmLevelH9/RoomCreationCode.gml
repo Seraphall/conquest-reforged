@@ -109,3 +109,20 @@ switch (backNum)
 		layer_background_sprite(back_id, spBackground26);
 	break;
 }
+/*H9: your base, energy, every upgrade and a Commander from turn 1 (scCampaignLevel's
+commanderTurn), as in H8. The Demon Horde has no base: destroy its three huts to win*/
+obGameMaster.tileTheme = "scorched";
+obGameMaster.commanderOn = true;
+obGameMaster.upgradesOn = true;
+obGameMaster.t1Up = true;
+obGameMaster.t2Up = true;
+obGameMaster.t3Up = true;
+obGameMaster.pCharge = 5;
+obGameMaster.pEnergy = 5;
+obPlayer1.enMa = 5;
+obPlayer1.enAv = 5;
+obPlayer1.enTo = 5;
+obPlayer1.command = false; //name your own Commander
+with obJukebox { scPlayerTheme(obPlayer1); }
+obPlayer2.faction = "Inferno";
+with obJukebox { scPlayerTheme(obPlayer2); }
