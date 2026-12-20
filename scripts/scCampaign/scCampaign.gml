@@ -71,6 +71,12 @@ function scCampaignLevel()
 	{
 		_levels = {};
 		//H1, Orcs in the Hills: destroy the Orcish Outpost (obOrcCampH1)
+		//H1's squad: [type, col, row]
+		var _h1Squad = [
+			["Pikeman", 10, 6], ["Pikeman", 9, 5],
+			["Swordsman", 9, 6], ["Swordsman", 9, 7],
+			["Archer", 8, 6], ["Archer", 8, 7]
+		];
 		//H1's spawn options (one orc, the first free hex of each list)
 		var _h1Gob = [["Goblin", 17, 6, ["laneN", "laneS"]], ["Goblin", 16, 5, "laneN"], ["Goblin", 18, 5, ["laneN", "laneS"]]];
 		var _h1Har = [["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 17, 6, ["harpyN", "harpyS", "harpyMid"]]];
@@ -84,11 +90,7 @@ function scCampaignLevel()
 			villages: [[7, 6, spEmpireT1], [7, 7, spEmpireT2]],
 			villageObject: obVillageH1,
 			//Your squad at the start: [type, col, row]
-			garrison: [
-				["Pikeman", 10, 6], ["Pikeman", 9, 5],
-				["Swordsman", 9, 6], ["Swordsman", 9, 7],
-				["Archer", 8, 6], ["Archer", 8, 7]
-			],
+			garrison: _h1Squad,
 			//Paths end next to the villages (taken: the free hex next to the nearest one
 			//standing, see scCampaignTownGoal)
 			paths: {
@@ -122,8 +124,9 @@ function scCampaignLevel()
 			spawns: [
 				[], [ _h1Gob ], [], [ _h1Har ], [], [ _h1Har ]
 			],
-			//Easy: one every 3rd enemy turn. Hard: two every 3 enemy turns, from the first.
-			easy: { spawns: [ [], [], [ _h1Gob ], [], [], [ _h1Har ], [], [], [ _h1Har ] ] },
+			//Easy: two more Pikemen in the squad (same orcs). Hard: two orcs every 3 enemy
+			//turns, from the first.
+			easy: { garrison: array_concat(_h1Squad, [["Pikeman", 10, 5], ["Pikeman", 9, 8]]) },
 			hard: { spawns: [ [ _h1Gob ], [], [ _h1Har ], [ _h1Har ], [], [ _h1Gob ] ] }
 		};
 		//H2, the Orc War Camp: destroy the camp (obOrcCampH2) and the barracks
