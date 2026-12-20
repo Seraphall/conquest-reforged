@@ -64,6 +64,13 @@ optionGetValue "sdkHashLinux" SDK_HASH_LINUX
 
 # SDK Path
 optionGetValue "sdkPath" SDK_PATH
+
+# Per-machine SDK path override (see post_build_step.bat for the order)
+if [ -n "$STEAMWORKS_SDK_PATH" ]; then
+    SDK_PATH="$STEAMWORKS_SDK_PATH"
+elif [ -f "$YYprojectDir/steamworks_sdk_path.local.txt" ]; then
+    SDK_PATH="$(head -n 1 "$YYprojectDir/steamworks_sdk_path.local.txt" | tr -d '\r')"
+fi
 optionGetValue "sdkVersion" SDK_VERSION
 
 # Debug Mode
