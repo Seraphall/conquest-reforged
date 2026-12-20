@@ -208,29 +208,35 @@ function scCampaignLevel()
 			hard: { garrison: array_concat(_h2T1, [["Monk", 10, 5]]) }
 		};
 		//H3, the Orc Stronghold: destroy the stronghold (obOrcStrongholdH3)
+		//H3's squad: [type, col, row] (Normal: the starter six, 2 Monks, a Cavalier, a
+		//Paladin and a Griffin)
+		var _h3Core = [
+			["Pikeman", 11, 7], ["Pikeman", 11, 8],
+			["Swordsman", 10, 7], ["Swordsman", 9, 8],
+			["Archer", 9, 7], ["Archer", 8, 7],
+			["Monk", 10, 6], ["Monk", 9, 6], ["Cavalier", 8, 6], ["Paladin", 11, 6]
+		];
+		//The stronghold's units: (19, 8) first, else the nearest free hex
+		var _h3Gob = [["Goblin", 19, 8, "hunt"], ["Goblin", 18, 8, "hunt"], ["Goblin", 18, 7, "hunt"]];
+		var _h3Har = [["Harpy", 19, 8, "hunt"], ["Harpy", 18, 8, "hunt"], ["Harpy", 18, 7, "hunt"]];
 		_levels[$ "rmLevelH3"] = {
-			//Paths end next to your base (at 10, 6)
-			paths: {
-				ridge: [[13, 5], [12, 5], [11, 6]],
-				south: [[15, 7], [14, 6], [13, 7], [12, 7], [11, 7]],
-				north: [[15, 7], [14, 6], [13, 6], [12, 6], [11, 6]],
-				raidN: [[15, 7], [14, 6], [13, 6], [12, 5], [11, 6]],
-				ogre: [[15, 7], [14, 6], [13, 7], [12, 6], [11, 7]],
-				harpyN: [[15, 6], [14, 5], [13, 5], [12, 5], [11, 6]],
-				harpyS: [[14, 8], [13, 8], [12, 7], [11, 7]]
-			},
-			//One way in: the hills hex at (15, 7). The Troll and Ogre hold its inner
-			//side, the Shamans keep them healed, the inner Raider hits whatever gets
-			//through. The Centaurs hold their posts (not listed: guard).
+			//A squad level: no base, no energy, no deploying. Raze the stronghold at
+			//(19, 9); lose the whole squad and you lose. One way in on foot: the hills hex
+			//at (15, 7). The mud and bog along the top is a dead end, except for flyers.
+			squad: true,
+			paths: {}, //none: every orc here holds, guards or hunts
+			garrison: array_concat(_h3Core, [["Griffin", 9, 9]]),
+			//The Troll and Ogre step onto the inner side of the gate when you close in and
+			//hold it; the Shaman keeps them healed; the inner Raider hits whatever gets
+			//near; the north Raider hunts your squad from the start. The Centaurs hold
+			//their posts (not listed: guard).
 			units: [
-				{ at: [14, 4], behaviour: "path", path: "ridge" }, //cheeky opener
-				{ at: [17, 8], behaviour: "leash", watch: [15, 7], radius: 1 }, //Troll
-				{ at: [18, 7], behaviour: "leash", watch: [15, 7], radius: 1 }, //Ogre
+				{ at: [14, 4], behaviour: "hunt" }, //cheeky: straight at you
+				{ at: [17, 8], behaviour: "leash", watch: [15, 7], radius: 1, block: [[16, 7], [16, 6]] }, //Troll
+				{ at: [18, 7], behaviour: "leash", watch: [15, 7], radius: 1, block: [[16, 6], [16, 7]] }, //Ogre
 				{ at: [17, 7], behaviour: "leash", radius: 2 }, //inner Raider
-				{ at: [18, 8], behaviour: "support", stay: true },
-				{ at: [19, 8], behaviour: "support", stay: true }
+				{ at: [18, 8], behaviour: "support", stay: true }
 			],
-			waveWait: 2,
 			//Hit the stronghold, or come near the gate, and waiting orcs come for you
 			defend: [obOrcStrongholdH3],
 			defendHexes: [{ at: [15, 7], radius: 2 }],
@@ -239,16 +245,24 @@ function scCampaignLevel()
 			siegeHex: [15, 7],
 			siegeRadius: 2,
 			spawner: obOrcStrongholdH3,
-			//Goblins wait for the next Ogre or Raider and march out behind it (about 3.2
-			//energy of units a turn against your 5). They
-			//wait at (16, 8), so the leader can come out at (16, 7).
+			//A Goblin or a Harpy every 4th enemy turn (8 turns, cycled), hunting your squad
 			spawns: [
-				[ [["Raider", 16, 7, "hunt"], ["Raider", 16, 6, "hunt"]] ],
-				[ [["Harpy", 15, 9, "raid:harpyS"]], [["Goblin", 16, 8, "wave:south"], ["Goblin", 16, 7, "wave:south"]], [["Harpy", 16, 6, "raid:harpyN"]] ],
-				[ [["Ogre", 16, 7, "hunt"], ["Ogre", 16, 6, "hunt"]] ],
-				[ [["Harpy", 15, 9, "raid:harpyS"]], [["Goblin", 16, 8, "wave:north"], ["Goblin", 16, 7, "wave:north"]] ], //(one Harpy fewer than the first raid)
-				[ [["Raider", 16, 7, "hunt"], ["Raider", 16, 6, "hunt"]] ]
-			]
+				[], [], [], [ _h3Gob ],
+				[], [], [], [ _h3Har ]
+			],
+			//Easy: another Paladin and Cavalier, and the Troll and Ogre just guard the gate
+			//(no blocking). Hard: no Griffin. The orcs are the same on every difficulty.
+			easy: {
+				garrison: array_concat(_h3Core, [["Griffin", 9, 9], ["Paladin", 8, 8], ["Cavalier", 7, 7]]),
+				units: [
+					{ at: [14, 4], behaviour: "hunt" },
+					{ at: [17, 8], behaviour: "leash", watch: [15, 7], radius: 1 },
+					{ at: [18, 7], behaviour: "leash", watch: [15, 7], radius: 1 },
+					{ at: [17, 7], behaviour: "leash", radius: 2 },
+					{ at: [18, 8], behaviour: "support", stay: true }
+				]
+			},
+			hard: { garrison: _h3Core }
 		};
 		//H4, Treacherous Territory: get Ryelius to the destination (obDestinationH4)
 		//alive. The undead march on your base and ambush the way through the swamp.
@@ -1012,8 +1026,8 @@ function scCampaignSentryGuard(_ctx, _l)
 	return false;
 }
 
-/// Units with a block list (H2's Raider): while one of the level's defend buildings is
-/// threatened, step to the first free hex of the list and hold it (it's left out of the
+/// Units with a block list (H2's Raider, H3's Troll and Ogre): while one of the level's
+/// defend buildings is threatened (or a foe is near one of its defendHexes), step to the first free hex of the list and hold it (it's left out of the
 /// rest of the action, so leash and plug don't pull it away). True if one moved.
 function scCampaignBlock(_ctx, _l)
 {
@@ -1021,6 +1035,16 @@ function scCampaignBlock(_ctx, _l)
 	var _blds = scCampaignDefended(_l);
 	var _threat = noone;
 	for (var b = 0; b < array_length(_blds) && _threat == noone; b++) { _threat = scCampaignThreat(_ctx, _blds[b]); }
+	if _threat == noone && variable_struct_exists(_l, "defendHexes") && array_length(_blds) > 0
+	{
+		//H3: or one of your units near a defended hex (the gate)
+		for (var d = 0; d < array_length(_l.defendHexes) && _threat == noone; d++)
+		{
+			var _dh = _l.defendHexes[d];
+			var _dx = scHexX(_dh.at[0]), _dy = scHexY(_dh.at[0], _dh.at[1]);
+			for (var i = 0; i < array_length(_ctx.targets); i++) { if scHexDistanceXY(_ctx.targets[i].x, _ctx.targets[i].y, _dx, _dy) <= _dh.radius { _threat = _ctx.targets[i]; break; } }
+		}
+	}
 	if _threat == noone { return false; }
 	var _free = [];
 	var _moved = false;

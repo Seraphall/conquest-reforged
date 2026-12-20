@@ -112,9 +112,11 @@ switch (backNum)
 
 obGameMaster.commanderOn = false;
 obGameMaster.upgradesOn = false;
-obGameMaster.pCharge = 5;
-obGameMaster.pEnergy = 5;
-obPlayer1.enMa = 5;
-obPlayer1.enAv = 5;
-obPlayer1.enTo = 5;
+/*H3: a squad level (scCampaign: squad), with no base and no deploying, so no energy,
+upgrades or Commander purchase*/
+obGameMaster.pCharge = 0;
+obGameMaster.pEnergy = 0;
+obPlayer1.enMa = 0;
+obPlayer1.enAv = 0;
+obPlayer1.enTo = 0;
 with obJukebox { scPlayerTheme(obPlayer1); }
