@@ -832,6 +832,7 @@
     {"id":{"name":"rmLevelH6","path":"rooms/rmLevelH6/rmLevelH6.yy",},},
     {"id":{"name":"rmLevelH7","path":"rooms/rmLevelH7/rmLevelH7.yy",},},
     {"id":{"name":"rmLevelH8","path":"rooms/rmLevelH8/rmLevelH8.yy",},},
+    {"id":{"name":"rmLevelH9","path":"rooms/rmLevelH9/rmLevelH9.yy",},},
     {"id":{"name":"rmLevelTemplate","path":"rooms/rmLevelTemplate/rmLevelTemplate.yy",},},
     {"id":{"name":"rmMission","path":"rooms/rmMission/rmMission.yy",},},
     {"id":{"name":"rmMissionSelect","path":"rooms/rmMissionSelect/rmMissionSelect.yy",},},
@@ -2911,6 +2912,7 @@
     {"roomId":{"name":"rmLevelTemplate","path":"rooms/rmLevelTemplate/rmLevelTemplate.yy",},},
     {"roomId":{"name":"rmLevelH7","path":"rooms/rmLevelH7/rmLevelH7.yy",},},
     {"roomId":{"name":"rmLevelH8","path":"rooms/rmLevelH8/rmLevelH8.yy",},},
+    {"roomId":{"name":"rmLevelH9","path":"rooms/rmLevelH9/rmLevelH9.yy",},},
   ],
   "templateType":null,
   "TextureGroups":[
