@@ -265,28 +265,26 @@ function scCampaignLevel()
 			hard: { garrison: _h3Core }
 		};
 		//H4, Treacherous Territory: get Ryelius to the destination (obDestinationH4)
-		//alive. The undead march on your base and ambush the way through the swamp.
+		//alive. A small squad, no spawns: only the lizardmen already in the swamp.
 		_levels[$ "rmLevelH4"] = {
-			//Paths end next to your base (at 10, 6)
-			paths: {
-				slasherA: [[12, 5], [11, 6]],
-				slasherB: [[11, 7]],
-				slasherC: [[12, 6], [11, 7]],
-				north: [[13, 5], [12, 5], [11, 6]],
-				middle: [[14, 5], [14, 6], [13, 7], [12, 6], [11, 6]],
-				south: [[14, 6], [13, 7], [12, 7], [11, 7]],
-				stalkerN: [[14, 5], [13, 5], [12, 5], [11, 6]],
-				slither: [[17, 5], [16, 4], [15, 5], [14, 5], [13, 5], [12, 5], [11, 6]],
-				wurm: [[14, 6], [13, 7], [12, 6], [11, 6]]
-			},
+			//A squad level: no base, no energy, no deploying. Ryelius starts at (7, 6) with
+			//his escort on the tiles in front of him; he wins by standing next to the
+			//destination at (17, 8) with a move left. Lose him (or the whole squad) and you lose.
+			squad: true,
+			paths: {}, //none: every lizardman here hunts, holds, guards or ambushes
+			garrison: [
+				["Paladin", 8, 5], ["Paladin", 8, 6],
+				["Cavalier", 9, 5], ["Cavalier", 9, 6, { up: true }], ["Cavalier", 9, 7]
+			],
 			//Kill Ryelius. Wurms ambush from the water and rocks, Shooters hold the
 			//swamp, the Dreadfangs and Mancers hold the destination, the Stalker and
-			//Slitherfang go for Ryelius, and the Slashers keep your base busy.
+			//Slitherfang go for Ryelius, and the Slashers hunt him.
 			priority: "Ryelius",
 			units: [
-				{ at: [13, 5], behaviour: "path", path: "slasherA" },
-				{ at: [11, 8], behaviour: "path", path: "slasherB" },
-				{ at: [13, 7], behaviour: "path", path: "slasherC" },
+				{ at: [13, 5], behaviour: "hunt" }, //Slashers
+				{ at: [13, 7], behaviour: "hunt" },
+				{ at: [11, 8], behaviour: "hunt" },
+				{ at: [16, 6], behaviour: "hunt" },
 				{ at: [15, 5], behaviour: "leash", radius: 2, huntOnSight: true }, //Stalker
 				{ at: [18, 4], behaviour: "leash", watch: [17, 8], radius: 3 }, //Slitherfang
 				{ at: [16, 7], behaviour: "leash", watch: [17, 8], radius: 2 }, //Dreadfang
@@ -299,20 +297,8 @@ function scCampaignLevel()
 				{ at: [15, 8], behaviour: "ambush" },
 				{ at: [16, 5], behaviour: "ambush" },
 				{ at: [18, 6], behaviour: "ambush" }
-			],
-			spawner: obDestinationH4,
-			spawns: [
-				[ [["Slasher", 14, 4, "north"]], [["Slasher", 14, 5, "south"]], [["Slasher", 15, 5, "middle"]] ],
-				[ [["Stalker", 15, 7, "hunt"]] ],
-				[ [["Slitherfang", 18, 4, "hunt"]] ],
-				[ [["Stalker", 15, 5, "hunt"]] ],
-				//The Shooters and Wurms come back to their posts
-				[ [["Shooter", 14, 7, "guard"]], [["Shooter", 13, 8, "guard"]], [["Shooter", 12, 8, "guard"]],
-				  [["Shooter", 14, 8, "guard"]], [["Shooter", 13, 9, "guard"]] ],
-				[ [["Wurm", 12, 4, "ambush"]], [["Wurm", 13, 4, "ambush"]], [["Wurm", 13, 6, "ambush"]],
-				  [["Wurm", 16, 5, "ambush"]], [["Wurm", 15, 8, "ambush"]], [["Wurm", 18, 6, "ambush"]] ],
-				[ [["MegaWurm", 15, 7, "hunt"]] ]
-			]
+			], //(the Shooters aren't listed: they guard)
+			spawns: [] //none (Koji)
 		};
 		//H5, Voranthos: kill Voranthos (Ryelius must survive). Every undead under his
 		//command has Undying; he waits in the north-east corner, walled in by his guard,
