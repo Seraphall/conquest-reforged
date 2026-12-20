@@ -838,10 +838,54 @@ function scCampaignRockRelief(_l, _u)
 	_u.aiPost = _l.rock;
 }
 
-/// H1: a new unit (_u) takes over the level's sentry post; the one it relieves marches
-/// down one of the sentry's lanes (at random, but not one whose first hex is taken, so
-/// the two don't block each other at the post).
+/// H1: one of your units is close to the sentry's post (within 4 hexes), or noone.
+function scCampaignSentryFoe(_l)
+{
+	var _p = _l.sentry.post;
+	var _px = scHexX(_p[0]), _py = scHexY(_p[0], _p[1]);
+	var _foe = noone, _foeD = 5;
+	with (obAbsoluteUnit)
+	{
+		if pController != obPlayer1 || dying == true { continue; }
+		var _d = scHexDistanceXY(x, y, _px, _py);
+		if _d < _foeD { _foeD = _d; _foe = id; }
+	}
+	return _foe;
+}
+
+/// H1: a new sentry unit (_u) spawned. With your units close by, the watch stays put and
+/// the new one joins the defence ("guard", so it plugs gaps by the outpost) until the
+/// coast is clear (scCampaignSentryTick); otherwise it takes over at once.
 function scCampaignSentryRelief(_l, _u)
+{
+	if scCampaignSentryFoe(_l) != noone
+	{
+		scCampaignAdopt(_u, "guard", "");
+		_u.aiSentryWait = true;
+		return;
+	}
+	scCampaignSentryHandover(_l, _u);
+}
+
+/// H1, start of each enemy turn: a sentry unit still waiting takes over once none of
+/// your units is close.
+function scCampaignSentryTick(_l)
+{
+	if !variable_struct_exists(_l, "sentry") || scCampaignSentryFoe(_l) != noone { return; }
+	var _next = noone;
+	with (obAbsoluteUnit)
+	{
+		if pController == obPlayer2 && dying == false && variable_instance_exists(id, "aiSentryWait") && aiSentryWait == true { _next = id; }
+	}
+	if _next == noone { return; }
+	_next.aiSentryWait = false;
+	scCampaignSentryHandover(_l, _next);
+}
+
+/// H1: _u takes over the level's sentry post; the one it relieves marches down one of
+/// the sentry's lanes (at random, but not one whose first hex is taken, so the two
+/// don't block each other at the post).
+function scCampaignSentryHandover(_l, _u)
 {
 	var _s = _l.sentry;
 	with (obAbsoluteUnit)
@@ -866,6 +910,49 @@ function scCampaignSentryRelief(_l, _u)
 	scCampaignAdopt(_u, "hold", "");
 	_u.aiSentry = true;
 	_u.aiPost = _s.post;
+}
+
+/// H1: with your units closing in on the outpost, the sentry steps from its post into
+/// the empty hex next to the outpost that is nearest them, putting itself between you
+/// and the outpost (it walks back to its post once you've gone, scCampaignToPost).
+/// True if it moved.
+function scCampaignSentryGuard(_ctx, _l)
+{
+	if !variable_struct_exists(_l, "sentry") { return false; }
+	var _u = noone;
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _m = _ctx.mine[i];
+		if variable_instance_exists(_m, "aiSentry") && _m.aiSentry == true { _u = _m; }
+	}
+	if _u == noone || _u.moves < 1 || _u.moving == true || scCampaignEngaged(_ctx, _u) { return false; }
+	//The defended building next to the post
+	var _p = _l.sentry.post;
+	var _px = scHexX(_p[0]), _py = scHexY(_p[0], _p[1]);
+	var _blds = scCampaignDefended(_l);
+	var _bld = noone;
+	for (var b = 0; b < array_length(_blds); b++) { if scHexDistanceXY(_blds[b].x, _blds[b].y, _px, _py) <= 1 { _bld = _blds[b]; } }
+	if _bld == noone { return false; }
+	var _threat = scCampaignThreat(_ctx, _bld);
+	if _threat == noone { return false; }
+	//Where it stands now, or an empty hex next to the building one step away: whichever is nearest the threat
+	var _best = noone, _bestD = scHexDistance(_u, _threat);
+	var _adj = scAiNeighbours(scHexCol(_bld.x), scHexRow(_bld.x, _bld.y), _ctx.map);
+	for (var a = 0; a < array_length(_adj); a++)
+	{
+		var _t = _adj[a];
+		if _t.occupied == true || _t.occupier != noone || position_meeting(_t.x, _t.y, obAbsoluteUnit) { continue; }
+		if !scTileWalkable(_t, _threat) || !scTileWalkable(_t, _u) || scHexDistance(_t, _u) != 1 { continue; }
+		var _d = scHexDistance(_t, _threat);
+		if _d < _bestD { _bestD = _d; _best = _t; }
+	}
+	if _best == noone { return false; }
+	if scAiTry({ type: "move", seat: 1, unit: _u.uid, col: scHexCol(_best.x), row: scHexRow(_best.x, _best.y) })
+	{
+		_u.aiPost = _l.sentry.post; //back to its post once you've gone
+		return true;
+	}
+	return false;
 }
 
 /// The campaign difficulty for the enemy's play: 1 Easy, 2 Normal, 3 Hard (tutorial
@@ -1000,6 +1087,8 @@ function scCampaignBodyguards(_l)
 function scCampaignToPost(_ctx, _u)
 {
 	if !variable_instance_exists(_u, "aiPost") || !is_array(_u.aiPost) { return false; }
+	var _l = scCampaignLevel();
+	if variable_instance_exists(_u, "aiSentry") && _u.aiSentry == true && variable_struct_exists(_l, "sentry") && scCampaignSentryFoe(_l) != noone { return false; } //H1: stays between you and the outpost
 	var _c = scHexCol(_u.x), _r = scHexRow(_u.x, _u.y);
 	if _c == _u.aiPost[0] && _r == _u.aiPost[1] { _u.aiPost = undefined; _u.aiHome = [_c, _r]; return false; } //there
 	if _u.moves < 1 || _u.moving == true { return false; }
@@ -1937,6 +2026,7 @@ function scCampaignStep()
 		_gm.aiFresh = false;
 		var _new = scCampaignSpawn(scCampaignLevel());
 		scCampaignBodyguards(scCampaignLevel()); //H8: Pit Brutes to Gorg's side
+		scCampaignSentryTick(scCampaignLevel()); //H1: a waiting Goblin takes over the watch
 		scCampaignPairUp(scCampaignLevel());
 		scCampaignWaves(scCampaignLevel(), _new);
 		_gm.campTurn++;
@@ -1987,6 +2077,7 @@ function scCampaignAct()
 	if scCampaignVillageAttack(_ctx) { return true; } //H1: the villages first
 	if scAiBestAttack(_ctx, _reckless ? -999 : scCampaignAttackBar()) { return true; }
 	if scAiHeal(_ctx) { return true; }
+	if scCampaignSentryGuard(_ctx, _l) { return true; } //H1: the watch steps between you and the outpost
 	scCampaignHold(_ctx, _l); //from here on, the units holding a gap stay put
 	if scCampaignDefendCall(_ctx, _l) { return true; }
 	if scCampaignPlug(_ctx, _l) { return true; }
