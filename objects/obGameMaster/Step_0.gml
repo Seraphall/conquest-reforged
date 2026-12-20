@@ -95,7 +95,7 @@ scAiStep();
 scCampaignStep();
 
 //Title screen vs AI button
-if room == rmTitleScreen && mouse_check_button_pressed(mb_left) && instance_exists(obNet) && obNet.state == "off"
+if room == rmTitleScreen && mouse_check_button_pressed(mb_left) && instance_exists(obNet) && obNet.state == "off" && !scMenuLocked()
 {
 	var _r = scAiButtonRect();
 	if point_in_rectangle(mouse_x, mouse_y, _r[0], _r[1], _r[2], _r[3]) { scAiStart(); }
