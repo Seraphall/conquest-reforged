@@ -38,6 +38,9 @@
 ///  - huts: [[c, r], ...] and hutObject: buildings the level puts on those hexes at the
 ///    start (H9's demon huts); hutWaves: true makes the one on hutWaveFrom send hutWaveSize demons a wave (scCampaignHutWave).
 ///  - A unit entry can add up: true (it starts upgraded, see scCampaignUpgrade).
+///  - A unit entry can add block: [[c, r], ...]: while a defend building is threatened it
+///    moves to the first free hex of the list (H2's Raider, in front of the buildings) and
+///    holds it (scCampaignBlock); otherwise it plays its behaviour.
 ///  - villages: [[c, r, sprite], ...] and villageObject (H1): your buildings, placed at the
 ///    start. The enemy hits any it can reach before anything else ("villageAttack"), and
 ///    paths that end next to one find a free hex next to the nearest one standing.
@@ -172,10 +175,12 @@ function scCampaignLevel()
 			//The hill Goblins wait in ambush until you come within 3; the Raider hits
 			//anything near the buildings; the Shaman supports. The Centaurs hold their
 			//posts (not listed: guard).
+			//On Normal and Hard the Raider steps in front of the buildings when you close in
+			//((16, 6) touches both), Easy keeps it on its leash.
 			units: [
 				{ at: [13, 4], behaviour: "ambush", radius: 3 },
 				{ at: [13, 9], behaviour: "ambush", radius: 3 },
-				{ at: [16, 5], behaviour: "leash" },
+				{ at: [16, 5], behaviour: "leash", block: [[16, 6], [16, 7], [16, 5]] },
 				{ at: [17, 5], behaviour: "support" }
 			],
 			leashRadius: 3,
@@ -183,16 +188,25 @@ function scCampaignLevel()
 			defend: [obOrcCampH2, obOrcBarracksH2],
 			defendRadius: 3,
 			//Each building sends its own orcs, who hunt your squad (no spawner: one
-			//building burning doesn't stop the other's). 16 enemy turns, cycled: the camp
-			//a Goblin or a Harpy every 4th turn, the barracks a Goblin or a Raider every 8th.
+			//building burning doesn't stop the other's). 16 enemy turns, cycled: one orc every
+			//2nd turn, the barracks and the camp taking turns (barracks: Goblin, Goblin,
+			//Goblin, Raider; camp: Goblin, Harpy).
 			spawns: [
-				[], [], [], _h2From("Goblin", _h2Camp, obOrcCampH2),
+				[], _h2From("Goblin", _h2Barr, obOrcBarracksH2), [], _h2From("Goblin", _h2Camp, obOrcCampH2),
 				[], _h2From("Goblin", _h2Barr, obOrcBarracksH2), [], _h2From("Harpy", _h2Camp, obOrcCampH2),
-				[], [], [], _h2From("Goblin", _h2Camp, obOrcCampH2),
+				[], _h2From("Goblin", _h2Barr, obOrcBarracksH2), [], _h2From("Goblin", _h2Camp, obOrcCampH2),
 				[], _h2From("Raider", _h2Barr, obOrcBarracksH2), [], _h2From("Harpy", _h2Camp, obOrcCampH2)
 			],
 			//Easy: a second Monk. Hard: no Cavalier. The orcs are the same on every difficulty.
-			easy: { garrison: array_concat(_h2T1, [["Monk", 10, 5], ["Monk", 8, 8], ["Cavalier", 7, 7]]) },
+			easy: {
+				garrison: array_concat(_h2T1, [["Monk", 10, 5], ["Monk", 8, 8], ["Cavalier", 7, 7]]),
+				units: [
+					{ at: [13, 4], behaviour: "ambush", radius: 3 },
+					{ at: [13, 9], behaviour: "ambush", radius: 3 },
+					{ at: [16, 5], behaviour: "leash" },
+					{ at: [17, 5], behaviour: "support" }
+				]
+			},
 			hard: { garrison: array_concat(_h2T1, [["Monk", 10, 5]]) }
 		};
 		//H3, the Orc Stronghold: destroy the stronghold (obOrcStrongholdH3)
@@ -1000,6 +1014,45 @@ function scCampaignSentryGuard(_ctx, _l)
 	return false;
 }
 
+/// Units with a block list (H2's Raider): while one of the level's defend buildings is
+/// threatened, step to the first free hex of the list and hold it (it's left out of the
+/// rest of the action, so leash and plug don't pull it away). True if one moved.
+function scCampaignBlock(_ctx, _l)
+{
+	if !variable_struct_exists(_l, "defend") { return false; }
+	var _blds = scCampaignDefended(_l);
+	var _threat = noone;
+	for (var b = 0; b < array_length(_blds) && _threat == noone; b++) { _threat = scCampaignThreat(_ctx, _blds[b]); }
+	if _threat == noone { return false; }
+	var _free = [];
+	var _moved = false;
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if !variable_instance_exists(_u, "aiBlock") || !is_array(_u.aiBlock) { array_push(_free, _u); continue; }
+		var _c = scHexCol(_u.x), _r = scHexRow(_u.x, _u.y);
+		var _goal = undefined;
+		for (var k = 0; k < array_length(_u.aiBlock); k++)
+		{
+			var _h = _u.aiBlock[k];
+			if _h[0] == _c && _h[1] == _r { _goal = _h; break; } //on the best free one already
+			var _t = scHexTileAt(_h[0], _h[1]);
+			if _t == noone || _t.occupied == true || _t.occupier != noone || position_meeting(_t.x, _t.y, obAbsoluteUnit) { continue; }
+			_goal = _h; break;
+		}
+		if is_undefined(_goal) { array_push(_free, _u); continue; } //all taken: plays its behaviour
+		if (_goal[0] != _c || _goal[1] != _r) && !_moved && _u.moves >= 1 && _u.moving == false && !scCampaignEngaged(_ctx, _u)
+		{
+			var _step = scCampaignStepTo(_u, _goal[0], _goal[1], _ctx.map);
+			if is_array(_step) && scAiTry({ type: "move", seat: 1, unit: _u.uid, col: _step[0], row: _step[1] }) { _moved = true; }
+		}
+		//(held: not in the rest of the action)
+	}
+	if _moved { return true; }
+	_ctx.mine = _free;
+	return false;
+}
+
 /// The campaign difficulty for the enemy's play: 1 Easy, 2 Normal, 3 Hard (tutorial
 /// lessons always play Normal).
 function scCampaignLevelNow()
@@ -1559,6 +1612,7 @@ function scCampaignRoomStart(_loaded)
 			if variable_struct_exists(_entry, "up") && _entry.up == true { scCampaignUpgrade(id); } //starts upgraded
 			if variable_struct_exists(_entry, "rock") { aiRock = _entry.rock; } //H10: holds the rock until relieved
 			if variable_struct_exists(_entry, "sentry") { aiSentry = _entry.sentry; } //H1: holds the watch until relieved
+			if variable_struct_exists(_entry, "block") { aiBlock = _entry.block; } //H2: blocks in front of the buildings
 		}
 	}
 	scCampaignGarrison(_l); //(after the loop above, which hands every other unit to the enemy)
@@ -2133,6 +2187,7 @@ function scCampaignAct()
 	if scAiBestAttack(_ctx, _reckless ? -999 : scCampaignAttackBar()) { return true; }
 	if scAiHeal(_ctx) { return true; }
 	if scCampaignSentryGuard(_ctx, _l) { return true; } //H1: the watch steps between you and the outpost
+	if scCampaignBlock(_ctx, _l) { return true; } //H2: the Raider steps in front of the buildings
 	scCampaignHold(_ctx, _l); //from here on, the units holding a gap stay put
 	if scCampaignDefendCall(_ctx, _l) { return true; }
 	if scCampaignPlug(_ctx, _l) { return true; }
