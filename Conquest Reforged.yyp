@@ -827,6 +827,7 @@
     {"id":{"name":"rmInfoScreen","path":"rooms/rmInfoScreen/rmInfoScreen.yy",},},
     {"id":{"name":"rmKingOfTheHill","path":"rooms/rmKingOfTheHill/rmKingOfTheHill.yy",},},
     {"id":{"name":"rmLevelH1","path":"rooms/rmLevelH1/rmLevelH1.yy",},},
+    {"id":{"name":"rmLevelH10","path":"rooms/rmLevelH10/rmLevelH10.yy",},},
     {"id":{"name":"rmLevelH2","path":"rooms/rmLevelH2/rmLevelH2.yy",},},
     {"id":{"name":"rmLevelH3","path":"rooms/rmLevelH3/rmLevelH3.yy",},},
     {"id":{"name":"rmLevelH4","path":"rooms/rmLevelH4/rmLevelH4.yy",},},
@@ -2915,6 +2916,7 @@
     {"roomId":{"name":"rmLevelH7","path":"rooms/rmLevelH7/rmLevelH7.yy",},},
     {"roomId":{"name":"rmLevelH8","path":"rooms/rmLevelH8/rmLevelH8.yy",},},
     {"roomId":{"name":"rmLevelH9","path":"rooms/rmLevelH9/rmLevelH9.yy",},},
+    {"roomId":{"name":"rmLevelH10","path":"rooms/rmLevelH10/rmLevelH10.yy",},},
   ],
   "templateType":null,
   "TextureGroups":[

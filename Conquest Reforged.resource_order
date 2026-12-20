@@ -449,6 +449,7 @@
     {"name":"rmInfernoShowcase","order":3,"path":"rooms/rmInfernoShowcase/rmInfernoShowcase.yy",},
     {"name":"rmInfoScreen","order":9,"path":"rooms/rmInfoScreen/rmInfoScreen.yy",},
     {"name":"rmKingOfTheHill","order":14,"path":"rooms/rmKingOfTheHill/rmKingOfTheHill.yy",},
+    {"name":"rmLevelH10","order":9,"path":"rooms/rmLevelH10/rmLevelH10.yy",},
     {"name":"rmLevelH2","order":1,"path":"rooms/rmLevelH2/rmLevelH2.yy",},
     {"name":"rmLevelH3","order":2,"path":"rooms/rmLevelH3/rmLevelH3.yy",},
     {"name":"rmLevelH4","order":3,"path":"rooms/rmLevelH4/rmLevelH4.yy",},
