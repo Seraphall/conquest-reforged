@@ -38,6 +38,9 @@
 ///  - huts: [[c, r], ...] and hutObject: buildings the level puts on those hexes at the
 ///    start (H9's demon huts); hutWaves: true makes the one on hutWaveFrom send hutWaveSize demons a wave (scCampaignHutWave).
 ///  - A unit entry can add up: true (it starts upgraded, see scCampaignUpgrade).
+///  - rock: [c, r], rockLaunch, rockEvery (H10): an Ifrit (unit entry rock: true) holds the
+///    rock; a wave's Ifrit takes its place and the one it relieves raids along "back".
+///    hutWaveKind: "base" plays scCampaignBaseWave, which places waves on hutWaveHexes.
 ///  - siegeHex/siegeRadius: while one of your units is that close to the hex, new
 ///    ground spawns defend it ("leash" on the hex) instead of doing their job.
 ///      "support": a healer that follows the push one hex behind and heals
@@ -370,6 +373,52 @@ function scCampaignLevel()
 			defendRadius: 3,
 			commanderTurn: 1 //(scCommanderTurn) name a Commander from the first turn
 		};
+		//H10, The Demon Gate: your base, 10 energy (all of it every turn), upgrades and a
+		//Commander from turn 1. Destroy the Demon Horde's base (obDemonBaseH10, 10 HV) at
+		//(17, 5) to win. The middle of the map is empty ground: the only walk between the
+		//two sides is column 15's south end, (15, 8) and (15, 9). The rock at (15, 5)
+		//shuts the north, but flyers cross it, landing next to the demon base at (16, 4)
+		//and (16, 5): an Ifrit holds it. Every 2nd enemy turn the base sends a wave from
+		//its south-east side (scCampaignBaseWave); every 3rd wave brings a fresh Ifrit to
+		//the rock, and the one it relieves flies over at your base (the "back" path).
+		_levels[$ "rmLevelH10"] = {
+			//(Koji's tile 11,2)
+			huts: [[17, 5]],
+			hutObject: obDemonBaseH10,
+			hutWaves: true,
+			hutWaveFrom: [17, 5],
+			hutWaveKind: "base", //scCampaignBaseWave, not H9's scCampaignHutWave
+			hutWaveSize: 5, //demons a wave: a custom lead, a T2, then T1s
+			//Where a wave appears, in order (the base's south-east side, clear of its guards)
+			hutWaveHexes: [[18, 6], [19, 6], [18, 7], [19, 7], [17, 8], [18, 8], [19, 8], [17, 9], [19, 9], [19, 5]],
+			rock: [15, 5], //the Ifrit's post
+			rockLaunch: [16, 4], //where a wave's Ifrit appears, next to the rock (left free by the guards)
+			rockEvery: 3, //every 3rd wave the last demon is an Ifrit for the rock
+			//Paths end next to your base (at 10, 6). They only name the last hexes: a demon
+			//walks the shortest way there (through the south end of column 15). "back" is
+			//the relieved Ifrit's raid, over the rock and along the north.
+			paths: {
+				north: [[12, 5], [11, 6]],
+				middle: [[12, 6], [11, 6]],
+				south: [[12, 7], [11, 7]],
+				back: [[14, 5], [13, 5], [12, 5], [11, 6]]
+			},
+			//The guards: the Ifrit on the rock, a Pit Brute on the landing, a Magog behind
+			//it (it reaches the rock), the Warden on the south face where the walk comes
+			//up, and a Sin Eater healing them
+			foes: [["Ifrit", 15, 5], ["Pit Brute", 16, 5], ["Magog", 17, 4], ["Infernal Warden", 17, 6], ["Sin Eater", 18, 5]],
+			units: [
+				{ at: [15, 5], behaviour: "hold", rock: true },
+				{ at: [16, 5], behaviour: "hold" },
+				{ at: [17, 4], behaviour: "hold" },
+				{ at: [17, 6], behaviour: "hold" },
+				{ at: [18, 5], behaviour: "support", stay: true, tend: 1 } //Sin Eater: stays by the base and heals
+			],
+			//Hit the base, or come near it, and the demons around it close up
+			defend: [obDemonBaseH10],
+			defendRadius: 3,
+			commanderTurn: 1 //(scCommanderTurn) name a Commander from the first turn
+		};
 		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
 		//Undying, but his leaderless host throws everything at the town in the middle
 		//of the map. The town shares your base's health: two fronts, one pool.
@@ -666,6 +715,75 @@ function scCampaignHutWave(_l)
 		if array_length(_opts) > 0 { array_push(_turn, _opts); }
 	}
 	return _turn;
+}
+
+/// H10's waves: every 2nd enemy turn (from the 2nd) the demon base sends hutWaveSize
+/// demons at your base for as long as it stands: a custom demon to lead (Fury, Cerberus,
+/// Magog, Cinderwing, Sin Eater in turn), a T2 (Gog or Fiend in turn), then T1s,
+/// upgraded and plain in turn. They appear on the level's hutWaveHexes, the first free
+/// ones in order. Every rockEvery-th wave the last one is an Ifrit instead: it appears
+/// on rockLaunch, next to the rock, and goes to hold it ("rock", see
+/// scCampaignRockRelief). Returns this enemy turn's spawns, in the shape of one entry of
+/// a level's spawns list.
+function scCampaignBaseWave(_l)
+{
+	var _ct = obGameMaster.campTurn;
+	if _ct mod 2 == 0 { return []; } //the quiet turn
+	var _w = (_ct + 1) div 2;
+	var _base = noone;
+	with (_l.hutObject) { if dead == false { _base = id; } }
+	if _base == noone { return []; } //destroyed: no more waves
+	var _t1 = ["Imp", "Minion", "Darkhound"];
+	var _t2 = ["Gog", "Fiend"];
+	var _leads = [["Fury", "hunt"], ["Cerberus", "hunt"], ["Magog", ["north", "middle", "south"]],
+		["Cinderwing", ["raid:north", "raid:south"]], ["Sin Eater", "support"]];
+	var _lanes = ["north", "middle", "south"];
+	var _roles = [_leads[(_w - 1) mod 5], [_t2[_w mod 2], _lanes]];
+	for (var k = 0; array_length(_roles) < _l.hutWaveSize; k++)
+	{
+		var _r = [_t1[(_w + k) mod 3], _lanes];
+		if k mod 2 == 0 { array_push(_r, "up"); }
+		array_push(_roles, _r);
+	}
+	var _rock = variable_struct_exists(_l, "rockEvery") && _l.rockEvery > 0 && _w mod _l.rockEvery == 0;
+	if _rock { _roles[array_length(_roles) - 1] = ["Ifrit", "rock"]; }
+	var _turn = [];
+	for (var e = 0; e < array_length(_roles); e++)
+	{
+		var _g = _roles[e];
+		var _hexes = _l.hutWaveHexes;
+		if !is_array(_g[1]) && _g[1] == "rock" { _hexes = array_concat([_l.rockLaunch], _hexes); } //next to the rock first
+		var _opts = [];
+		for (var i = 0; i < array_length(_hexes); i++)
+		{
+			var _o = [_g[0], _hexes[i][0], _hexes[i][1], _g[1]];
+			if array_length(_g) > 2 { array_push(_o, _g[2]); }
+			array_push(_opts, _o);
+		}
+		array_push(_turn, _opts);
+	}
+	return _turn;
+}
+
+/// H10: a wave's Ifrit (_u, just spawned) is sent to hold the rock. The one holding it
+/// now, if it still stands, is relieved: it raids your base along the "back" path, over
+/// the rock and along the north. The new one waits next to the rock until it's free,
+/// then holds it (aiPost, scCampaignToPost).
+function scCampaignRockRelief(_l, _u)
+{
+	with (obAbsoluteUnit)
+	{
+		if id == _u || pController != obPlayer2 || dying == true { continue; }
+		if !variable_instance_exists(id, "aiRock") || aiRock != true { continue; }
+		aiRock = false;
+		aiPost = undefined;
+		aiBehaviour = "raid";
+		aiPath = "back";
+		aiStep = 0;
+	}
+	scCampaignAdopt(_u, "hold", "");
+	_u.aiRock = true;
+	_u.aiPost = _l.rock;
 }
 
 /// Room Start: the level's huts (H9), on the hexes huts names.
@@ -1127,6 +1245,7 @@ function scCampaignRoomStart(_loaded)
 			if variable_struct_exists(_entry, "script") { aiScript = _entry.script; }
 			if variable_struct_exists(_entry, "hv") { BHV = _entry.hv; HV = _entry.hv; } //starts hurt
 			if variable_struct_exists(_entry, "up") && _entry.up == true { scCampaignUpgrade(id); } //starts upgraded
+			if variable_struct_exists(_entry, "rock") { aiRock = _entry.rock; } //H10: holds the rock until relieved
 		}
 	}
 	scCampaignGarrison(_l); //(after the loop above, which hands every other unit to the enemy)
@@ -1144,7 +1263,10 @@ function scCampaignSpawn(_l)
 		_b = instance_find(_l.spawner, 0);
 		if variable_instance_exists(_b, "dead") && _b.dead == true { return []; }
 	}
-	var _turn = _hutWaves ? scCampaignHutWave(_l) : _l.spawns[obGameMaster.campTurn mod array_length(_l.spawns)]; //H9: the huts still standing send them
+	var _turn;
+	if !_hutWaves { _turn = _l.spawns[obGameMaster.campTurn mod array_length(_l.spawns)]; }
+	else if variable_struct_exists(_l, "hutWaveKind") && _l.hutWaveKind == "base" { _turn = scCampaignBaseWave(_l); } //H10
+	else { _turn = scCampaignHutWave(_l); } //H9: the furthest hut sends them
 	//"backlog" levels: units that found no room on an earlier turn come first
 	var _backlog = variable_struct_exists(_l, "backlog") && _l.backlog == true;
 	if _backlog
@@ -1179,7 +1301,8 @@ function scCampaignSpawn(_l)
 		var _how = _o[3];
 		if is_array(_how) { _how = _how[scRoll(0, array_length(_how) - 1)]; } //one of several paths
 		var _colon = string_pos(":", _how);
-		if _colon > 0 { scCampaignAdopt(_u, string_copy(_how, 1, _colon - 1), string_delete(_how, 1, _colon)); } //"wave:midN"
+		if _how == "rock" { scCampaignRockRelief(_l, _u); } //H10: a fresh Ifrit for the rock
+		else if _colon > 0 { scCampaignAdopt(_u, string_copy(_how, 1, _colon - 1), string_delete(_how, 1, _colon)); } //"wave:midN"
 		else if _how == "guard" || _how == "hunt" || _how == "pair" || _how == "leash" || _how == "support" || _how == "ambush" { scCampaignAdopt(_u, _how, ""); }
 		else { scCampaignAdopt(_u, "path", _how); }
 		if _siege && _u.flying != true && _u.healer != true
@@ -1430,6 +1553,7 @@ function scCampaignPlug(_ctx, _l)
 				var _u = _ctx.mine[i];
 				if !variable_instance_exists(_u, "aiBehaviour") || !array_contains(_who, _u.aiBehaviour) { continue; }
 				if _u.ranged == true || _u.healer == true { continue; } //they can't block a melee hit
+				if _u.aiBehaviour == "raid" && _u.aiPath == "back" { continue; } //H10: the relieved Ifrit keeps to its raid
 				if _u.moves < 1 || scHexDistance(_u, _bld) <= 1 || scCampaignEngaged(_ctx, _u) { continue; }
 				if !scTileWalkable(_hole, _u) { continue; }
 				if scAiSpirit(_u) && !scAiForestTile(_hole) { continue; } //Spirit of the Forest: it would die there
