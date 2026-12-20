@@ -2,5 +2,5 @@
 if visible == true
 {
 	draw_self();
-	scBuildingHealthDraw(x, y - 52);
+	scBuildingHealthDraw(); //one heart with the number, bottom right like a unit's
 }

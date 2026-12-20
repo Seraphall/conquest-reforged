@@ -2,7 +2,7 @@
 if visible == true
 {
 	draw_self();
-	scBuildingHealthDraw(x, y + 60); //one heart with the number
+	scBuildingHealthDraw(); //one heart with the number, bottom right like a unit's
 }
 
 // **DEBUG** Display unit distance
