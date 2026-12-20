@@ -338,8 +338,8 @@ function scCampaignLevel()
 		//H9, Raze the Huts: your base, energy, upgrades and a Commander from turn 1, as in
 		//H8. Destroy the Demon Horde's three huts (obDemonHutH9, 3 HV each) to win. Each
 		//starts with two guards that hold the ground around it; every 2nd enemy turn each
-		//standing hut sends a demon at your base (scCampaignHutWave), so every hut you burn
-		//makes the waves smaller.
+		//standing hut sends two demons at your base (scCampaignHutWave), so every hut you
+		//burn makes the waves smaller.
 		_levels[$ "rmLevelH9"] = {
 			//(Koji's tiles 7,1 / 9,5 / 13,2)
 			huts: [[13, 4], [15, 9], [19, 6]],
@@ -599,11 +599,11 @@ function scCampaignH8Spawns()
 	return _out;
 }
 
-/// H9's waves: every 2nd enemy turn (from the 2nd) each standing hut sends one demon,
-/// which marches on your base. The roles, in order: a custom demon leading (Fury,
-/// Cerberus, Magog, Cinderwing, Sin Eater in turn), an upgraded T1, a plain T1. With
-/// fewer huts standing the last roles drop out, so a burned hut means a smaller wave.
-/// The roles move round the huts from wave to wave. Each demon appears on the free hex
+/// H9's waves: every 2nd enemy turn (from the 2nd) each standing hut sends two demons,
+/// which march on your base, so every hut you burn takes two off each wave. One hut
+/// (a different one each wave) sends a custom demon to lead (Fury, Cerberus, Magog,
+/// Cinderwing, Sin Eater in turn; every 8th wave the Infernal Warden) and a plain T1;
+/// the others send an upgraded T1 and a plain T1. Each demon appears on the free hex
 /// nearest its hut (within 2), on the side away from your base. Returns this enemy
 /// turn's spawns, in the shape of one entry of a level's spawns list.
 function scCampaignHutWave(_l)
@@ -616,16 +616,17 @@ function scCampaignHutWave(_l)
 	var _n = array_length(_huts);
 	if _n == 0 { return []; }
 	var _t1 = ["Imp", "Minion", "Darkhound"];
-	var _lead = [["Fury", "hunt"], ["Cerberus", "hunt"], ["Magog", ["north", "middle", "south"]],
+	var _leads = [["Fury", "hunt"], ["Cerberus", "hunt"], ["Magog", ["north", "middle", "south"]],
 		["Cinderwing", ["raid:north", "raid:south"]], ["Sin Eater", "support"]];
 	var _lanes = ["north", "middle", "south"];
-	var _roles = [_lead[(_w - 1) mod 5], [_t1[(_w - 1) mod 3], _lanes, "up"], [_t1[_w mod 3], _lanes]];
+	var _lead = (_w mod 8 == 0) ? ["Infernal Warden", "middle"] : _leads[(_w - 1) mod 5];
 	var _base = instance_exists(obPlayer1Base) ? instance_find(obPlayer1Base, 0) : noone;
 	var _turn = [];
-	for (var i = 0; i < min(_n, array_length(_roles)); i++)
+	for (var j = 0; j < _n; j++)
 	{
-		var _g = _roles[i];
-		var _hut = _huts[(i + _w) mod _n];
+		var _hut = _huts[j];
+		var _first = (j == _w mod _n) ? _lead : [_t1[(_w + j) mod 3], _lanes, "up"];
+		var _roles = [_first, [_t1[(_w + j + 1) mod 3], _lanes]];
 		var _hc = scHexCol(_hut.x), _hr = scHexRow(_hut.x, _hut.y);
 		//The hexes within 2 of the hut: nearest first, then furthest from your base
 		var _cand = [];
@@ -643,14 +644,18 @@ function scCampaignHutWave(_l)
 			}
 		}
 		array_sort(_cand, function(_a, _b) { return _a[0] - _b[0]; });
-		var _opts = [];
-		for (var k = 0; k < array_length(_cand); k++)
+		for (var e = 0; e < array_length(_roles); e++)
 		{
-			var _o = [_g[0], _cand[k][1], _cand[k][2], _g[1]];
-			if array_length(_g) > 2 { array_push(_o, _g[2]); }
-			array_push(_opts, _o);
+			var _g = _roles[e];
+			var _opts = [];
+			for (var k = 0; k < array_length(_cand); k++)
+			{
+				var _o = [_g[0], _cand[k][1], _cand[k][2], _g[1]];
+				if array_length(_g) > 2 { array_push(_o, _g[2]); }
+				array_push(_opts, _o);
+			}
+			if array_length(_opts) > 0 { array_push(_turn, _opts); }
 		}
-		if array_length(_opts) > 0 { array_push(_turn, _opts); }
 	}
 	return _turn;
 }
