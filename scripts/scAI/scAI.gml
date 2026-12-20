@@ -167,12 +167,12 @@ function scAiLevelDraw()
 
 /// Score noise and how much the bot fears losing units, by difficulty.
 /// (The campaign's enemies are bolder and a little erratic.)
-function scAiNoise() { static _n = [0, 2.5, 0.6, 0]; if obGameMaster.gameType == "SP" { return 0.3; } return _n[clamp(obGameMaster.aiLevel, 1, 3)]; }
+function scAiNoise() { static _n = [0, 2.5, 0.6, 0]; if obGameMaster.gameType == "SP" { return scCampaignNoise(); } return _n[clamp(obGameMaster.aiLevel, 1, 3)]; }
 function scAiCaution()
 {
 	if obGameMaster.aiCautionNow >= 0 { return obGameMaster.aiCautionNow; } //set while scoring moves (scAiBestMove)
 	static _c = [0, 0.85, 0.4, 0.15];
-	if obGameMaster.gameType == "SP" { return 0.4; }
+	if obGameMaster.gameType == "SP" { return scCampaignCaution(); }
 	return _c[clamp(obGameMaster.aiLevel, 1, 3)];
 }
 
