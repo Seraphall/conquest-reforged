@@ -47,6 +47,7 @@ guideSounds = []; //the Guide page's play buttons: [x, y, sound] (scGuideDraw / 
 tutorialMatch = false; //lesson 9 is starting: its vs AI match begins at Room Start (scTutorialRoomStart)
 tutorialDone = undefined; //finished lessons, read from tutorial.json when first needed (scTutorialProgress)
 campaignReached = undefined; //campaign missions reached per faction, read from campaign_progress.json when first needed (scCampaignReached)
+campLevel = 2; //campaign difficulty: 1 Easy, 2 Normal, 3 Hard (mission select, scCampaignDifficultyClick; kept in campaign_progress.json)
 holdBanner = 0; //survival levels: frames left of the "N turns remaining" banner (scCampaignHoldBanner)
 holdBannerTurns = 0;
 campBacklog = []; //campaign "backlog" levels: spawns still waiting for room (scCampaignSpawn) //campaign: enemy turns played this level (spawn cycle, see scCampaign)

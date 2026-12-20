@@ -12,6 +12,10 @@ else if position_meeting(x, y, obTownH6) //H6's town
 {
 	occupied = true;
 }
+else if position_meeting(x, y, obVillageH1) //H1's villages
+{
+	occupied = true;
+}
 else
 {
 	occupied = false;

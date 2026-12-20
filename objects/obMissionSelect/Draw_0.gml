@@ -43,3 +43,4 @@ for (var i = 0; i < array_length(missions); i++)
 }
 draw_set_color(c_white);
 draw_set_valign(fa_top);
+scCampaignDifficultyDraw(); //Easy / Normal / Hard, right of the Back button

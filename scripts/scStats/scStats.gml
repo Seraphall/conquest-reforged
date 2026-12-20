@@ -335,6 +335,9 @@ function scStatsPre(_cmd)
 		case "townAttack": //H6: the town's hits come off Player 1's base
 			var _pb = scSeatBase(0);
 			return (_pb != noone) ? _pb.HV : undefined;
+		case "villageAttack": //H1: one of your villages
+			var _pv = scCampaignVillageAt(_cmd.col, _cmd.row);
+			return (_pv != noone) ? _pv.HV : undefined;
 		case "deploy": return variable_global_exists("nextUnitUid") ? global.nextUnitUid : undefined; //the uid the new unit will get
 		case "endTurn": __scStatsSnapshot(scSeatPlayer(_cmd.seat)); return undefined;
 	}
@@ -388,6 +391,16 @@ function scStatsPost(_cmd, _pre)
 				_side.baseDmgDealt += _dmg;
 				_side.townDmg = (is_undefined(_side[$ "townDmg"]) ? 0 : _side.townDmg) + _dmg;
 				_m.seats[0].baseHV = max(0, _pb.HV);
+				if !is_undefined(_r) { _r.baseDmg += _dmg; _r.attacks += 1; }
+			}
+			break;
+		case "villageAttack":
+			if !is_undefined(_pre)
+			{
+				var _pv = scCampaignVillageAt(_cmd.col, _cmd.row);
+				var _dmg = max(0, _pre - ((_pv != noone) ? _pv.HV : 0));
+				_side.baseDmgDealt += _dmg;
+				_side.townDmg = (is_undefined(_side[$ "townDmg"]) ? 0 : _side.townDmg) + _dmg;
 				if !is_undefined(_r) { _r.baseDmg += _dmg; _r.attacks += 1; }
 			}
 			break;

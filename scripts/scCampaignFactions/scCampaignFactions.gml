@@ -79,6 +79,7 @@ function scCampaignReached(_faction)
 				try { _s = json_parse(buffer_read(_buf, buffer_string)); } catch (_e) { _s = undefined; }
 				buffer_delete(_buf);
 				if is_struct(_s) && variable_struct_exists(_s, "reached") && is_struct(_s.reached) { _gm.campaignReached = _s.reached; }
+				if is_struct(_s) && variable_struct_exists(_s, "level") && is_real(_s.level) { _gm.campLevel = clamp(_s.level, 1, 3); }
 			}
 		}
 	}
@@ -102,9 +103,50 @@ function scCampaignReach(_faction, _mission)
 	if _i + 1 <= scCampaignReached(_faction) { return; } //(also loads the cache)
 	var _gm = obGameMaster;
 	_gm.campaignReached[$ _faction] = _i + 1;
-	var _json = json_stringify({ reached: _gm.campaignReached });
+	scCampaignProgressSave();
+}
+
+/// Write campaign_progress.json: missions reached per faction and the difficulty.
+function scCampaignProgressSave()
+{
+	var _gm = obGameMaster;
+	var _json = json_stringify({ reached: _gm.campaignReached, level: _gm.campLevel });
 	var _buf = buffer_create(string_byte_length(_json) + 1, buffer_fixed, 1);
 	buffer_write(_buf, buffer_string, _json);
 	buffer_save(_buf, "campaign_progress.json");
 	buffer_delete(_buf);
+}
+
+/// The campaign difficulty button on the mission select (rmMissionSelect), right of
+/// the Back button (800, 960). Same look as the vs AI one (spDifficulty, 256x64).
+#macro CAMP_LEVEL_X 1120
+#macro CAMP_LEVEL_Y 960
+
+/// Click the difficulty button: the left arrow steps down, anywhere else steps up (both
+/// wrap around). The choice is saved at once. True if it was clicked (obMissionSelect Step).
+function scCampaignDifficultyClick()
+{
+	if !mouse_check_button_pressed(mb_left) { return false; }
+	if !point_in_rectangle(mouse_x, mouse_y, CAMP_LEVEL_X - 128, CAMP_LEVEL_Y - 32, CAMP_LEVEL_X + 128, CAMP_LEVEL_Y + 32) { return false; }
+	sfx(snSelect);
+	var _gm = obGameMaster;
+	scCampaignReached(obPlayer1.faction); //(loads the saved progress first, so saving keeps it)
+	if mouse_x < CAMP_LEVEL_X - 64 { _gm.campLevel = ((_gm.campLevel + 1) mod 3) + 1; }
+	else { _gm.campLevel = (_gm.campLevel mod 3) + 1; }
+	scCampaignProgressSave();
+	return true;
+}
+
+/// Draw the difficulty button (obMissionSelect Draw): frame 0 Easy, 1 Normal, 2 Hard.
+function scCampaignDifficultyDraw()
+{
+	scCampaignReached(obPlayer1.faction); //(the saved difficulty is read with the progress)
+	var _lvl = clamp(obGameMaster.campLevel, 1, 3);
+	draw_sprite(spDifficulty, _lvl - 1, CAMP_LEVEL_X, CAMP_LEVEL_Y);
+	draw_set_halign(fa_center);
+	draw_set_valign(fa_middle);
+	draw_set_font(fnMenu);
+	draw_set_color(c_white);
+	scDrawTextTransformed(CAMP_LEVEL_X, CAMP_LEVEL_Y - 6, scAiLevelName(_lvl), 0.7, 0.7, 0);
+	draw_set_valign(fa_top);
 }
