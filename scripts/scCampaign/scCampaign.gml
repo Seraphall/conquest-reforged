@@ -167,6 +167,7 @@ function scCampaignLevel()
 			//barracks (17, 7); lose the whole squad and you lose. The only ground ways
 			//east: the forest at (14, 5) or at (14, 7).
 			squad: true,
+			paths: {}, //none: every orc here guards, ambushes or hunts
 			garrison: array_concat(_h2T1, [["Monk", 10, 5], ["Cavalier", 8, 8]]),
 			//The hill Goblins wait in ambush until you come within 3; the Raider hits
 			//anything near the buildings; the Shaman supports. The Centaurs hold their
@@ -2233,7 +2234,7 @@ function scCampaignMakeSpace(_ctx, _l)
 			for (var i = 0; i < array_length(_opts); i++) { _spawnHex[$ string(_opts[i][1]) + "," + string(_opts[i][2])] = true; }
 		}
 	}
-	var _names = variable_struct_get_names(_l.paths);
+	var _names = variable_struct_exists(_l, "paths") ? variable_struct_get_names(_l.paths) : []; //(H2 has no paths: its orcs hunt)
 	for (var p = 0; p < array_length(_names); p++)
 	{
 		var _path = _l.paths[$ _names[p]];
