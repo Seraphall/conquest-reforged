@@ -915,6 +915,7 @@ function scCampaignSentryHandover(_l, _u)
 /// H1: with your units closing in on the outpost, the sentry steps from its post into
 /// the empty hex next to the outpost that is nearest them, putting itself between you
 /// and the outpost (it walks back to its post once you've gone, scCampaignToPost).
+/// If one of your units is a step away from being hit, it steps up to strike instead.
 /// True if it moved.
 function scCampaignSentryGuard(_ctx, _l)
 {
@@ -935,6 +936,31 @@ function scCampaignSentryGuard(_ctx, _l)
 	if _bld == noone { return false; }
 	var _threat = scCampaignThreat(_ctx, _bld);
 	if _threat == noone { return false; }
+	//One of your units a step away from being hit: step up and strike (it attacks from
+	//there next, scAiBestAttack), from a hex next to the outpost if it can
+	if _u.attacks >= 1
+	{
+		var _hit = noone, _hitS = scCampaignAttackBar();
+		var _near = scAiNeighbours(scHexCol(_u.x), scHexRow(_u.x, _u.y), _ctx.map);
+		for (var a = 0; a < array_length(_near); a++)
+		{
+			var _t = _near[a];
+			if _t.occupied == true || _t.occupier != noone || position_meeting(_t.x, _t.y, obAbsoluteUnit) || !scTileWalkable(_t, _u) { continue; }
+			var _byBld = (scHexDistanceXY(_t.x, _t.y, _bld.x, _bld.y) <= 1);
+			for (var j = 0; j < array_length(_ctx.targets); j++)
+			{
+				var _f = _ctx.targets[j];
+				if scHexDistanceXY(_t.x, _t.y, _f.x, _f.y) > 1 { continue; }
+				var _s = scAiAttackScore(_u, _f) + scAiJitter() + (_byBld ? 0.3 : 0);
+				if _s > _hitS { _hitS = _s; _hit = _t; }
+			}
+		}
+		if _hit != noone && scAiTry({ type: "move", seat: 1, unit: _u.uid, col: scHexCol(_hit.x), row: scHexRow(_hit.x, _hit.y) })
+		{
+			_u.aiPost = _l.sentry.post; //back to its post once you've gone
+			return true;
+		}
+	}
 	//Where it stands now, or an empty hex next to the building one step away: whichever is nearest the threat
 	var _best = noone, _bestD = scHexDistance(_u, _threat);
 	var _adj = scAiNeighbours(scHexCol(_bld.x), scHexRow(_bld.x, _bld.y), _ctx.map);
