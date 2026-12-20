@@ -2,5 +2,6 @@
 event_inherited();
 if room == rmLevelH8
 {
-	scMatchEnd("P1", "objective", "gameover", 30); //the banner, then the game over screen (no H9 yet)
+	obGameMaster.mission = "H9";
+	scMatchEnd("P1", "objective", "H9", 30); //the banner, then the H9 briefing
 }

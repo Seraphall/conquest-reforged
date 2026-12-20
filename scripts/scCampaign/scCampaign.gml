@@ -35,10 +35,13 @@
 ///  - bodyguards: { leader, unit, radius, max }: when one of your units comes within
 ///    radius hexes of the leader, the missing units appear in front of it and hold (H8's Pit Brutes).
 ///  - commanderTurn: the first turn you can name a Commander (25 if not set).
+///  - huts: [[c, r], ...] and hutObject: buildings the level puts on those hexes at the
+///    start (H9's demon huts); hutWaves: true makes them send the waves (scCampaignHutWave).
+///  - A unit entry can add up: true (it starts upgraded, see scCampaignUpgrade).
 ///  - siegeHex/siegeRadius: while one of your units is that close to the hex, new
 ///    ground spawns defend it ("leash" on the hex) instead of doing their job.
 ///      "support": a healer that follows the push one hex behind and heals
-///  - Buildings listed in defend call nearby waiting units to whoever hits them,
+///  - Buildings listed in defend (every instance of each object) call nearby waiting units to whoever hits them,
 ///    and when your units come near one, free units next to it fill the empty
 ///    hexes around it so there is nowhere to hit it from.
 ///  - On the enemy turn the director plays them one action at a time through
@@ -332,6 +335,40 @@ function scCampaignLevel()
 			bodyguards: { leader: obGorg, unit: "Pit Brute", radius: 3, max: 2, posts: [[17, 6], [17, 7]] },
 			commanderTurn: 1 //(scCommanderTurn) name a Commander from the first turn
 		};
+		//H9, Raze the Huts: your base, energy, upgrades and a Commander from turn 1, as in
+		//H8. Destroy the Demon Horde's three huts (obDemonHutH9, 3 HV each) to win. Each
+		//starts with two guards that hold the ground around it; every 2nd enemy turn each
+		//standing hut sends a demon at your base (scCampaignHutWave), so every hut you burn
+		//makes the waves smaller.
+		_levels[$ "rmLevelH9"] = {
+			//(Koji's tiles 7,1 / 9,5 / 13,2)
+			huts: [[13, 4], [15, 9], [19, 6]],
+			hutObject: obDemonHutH9,
+			hutWaves: true,
+			//Paths end next to your base (at 10, 6). They only name the last hexes: a demon
+			//walks the shortest way there from whichever hut sent it.
+			paths: {
+				north: [[12, 5], [11, 6]],
+				middle: [[12, 6], [11, 6]],
+				south: [[12, 7], [11, 7]]
+			},
+			//The guards: a Pit Brute on each hut's way in from your side, and a second unit
+			foes: [["Pit Brute", 12, 4], ["Imp", 14, 4], //the near hut (13, 4): its only two ways in, both forest
+				["Pit Brute", 14, 8], ["Magog", 16, 8], //the middle hut (15, 9)
+				["Pit Brute", 18, 6], ["Sin Eater", 19, 7]], //the far hut (19, 6)
+			units: [
+				{ at: [12, 4], behaviour: "leash", watch: [13, 4], radius: 2 },
+				{ at: [14, 4], behaviour: "leash", watch: [13, 4], radius: 2, up: true },
+				{ at: [14, 8], behaviour: "leash", watch: [15, 9], radius: 2 },
+				{ at: [16, 8], behaviour: "leash", watch: [15, 9], radius: 2 },
+				{ at: [18, 6], behaviour: "leash", watch: [19, 6], radius: 2 },
+				{ at: [19, 7], behaviour: "support", stay: true, tend: 1 } //Sin Eater: stays by the far hut and heals
+			],
+			//Hit a hut, or come near one, and the demons around it close up
+			defend: [obDemonHutH9],
+			defendRadius: 3,
+			commanderTurn: 1 //(scCommanderTurn) name a Commander from the first turn
+		};
 		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
 		//Undying, but his leaderless host throws everything at the town in the middle
 		//of the map. The town shares your base's health: two fronts, one pool.
@@ -558,6 +595,89 @@ function scCampaignH8Spawns()
 		}
 		array_push(_out, []); //the quiet turn
 		array_push(_out, _turn);
+	}
+	return _out;
+}
+
+/// H9's waves: every 2nd enemy turn (from the 2nd) each standing hut sends one demon,
+/// which marches on your base. The roles, in order: a custom demon leading (Fury,
+/// Cerberus, Magog, Cinderwing, Sin Eater in turn), an upgraded T1, a plain T1. With
+/// fewer huts standing the last roles drop out, so a burned hut means a smaller wave.
+/// The roles move round the huts from wave to wave. Each demon appears on the free hex
+/// nearest its hut (within 2), on the side away from your base. Returns this enemy
+/// turn's spawns, in the shape of one entry of a level's spawns list.
+function scCampaignHutWave(_l)
+{
+	var _ct = obGameMaster.campTurn;
+	if _ct mod 2 == 0 { return []; } //the quiet turn
+	var _w = (_ct + 1) div 2;
+	var _huts = [];
+	with (_l.hutObject) { if dead == false { array_push(_huts, id); } }
+	var _n = array_length(_huts);
+	if _n == 0 { return []; }
+	var _t1 = ["Imp", "Minion", "Darkhound"];
+	var _lead = [["Fury", "hunt"], ["Cerberus", "hunt"], ["Magog", ["north", "middle", "south"]],
+		["Cinderwing", ["raid:north", "raid:south"]], ["Sin Eater", "support"]];
+	var _lanes = ["north", "middle", "south"];
+	var _roles = [_lead[(_w - 1) mod 5], [_t1[(_w - 1) mod 3], _lanes, "up"], [_t1[_w mod 3], _lanes]];
+	var _base = instance_exists(obPlayer1Base) ? instance_find(obPlayer1Base, 0) : noone;
+	var _turn = [];
+	for (var i = 0; i < min(_n, array_length(_roles)); i++)
+	{
+		var _g = _roles[i];
+		var _hut = _huts[(i + _w) mod _n];
+		var _hc = scHexCol(_hut.x), _hr = scHexRow(_hut.x, _hut.y);
+		//The hexes within 2 of the hut: nearest first, then furthest from your base
+		var _cand = [];
+		for (var c = _hc - 2; c <= _hc + 2; c++)
+		{
+			for (var r = _hr - 3; r <= _hr + 3; r++)
+			{
+				var _t = scHexTileAt(c, r);
+				if _t == noone { continue; }
+				var _d = scHexDistance(_t, _hut);
+				if _d < 1 || _d > 2 { continue; }
+				if variable_instance_exists(_t, "passable") && _t.passable != true && _t.passable != "true" { continue; }
+				if scIsDeployTile(_t, 0) || scIsDeployTile(_t, 1) { continue; }
+				array_push(_cand, [_d * 100 - ((_base == noone) ? 0 : scHexDistance(_t, _base)), c, r]);
+			}
+		}
+		array_sort(_cand, function(_a, _b) { return _a[0] - _b[0]; });
+		var _opts = [];
+		for (var k = 0; k < array_length(_cand); k++)
+		{
+			var _o = [_g[0], _cand[k][1], _cand[k][2], _g[1]];
+			if array_length(_g) > 2 { array_push(_o, _g[2]); }
+			array_push(_opts, _o);
+		}
+		if array_length(_opts) > 0 { array_push(_turn, _opts); }
+	}
+	return _turn;
+}
+
+/// Room Start: the level's huts (H9), on the hexes huts names.
+function scCampaignHuts(_l)
+{
+	if !variable_struct_exists(_l, "huts") { return; }
+	for (var i = 0; i < array_length(_l.huts); i++)
+	{
+		var _h = _l.huts[i];
+		instance_create_depth(scHexX(_h[0]), scHexY(_h[0], _h[1]), 0, _l.hutObject);
+	}
+}
+
+/// The standing buildings of the level's defend list: every instance of each object
+/// (H9 has three huts of one kind), leaving out any that is dead.
+function scCampaignDefended(_l)
+{
+	var _out = [];
+	if !variable_struct_exists(_l, "defend") { return _out; }
+	for (var b = 0; b < array_length(_l.defend); b++)
+	{
+		with (_l.defend[b])
+		{
+			if !(variable_instance_exists(id, "dead") && dead == true) { array_push(_out, id); }
+		}
 	}
 	return _out;
 }
@@ -966,6 +1086,7 @@ function scCampaignRoomStart(_loaded)
 	if _loaded { return; }
 	obGameMaster.campBacklog = []; //spawns still waiting for room ("backlog" levels)
 	var _l = scCampaignLevel();
+	scCampaignHuts(_l); //H9's demon huts
 	scCampaignFoes(_l); //units the level places itself (tutorial lessons)
 	with (obAbsoluteUnit)
 	{
@@ -992,6 +1113,7 @@ function scCampaignRoomStart(_loaded)
 			if variable_struct_exists(_entry, "tend") { aiTend = _entry.tend; }
 			if variable_struct_exists(_entry, "script") { aiScript = _entry.script; }
 			if variable_struct_exists(_entry, "hv") { BHV = _entry.hv; HV = _entry.hv; } //starts hurt
+			if variable_struct_exists(_entry, "up") && _entry.up == true { scCampaignUpgrade(id); } //starts upgraded
 		}
 	}
 	scCampaignGarrison(_l); //(after the loop above, which hands every other unit to the enemy)
@@ -1000,7 +1122,8 @@ function scCampaignRoomStart(_loaded)
 /// Spawn this enemy turn's units, if the spawner still stands. Returns the new units.
 function scCampaignSpawn(_l)
 {
-	if !variable_struct_exists(_l, "spawns") || array_length(_l.spawns) == 0 { return []; }
+	var _hutWaves = variable_struct_exists(_l, "hutWaves") && _l.hutWaves == true;
+	if !_hutWaves && (!variable_struct_exists(_l, "spawns") || array_length(_l.spawns) == 0) { return []; }
 	var _b = noone; //no spawner: units march in on the hexes the spawns name (H6)
 	if variable_struct_exists(_l, "spawner")
 	{
@@ -1008,7 +1131,7 @@ function scCampaignSpawn(_l)
 		_b = instance_find(_l.spawner, 0);
 		if variable_instance_exists(_b, "dead") && _b.dead == true { return []; }
 	}
-	var _turn = _l.spawns[obGameMaster.campTurn mod array_length(_l.spawns)];
+	var _turn = _hutWaves ? scCampaignHutWave(_l) : _l.spawns[obGameMaster.campTurn mod array_length(_l.spawns)]; //H9: the huts still standing send them
 	//"backlog" levels: units that found no room on an earlier turn come first
 	var _backlog = variable_struct_exists(_l, "backlog") && _l.backlog == true;
 	if _backlog
@@ -1176,11 +1299,10 @@ function scCampaignDefendCall(_ctx, _l)
 	if !variable_struct_exists(_l, "defend") { return false; }
 	var _rad = variable_struct_exists(_l, "defendRadius") ? _l.defendRadius : 3;
 	static _responders = ["leash", "wave", "pair", "guard"];
-	for (var b = 0; b < array_length(_l.defend); b++)
+	var _blds = scCampaignDefended(_l);
+	for (var b = 0; b < array_length(_blds); b++)
 	{
-		if !instance_exists(_l.defend[b]) { continue; }
-		var _bld = instance_find(_l.defend[b], 0);
-		if variable_instance_exists(_bld, "dead") && _bld.dead == true { continue; }
+		var _bld = _blds[b];
 		var _attackers = [];
 		for (var i = 0; i < array_length(_ctx.foes); i++)
 		{
@@ -1243,16 +1365,15 @@ function scCampaignThreat(_ctx, _bld)
 function scCampaignHold(_ctx, _l)
 {
 	if !variable_struct_exists(_l, "defend") { return; }
+	var _blds = scCampaignDefended(_l);
 	var _free = [];
 	for (var i = 0; i < array_length(_ctx.mine); i++)
 	{
 		var _u = _ctx.mine[i];
 		var _hold = false;
-		for (var b = 0; b < array_length(_l.defend) && !_hold; b++)
+		for (var b = 0; b < array_length(_blds) && !_hold; b++)
 		{
-			if !instance_exists(_l.defend[b]) { continue; }
-			var _bld = instance_find(_l.defend[b], 0);
-			if variable_instance_exists(_bld, "dead") && _bld.dead == true { continue; }
+			var _bld = _blds[b];
 			if scHexDistance(_u, _bld) <= 1 && scCampaignThreat(_ctx, _bld) != noone { _hold = true; }
 		}
 		if !_hold { array_push(_free, _u); }
@@ -1267,11 +1388,10 @@ function scCampaignPlug(_ctx, _l)
 {
 	if !variable_struct_exists(_l, "defend") { return false; }
 	static _who = ["pair", "wave", "guard", "leash", "raid", "path", "hunt"];
-	for (var b = 0; b < array_length(_l.defend); b++)
+	var _blds = scCampaignDefended(_l);
+	for (var b = 0; b < array_length(_blds); b++)
 	{
-		if !instance_exists(_l.defend[b]) { continue; }
-		var _bld = instance_find(_l.defend[b], 0);
-		if variable_instance_exists(_bld, "dead") && _bld.dead == true { continue; }
+		var _bld = _blds[b];
 		var _threat = scCampaignThreat(_ctx, _bld);
 		if _threat == noone { continue; }
 		//The empty hexes next to it
