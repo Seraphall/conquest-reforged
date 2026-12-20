@@ -109,3 +109,21 @@ switch (backNum)
 		layer_background_sprite(back_id, spBackground26);
 	break;
 }
+/*H10: your base, every upgrade and a Commander from turn 1 (scCampaignLevel's commanderTurn),
+as in H8 and H9, but 10 energy: a Max of 10, all of it refilled every turn, and you start
+with all 10. The Demon Horde's base is the objective*/
+obGameMaster.tileTheme = "scorched";
+obGameMaster.commanderOn = true;
+obGameMaster.upgradesOn = true;
+obGameMaster.t1Up = true;
+obGameMaster.t2Up = true;
+obGameMaster.t3Up = true;
+obGameMaster.pCharge = 10;
+obGameMaster.pEnergy = 10;
+obPlayer1.enMa = 10;
+obPlayer1.enAv = 10;
+obPlayer1.enTo = 10;
+obPlayer1.command = false; //name your own Commander
+with obJukebox { scPlayerTheme(obPlayer1); }
+obPlayer2.faction = "Inferno";
+with obJukebox { scPlayerTheme(obPlayer2); }
