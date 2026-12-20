@@ -44,6 +44,10 @@
 ///  - squad: true: no base, no deploying; you lose when your last unit dies (scCampaignWipeCheck).
 ///  - easy: { ... } / hard: { ... }: keys that replace the level's own on Easy / Hard
 ///    (obGameMaster.campLevel, picked on the mission select); Normal is the level as written.
+///  - sentry: { post: [c, r], lanes: [...] } (H1): a unit (entry sentry: true) holds the post;
+///    a spawn with path "sentry" takes over and the one it relieves marches down a lane.
+///  - The difficulty (obGameMaster.campLevel) also sets how well the enemy plays: score
+///    noise, caution and the attack bar (scCampaignNoise, scCampaignCaution, scCampaignAttackBar).
 ///  - rock: [c, r], rockLaunch, rockEvery (H10): an Ifrit (unit entry rock: true) holds the
 ///    rock; a wave's Ifrit takes its place and the one it relieves raids along "back".
 ///    hutWaveKind: "base" plays scCampaignBaseWave, which places waves on hutWaveHexes.
@@ -78,8 +82,9 @@ function scCampaignLevel()
 			["Archer", 8, 6], ["Archer", 8, 7]
 		];
 		//H1's spawn options (one orc, the first free hex of each list)
-		var _h1Gob = [["Goblin", 17, 6, ["laneN", "laneS"]], ["Goblin", 16, 5, "laneN"], ["Goblin", 18, 5, ["laneN", "laneS"]]];
-		var _h1Har = [["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 17, 6, ["harpyN", "harpyS", "harpyMid"]]];
+		//(a new Goblin takes over the outpost's watch at (17, 6); the old one marches)
+		var _h1Gob = [["Goblin", 18, 5, "sentry"], ["Goblin", 16, 5, "sentry"]];
+		var _h1Har = [["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]]];
 		_levels[$ "rmLevelH1"] = {
 			//A squad level: no base, no energy, no deploying. Six plain T1s guard two
 			//villages in the far west (lose both, or the whole squad, and you lose) and
@@ -106,10 +111,19 @@ function scCampaignLevel()
 			//Close in on the outpost and the orcs around it plug the gaps next to it
 			defend: [obOrcCampH1],
 			defendRadius: 3,
-			//Units placed in the room: which hex, and what they do
+			//A Goblin keeps watch at the outpost's front door (17, 6), leaving (18, 5) and
+			//(16, 5) free for spawns. Each new Goblin takes over, and the old one marches.
+			sentry: { post: [17, 6], lanes: ["laneN", "laneS"] },
+			//Placed by the level at the start (as well as the room's Goblin and Centaur):
+			//two Harpies already on the wing and the first watch Goblin
+			foes: [["Harpy", 16, 4], ["Harpy", 17, 8], ["Goblin", 17, 6]],
+			//Units placed at the start: which hex, and what they do
 			units: [
 				{ at: [13, 5], behaviour: "path", path: "ridge" }, //cheeky: straight at your villages
-				{ at: [18, 6], behaviour: "guard" } //the Centaur holds the south pass (any unit not listed guards)
+				{ at: [18, 6], behaviour: "guard" }, //the Centaur holds the south pass (any unit not listed guards)
+				{ at: [16, 4], behaviour: "path", path: "harpyN" }, //over the north edge
+				{ at: [17, 8], behaviour: "path", path: "harpyS" }, //around the south edge
+				{ at: [17, 6], behaviour: "hold", sentry: true } //the watch
 			],
 			//Each enemy turn the outpost spawns, going through the list of turns in
 			//order. A turn is a list of units; each unit is a list of options
@@ -119,10 +133,10 @@ function scCampaignLevel()
 			//In place of a path, "guard", "hunt" or "pair" gives the unit that behaviour,
 			//and a list of paths picks one of them at random.
 			spawner: obOrcCampH1,
-			//Normal: one orc every 2nd enemy turn (your squad never grows): a Goblin, a
-			//Harpy, a Harpy, and round again. The outpost burns, the spawns stop.
+			//One orc every 2nd enemy turn (your squad never grows): a Goblin (the new watch),
+			//then a Harpy, and round again. The outpost burns, the spawns stop.
 			spawns: [
-				[], [ _h1Gob ], [], [ _h1Har ], [], [ _h1Har ]
+				[], [ _h1Gob ], [], [ _h1Har ]
 			],
 			//Easy: two more Pikemen in the squad. Hard: a Swordsman and an Archer fewer.
 			//The orcs are the same on every difficulty.
@@ -824,6 +838,52 @@ function scCampaignRockRelief(_l, _u)
 	_u.aiPost = _l.rock;
 }
 
+/// H1: a new unit (_u) takes over the level's sentry post; the one it relieves marches
+/// down one of the sentry's lanes (at random, but not one whose first hex is taken, so
+/// the two don't block each other at the post).
+function scCampaignSentryRelief(_l, _u)
+{
+	var _s = _l.sentry;
+	with (obAbsoluteUnit)
+	{
+		if id == _u || pController != obPlayer2 || dying == true { continue; }
+		if !variable_instance_exists(id, "aiSentry") || aiSentry != true { continue; }
+		var _lanes = [];
+		for (var i = 0; i < array_length(_s.lanes); i++)
+		{
+			var _first = _l.paths[$ _s.lanes[i]][0];
+			var _t = scHexTileAt(_first[0], _first[1]);
+			var _here = scHexCol(x) == _first[0] && scHexRow(x, y) == _first[1];
+			if _here || (_t != noone && _t.occupied == false && !position_meeting(_t.x, _t.y, obAbsoluteUnit)) { array_push(_lanes, _s.lanes[i]); }
+		}
+		if array_length(_lanes) == 0 { _lanes = _s.lanes; }
+		aiSentry = false;
+		aiPost = undefined;
+		aiBehaviour = "path";
+		aiPath = _lanes[scRoll(0, array_length(_lanes) - 1)];
+		aiStep = 0;
+	}
+	scCampaignAdopt(_u, "hold", "");
+	_u.aiSentry = true;
+	_u.aiPost = _s.post;
+}
+
+/// The campaign difficulty for the enemy's play: 1 Easy, 2 Normal, 3 Hard (tutorial
+/// lessons always play Normal).
+function scCampaignLevelNow()
+{
+	var _l = scCampaignLevel();
+	if is_struct(_l) && variable_struct_exists(_l, "tutorial") { return 2; }
+	return clamp(obGameMaster.campLevel, 1, 3);
+}
+/// Score noise: Easy enemies pick their moves loosely, Hard ones play the best they see.
+function scCampaignNoise() { static _n = [0, 1.2, 0.3, 0]; return _n[scCampaignLevelNow()]; }
+/// Fear of losing units: Easy enemies hang back, Hard ones take more trades.
+function scCampaignCaution() { static _c = [0, 0.6, 0.4, 0.2]; return _c[scCampaignLevelNow()]; }
+/// The worst attack score still worth making: Easy enemies pass up marginal hits, Hard
+/// ones take any hit that pays.
+function scCampaignAttackBar() { static _b = [0, 0.6, 0.25, 0.1]; return _b[scCampaignLevelNow()]; }
+
 /// Room Start: the level's huts (H9), on the hexes huts names.
 function scCampaignHuts(_l)
 {
@@ -1364,6 +1424,7 @@ function scCampaignRoomStart(_loaded)
 			if variable_struct_exists(_entry, "hv") { BHV = _entry.hv; HV = _entry.hv; } //starts hurt
 			if variable_struct_exists(_entry, "up") && _entry.up == true { scCampaignUpgrade(id); } //starts upgraded
 			if variable_struct_exists(_entry, "rock") { aiRock = _entry.rock; } //H10: holds the rock until relieved
+			if variable_struct_exists(_entry, "sentry") { aiSentry = _entry.sentry; } //H1: holds the watch until relieved
 		}
 	}
 	scCampaignGarrison(_l); //(after the loop above, which hands every other unit to the enemy)
@@ -1420,6 +1481,7 @@ function scCampaignSpawn(_l)
 		if is_array(_how) { _how = _how[scRoll(0, array_length(_how) - 1)]; } //one of several paths
 		var _colon = string_pos(":", _how);
 		if _how == "rock" { scCampaignRockRelief(_l, _u); } //H10: a fresh Ifrit for the rock
+		else if _how == "sentry" { scCampaignSentryRelief(_l, _u); } //H1: a fresh Goblin for the outpost's watch
 		else if _colon > 0 { scCampaignAdopt(_u, string_copy(_how, 1, _colon - 1), string_delete(_how, 1, _colon)); } //"wave:midN"
 		else if _how == "guard" || _how == "hunt" || _how == "pair" || _how == "leash" || _how == "support" || _how == "ambush" { scCampaignAdopt(_u, _how, ""); }
 		else { scCampaignAdopt(_u, "path", _how); }
@@ -1749,7 +1811,7 @@ function scCampaignSortie(_ctx, _u)
 			if _f.ranged != true && scHexDistance(_f, _u) <= _f.maxMoves { _safe = false; break; }
 		}
 	}
-	var _bestTile = noone, _bestS = 0.25; //(scAiBestAttack's bar)
+	var _bestTile = noone, _bestS = scCampaignAttackBar(); //(scAiBestAttack's bar)
 	var _adj = scAiNeighbours(_c0, _r0, _ctx.map);
 	for (var a = 0; a < array_length(_adj); a++)
 	{
@@ -1923,7 +1985,7 @@ function scCampaignAct()
 	var _reckless = variable_struct_exists(_l, "reckless") && _l.reckless == true;
 	if scCampaignTownAttack(_ctx) { return true; } //H6: the town first
 	if scCampaignVillageAttack(_ctx) { return true; } //H1: the villages first
-	if scAiBestAttack(_ctx, _reckless ? -999 : 0.25) { return true; }
+	if scAiBestAttack(_ctx, _reckless ? -999 : scCampaignAttackBar()) { return true; }
 	if scAiHeal(_ctx) { return true; }
 	scCampaignHold(_ctx, _l); //from here on, the units holding a gap stay put
 	if scCampaignDefendCall(_ctx, _l) { return true; }
