@@ -36,6 +36,9 @@ scStatsKeys();
 //Debug: W wins the levels that have no objective building to destroy (H5, H6)
 scCampaignDebugWin();
 
+//A squad level (no base): your last unit is gone, you lose
+scCampaignWipeCheck();
+
 //Track Current Room
 if room != rmInfoScreen && room != rmOptions && room != rmCredits
 {

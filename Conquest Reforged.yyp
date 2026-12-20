@@ -805,6 +805,7 @@
     {"id":{"name":"obUpgradeToggle","path":"objects/obUpgradeToggle/obUpgradeToggle.yy",},},
     {"id":{"name":"obVampire","path":"objects/obVampire/obVampire.yy",},},
     {"id":{"name":"obVigilKnight","path":"objects/obVigilKnight/obVigilKnight.yy",},},
+    {"id":{"name":"obVillageH1","path":"objects/obVillageH1/obVillageH1.yy",},},
     {"id":{"name":"obVolumeDownBGM","path":"objects/obVolumeDownBGM/obVolumeDownBGM.yy",},},
     {"id":{"name":"obVolumeDownSFX","path":"objects/obVolumeDownSFX/obVolumeDownSFX.yy",},},
     {"id":{"name":"obVolumeUpBGM","path":"objects/obVolumeUpBGM/obVolumeUpBGM.yy",},},

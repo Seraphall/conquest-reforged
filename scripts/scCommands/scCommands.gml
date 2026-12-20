@@ -7,7 +7,7 @@
 /// stay identical. That's why units are named by uid (the same on both machines)
 /// and tiles by hex column/row, never by instance id.
 ///
-/// Commands: move, attack, heal, energize, baseAttack, townAttack, commander, upgrade,
+/// Commands: move, attack, heal, energize, baseAttack, townAttack, villageAttack, commander, upgrade,
 /// deploy, redeploy, endTurn. Selecting units and opening menus are not
 /// commands: they only change what this machine shows.
 
@@ -110,6 +110,13 @@ function scCommand(_cmd, _remote = false)
 			var _pool = scSeatBase(0);
 			if _pool != noone { _pool.HV -= _dmg; }
 			break;
+		case "villageAttack":
+			//H1: one of your villages, hit like a base (it falls at 0, see obVillageH1)
+			var _vil = scCampaignVillageAt(_cmd.col, _cmd.row);
+			var _vWas = _vil.HV;
+			with (_vil) { scBaseAttack(_unit); }
+			if _vil.HV < _vWas { _vil.hitFlash = 20; }
+			break;
 		case "commander":
 			sfx(snCommander, 0);
 			_unit.commander = true;
@@ -156,6 +163,11 @@ function scCommandValid(_cmd)
 			if _unit == noone || _town == noone || _unit.pController != _player || _cmd.seat != 1 { return false; }
 			if _unit.attacks < 1 || _unit.tile == "D" { return false; }
 			return scAiReachFrom(_unit, _unit.x, _unit.y, _town, false);
+		case "villageAttack": //H1's villages, which only the campaign enemy attacks
+			var _v = scCampaignVillageAt(_cmd.col, _cmd.row);
+			if _unit == noone || _v == noone || _unit.pController != _player || _cmd.seat != 1 { return false; }
+			if _unit.attacks < 1 || _unit.tile == "D" { return false; }
+			return scAiReachFrom(_unit, _unit.x, _unit.y, _v, false);
 		case "commander":
 			if _unit == noone || _unit.pController != _player { return false; }
 			return (obGameMaster.commanderOn == true && _player.command == false && _player.enAv >= 3 && obGameMaster.turnNumber >= scCommanderTurn(_player) && _unit.tile != "D");

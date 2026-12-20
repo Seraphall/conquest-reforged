@@ -110,7 +110,12 @@ switch (backNum)
 	break;
 }
 
+/*H1: a squad level (scCampaign: squad), with no base and no deploying, so no energy,
+upgrades or Commander purchase*/
 obGameMaster.commanderOn = false;
 obGameMaster.upgradesOn = false;
-obGameMaster.pCharge = 2;
-obGameMaster.pEnergy = 2;
+obGameMaster.pCharge = 0;
+obGameMaster.pEnergy = 0;
+obPlayer1.enMa = 0;
+obPlayer1.enAv = 0;
+obPlayer1.enTo = 0;

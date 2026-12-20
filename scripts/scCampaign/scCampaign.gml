@@ -38,6 +38,10 @@
 ///  - huts: [[c, r], ...] and hutObject: buildings the level puts on those hexes at the
 ///    start (H9's demon huts); hutWaves: true makes the one on hutWaveFrom send hutWaveSize demons a wave (scCampaignHutWave).
 ///  - A unit entry can add up: true (it starts upgraded, see scCampaignUpgrade).
+///  - villages: [[c, r, sprite], ...] and villageObject (H1): your buildings, placed at the
+///    start. The enemy hits any it can reach before anything else ("villageAttack"), and
+///    paths that end next to one find a free hex next to the nearest one standing.
+///  - squad: true: no base, no deploying; you lose when your last unit dies (scCampaignWipeCheck).
 ///  - rock: [c, r], rockLaunch, rockEvery (H10): an Ifrit (unit entry rock: true) holds the
 ///    rock; a wave's Ifrit takes its place and the one it relieves raids along "back".
 ///    hutWaveKind: "base" plays scCampaignBaseWave, which places waves on hutWaveHexes.
@@ -66,28 +70,38 @@ function scCampaignLevel()
 		_levels = {};
 		//H1, Orcs in the Hills: destroy the Orcish Outpost (obOrcCampH1)
 		_levels[$ "rmLevelH1"] = {
-			//Paths end next to your base (at 10, 6). Two ground lanes: north through
-			//the forest at (15, 6), south through the pass at (15, 8).
+			//A squad level: no base, no energy, no deploying. Six plain T1s guard two
+			//villages in the far west (lose both, or the whole squad, and you lose) and
+			//must burn the outpost at (17, 5). The only ground ways west: the forest at
+			//(15, 6) or the pass at (15, 8), then the hills at (11, 6)/(11, 7). Only
+			//(8, 5), (8, 6) and (8, 7) touch the villages.
+			squad: true,
+			villages: [[7, 6, spEmpireT1Up], [7, 7, spEmpireT2Up]],
+			villageObject: obVillageH1,
+			//Your squad at the start: [type, col, row]
+			garrison: [
+				["Pikeman", 10, 6], ["Pikeman", 9, 5],
+				["Swordsman", 9, 6], ["Swordsman", 9, 7],
+				["Archer", 8, 6], ["Archer", 8, 7]
+			],
+			//Paths end next to the villages (taken: the free hex next to the nearest one
+			//standing, see scCampaignTownGoal)
 			paths: {
-				laneN: [[16, 5], [15, 6], [14, 6], [13, 6], [12, 6], [11, 6]],
-				laneS: [[17, 6], [17, 7], [16, 7], [15, 8], [14, 7], [13, 7], [12, 6], [11, 7]],
+				laneN: [[16, 5], [15, 6], [14, 6], [12, 6], [11, 6], [9, 6], [8, 6]],
+				laneS: [[17, 6], [17, 7], [16, 7], [15, 8], [14, 7], [12, 7], [11, 7], [9, 7], [8, 7]],
 				//Harpies fly: around the north edge, around the south edge, or straight
 				//over the mountains between the lanes
-				harpyN: [[15, 5], [14, 4], [13, 5], [12, 5], [11, 6]],
-				harpyS: [[17, 7], [16, 8], [15, 9], [14, 8], [13, 9], [12, 8], [11, 8], [11, 7]],
-				harpyMid: [[16, 6], [15, 7], [14, 7], [13, 7], [12, 6], [11, 6]],
-				ridge: [[12, 5], [11, 6]]
+				harpyN: [[15, 5], [14, 4], [13, 4], [12, 4], [10, 5], [8, 5]],
+				harpyS: [[17, 8], [16, 8], [15, 9], [14, 8], [13, 9], [12, 8], [11, 8], [10, 7], [8, 7]],
+				harpyMid: [[16, 6], [15, 7], [14, 7], [13, 7], [12, 7], [11, 7], [9, 7], [8, 6]],
+				ridge: [[12, 5], [11, 6], [9, 6], [8, 6]]
 			},
-			//"pair" units wait at the outpost for a second one, then split one down
-			//each lane (alone after waiting pairWait enemy turns)
-			pairLanes: ["laneN", "laneS"],
-			pairWait: 3,
 			//Close in on the outpost and the orcs around it plug the gaps next to it
 			defend: [obOrcCampH1],
 			defendRadius: 3,
 			//Units placed in the room: which hex, and what they do
 			units: [
-				{ at: [13, 5], behaviour: "path", path: "ridge" }, //cheeky: straight at your base
+				{ at: [13, 5], behaviour: "path", path: "ridge" }, //cheeky: straight at your villages
 				{ at: [18, 6], behaviour: "guard" } //the Centaur holds the south pass (any unit not listed guards)
 			],
 			//Each enemy turn the outpost spawns, going through the list of turns in
@@ -98,12 +112,15 @@ function scCampaignLevel()
 			//In place of a path, "guard", "hunt" or "pair" gives the unit that behaviour,
 			//and a list of paths picks one of them at random.
 			spawner: obOrcCampH1,
-			//Three units every two turns (you get 2 energy a turn here, so up to two
-			//Goblin-tier units a turn): a Goblin pair, then a Harpy
+			//One orc every 2nd enemy turn (your squad never grows): a Goblin, a Harpy,
+			//a Harpy, and round again. The outpost burns, the spawns stop.
 			spawns: [
-				[ [["Goblin", 17, 6, "pair"], ["Goblin", 18, 5, "pair"], ["Goblin", 16, 5, "pair"]],
-				  [["Goblin", 18, 5, "pair"], ["Goblin", 16, 5, "pair"], ["Goblin", 17, 6, "pair"]] ],
-				[ [["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Goblin", 17, 6, "pair"]] ]
+				[],
+				[ [["Goblin", 17, 6, ["laneN", "laneS"]], ["Goblin", 16, 5, "laneN"], ["Goblin", 18, 5, ["laneN", "laneS"]]] ],
+				[],
+				[ [["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 17, 6, ["harpyN", "harpyS", "harpyMid"]]] ],
+				[],
+				[ [["Harpy", 18, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 16, 5, ["harpyN", "harpyS", "harpyMid"]], ["Harpy", 17, 6, ["harpyN", "harpyS", "harpyMid"]]] ]
 			]
 		};
 		//H2, the Orc War Camp: destroy the camp (obOrcCampH2) and the barracks
@@ -1030,11 +1047,90 @@ function scCampaignTownAttack(_ctx)
 	return false;
 }
 
+/// H1: the level's villages, placed at the start on the hexes villages names, each with
+/// its own sprite ([c, r, sprite]).
+function scCampaignVillages(_l)
+{
+	if !variable_struct_exists(_l, "villages") { return; }
+	for (var i = 0; i < array_length(_l.villages); i++)
+	{
+		var _v = _l.villages[i];
+		var _b = instance_create_depth(scHexX(_v[0]), scHexY(_v[0], _v[1]), 0, _l.villageObject);
+		if array_length(_v) > 2 { _b.sprite_index = _v[2]; }
+	}
+}
+
+/// H1: the standing village on hex (_c, _r), or noone.
+function scCampaignVillageAt(_c, _r)
+{
+	if !scCampaignActive() { return noone; }
+	var _l = scCampaignLevel();
+	if !variable_struct_exists(_l, "villageObject") { return noone; }
+	var _found = noone;
+	with (_l.villageObject)
+	{
+		if dead == false && scHexCol(x) == _c && scHexRow(x, y) == _r { _found = id; }
+	}
+	return _found;
+}
+
+/// H1: the standing village nearest _u, or noone.
+function scCampaignVillageNearest(_u)
+{
+	if !scCampaignActive() { return noone; }
+	var _l = scCampaignLevel();
+	if !variable_struct_exists(_l, "villageObject") { return noone; }
+	var _best = noone, _bestD = 999;
+	with (_l.villageObject)
+	{
+		if dead == true { continue; }
+		var _d = scHexDistance(id, _u);
+		if _d < _bestD { _bestD = _d; _best = id; }
+	}
+	return _best;
+}
+
+/// H1: any of ours that can hit a village does (it comes before everything else), the
+/// most damaged village first.
+function scCampaignVillageAttack(_ctx)
+{
+	var _l = scCampaignLevel();
+	if !variable_struct_exists(_l, "villageObject") { return false; }
+	var _vils = [];
+	with (_l.villageObject) { if dead == false { array_push(_vils, id); } }
+	array_sort(_vils, function(_a, _b) { return _a.HV - _b.HV; });
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if _u.attacks < 1 || _u.tile == "D" { continue; }
+		for (var v = 0; v < array_length(_vils); v++)
+		{
+			var _vil = _vils[v];
+			if !scAiReachFrom(_u, _u.x, _u.y, _vil, false) { continue; }
+			if scAiTry({ type: "villageAttack", seat: 1, unit: _u.uid, col: scHexCol(_vil.x), row: scHexRow(_vil.x, _vil.y) }) { return true; }
+		}
+	}
+	return false;
+}
+
+/// "squad" levels (no base): you lose when your last unit is gone (after its death has
+/// played out, since a dying unit still counts). Called every step from obGameMaster Step.
+function scCampaignWipeCheck()
+{
+	if !scCampaignActive() || scMatchEnded() { return; }
+	var _l = scCampaignLevel();
+	if !variable_struct_exists(_l, "squad") || _l.squad != true { return; }
+	var _left = 0;
+	with (obAbsoluteUnit) { if pController == obPlayer1 { _left++; } }
+	if _left == 0 { scMatchEnd("P2", "campaignLoss", "gameover", 30); }
+}
+
 /// A path walker at the end of a path to the town that isn't next to it yet: the
 /// free hex next to the town nearest to it, as [col, row], or undefined.
 function scCampaignTownGoal(_u, _map)
 {
 	var _town = scCampaignTown();
+	if _town == noone { _town = scCampaignVillageNearest(_u); } //H1: the nearest village standing
 	if _town == noone || scHexDistance(_u, _town) <= 1 { return undefined; }
 	var _adj = scAiNeighbours(scHexCol(_town.x), scHexRow(_town.x, _town.y), _map);
 	var _best = undefined, _bestD = 999;
@@ -1218,6 +1314,7 @@ function scCampaignRoomStart(_loaded)
 	obGameMaster.campBacklog = []; //spawns still waiting for room ("backlog" levels)
 	var _l = scCampaignLevel();
 	scCampaignHuts(_l); //H9's demon huts
+	scCampaignVillages(_l); //H1's villages
 	scCampaignFoes(_l); //units the level places itself (tutorial lessons)
 	with (obAbsoluteUnit)
 	{
@@ -1804,6 +1901,7 @@ function scCampaignAct()
 	//"reckless" levels (H6's horde): any attack beats none, the best one first
 	var _reckless = variable_struct_exists(_l, "reckless") && _l.reckless == true;
 	if scCampaignTownAttack(_ctx) { return true; } //H6: the town first
+	if scCampaignVillageAttack(_ctx) { return true; } //H1: the villages first
 	if scAiBestAttack(_ctx, _reckless ? -999 : 0.25) { return true; }
 	if scAiHeal(_ctx) { return true; }
 	scCampaignHold(_ctx, _l); //from here on, the units holding a gap stay put

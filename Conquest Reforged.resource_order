@@ -433,6 +433,7 @@
     {"name":"obUpgrade","order":20,"path":"objects/obUpgrade/obUpgrade.yy",},
     {"name":"obUpgradeToggle","order":6,"path":"objects/obUpgradeToggle/obUpgradeToggle.yy",},
     {"name":"obVampire","order":4,"path":"objects/obVampire/obVampire.yy",},
+    {"name":"obVillageH1","order":1,"path":"objects/obVillageH1/obVillageH1.yy",},
     {"name":"obVolumeDownBGM","order":1,"path":"objects/obVolumeDownBGM/obVolumeDownBGM.yy",},
     {"name":"obVolumeUpBGM","order":2,"path":"objects/obVolumeUpBGM/obVolumeUpBGM.yy",},
     {"name":"obVolumeUpSFX","order":2,"path":"objects/obVolumeUpSFX/obVolumeUpSFX.yy",},
