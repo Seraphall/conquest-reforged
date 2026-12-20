@@ -41,6 +41,10 @@ function scFogUpdate()
 		fogMine = _campaign ? (npc == false) : (pController == _viewer);
 		if fogMine { array_push(_src, [x, y, scUnitRange(id)]); }
 	}
+	//Your own buildings (H1's villages, H6's town) show their own hex, as deploy tiles do (range 0:
+	//nothing around them)
+	with (obVillageH1) { array_push(_src, [x, y, 0]); }
+	with (obTownH6) { array_push(_src, [x, y, 0]); }
 	global.fogSources = _src;
 	with (obAbsoluteUnit) { visible = fogMine || scFogSees(_src, x, y); }
 	with (obNPCBuilding) { visible = scFogSees(_src, x, y); }
