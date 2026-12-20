@@ -336,7 +336,7 @@ function scCampaignLevel()
 			commanderTurn: 1 //(scCommanderTurn) name a Commander from the first turn
 		};
 		//H9, Raze the Huts: your base, energy, upgrades and a Commander from turn 1, as in
-		//H8. Destroy the Demon Horde's three huts (obDemonHutH9, 3 HV each) to win. Each
+		//H8. Destroy the Demon Horde's three huts (obDemonHutH9, 5 HV each) to win. Each
 		//starts with two guards that hold the ground around it. Every 2nd enemy turn the
 		//furthest hut, (19, 6), sends a wave at your base until it burns (scCampaignHutWave).
 		_levels[$ "rmLevelH9"] = {
