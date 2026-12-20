@@ -402,6 +402,8 @@ function scNetHostWaitingPick()
 /// the host is waiting for the guest's faction.
 function scMenuLocked()
 {
+	//The quit/restart question (E/R) is up: menu clicks wait for the answer
+	if obGameMaster.confirmAction != "none" { return true; }
 	if !instance_exists(obNet) { return false; }
 	switch (obNet.state)
 	{

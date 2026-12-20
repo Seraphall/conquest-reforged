@@ -21,7 +21,7 @@ switch (state)
 {
 	case "off":
 		//Title screen Online button
-		if room == rmTitleScreen && mouse_check_button_pressed(mb_left)
+		if room == rmTitleScreen && mouse_check_button_pressed(mb_left) && !scMenuLocked()
 		{
 			var _r = scNetButtonRect();
 			if point_in_rectangle(mouse_x, mouse_y, _r[0], _r[1], _r[2], _r[3]) { sfx(snSelect); scNetHost(); }

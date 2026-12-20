@@ -8,7 +8,7 @@ draw_set_alpha(1);
 switch (state)
 {
 	case "off":
-		if room == rmTitleScreen
+		if room == rmTitleScreen && obGameMaster.confirmAction == "none" //hidden under the quit/restart question
 		{
 			draw_sprite(spVS, 0, 640, 960);
 			scDrawText(640, 955, (obGameMaster.lang == "brazilian") ? "vs IA" : "vs AI");
