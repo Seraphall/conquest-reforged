@@ -281,6 +281,16 @@ else if room == rmMission
 			scDrawText(xoff, 560, "Every hut you burn means fewer demons in each wave.");
 			scDrawText(xoff, 600, "Burn them all and drive the Horde out.");
 		break;
+		
+		case "H10":
+			//(Brazilian Portuguese: English until it is translated. Draft text.)
+			scDrawText(xoff, 340, "The Demon Gate");
+			scDrawText(xoff, 390, "Objective: Destroy the Demon Horde's base. Protect your base.");
+			scDrawText(xoff, 480, "With the huts in ashes, the Horde has fallen back to its stronghold.");
+			scDrawText(xoff, 520, "Rocks shut the northern pass, but Ifrits fly over them. Watch your back.");
+			scDrawText(xoff, 560, "The whole kingdom stands behind you now: your energy is at its fullest.");
+			scDrawText(xoff, 600, "Break the stronghold and end the demon threat.");
+		break;
 	}
 	draw_set_color(c_white);
 }

@@ -15,7 +15,8 @@ if HV <= 0 && dead == false
 		{
 			if !steam_get_achievement("NEAR_DEATH_EXPERIENCE") steam_set_achievement("NEAR_DEATH_EXPERIENCE");
 		}
-		scMatchEnd("P1", "objective", "gameover", 30); //the banner, then the game over screen (no H10 yet)
+		obGameMaster.mission = "H10";
+		scMatchEnd("P1", "objective", "H10", 30); //the banner, then the H10 briefing
 	}
 	else
 	{
