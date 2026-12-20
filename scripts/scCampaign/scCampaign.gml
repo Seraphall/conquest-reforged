@@ -173,15 +173,14 @@ function scCampaignLevel()
 			paths: {}, //none: every orc here guards, ambushes or hunts
 			garrison: array_concat(_h2T1, [["Monk", 10, 5], ["Cavalier", 8, 8]]),
 			//The hill Goblins wait in ambush until you come within 3; the Raider hits
-			//anything near the buildings; the Shaman supports. The Centaurs hold their
+			//anything near the buildings (no Shaman: Koji took it out). The Centaurs hold their
 			//posts (not listed: guard).
 			//On Normal and Hard the Raider steps in front of the buildings when you close in
 			//((16, 6) touches both), Easy keeps it on its leash.
 			units: [
 				{ at: [13, 4], behaviour: "ambush", radius: 3 },
 				{ at: [13, 9], behaviour: "ambush", radius: 3 },
-				{ at: [16, 5], behaviour: "leash", block: [[16, 6], [16, 7], [16, 5]] },
-				{ at: [17, 5], behaviour: "support" }
+				{ at: [16, 5], behaviour: "leash", block: [[16, 6], [16, 7], [16, 5]] }
 			],
 			leashRadius: 3,
 			//Close in on a building and the orcs around it plug the gaps next to it
@@ -203,8 +202,7 @@ function scCampaignLevel()
 				units: [
 					{ at: [13, 4], behaviour: "ambush", radius: 3 },
 					{ at: [13, 9], behaviour: "ambush", radius: 3 },
-					{ at: [16, 5], behaviour: "leash" },
-					{ at: [17, 5], behaviour: "support" }
+					{ at: [16, 5], behaviour: "leash" }
 				]
 			},
 			hard: { garrison: array_concat(_h2T1, [["Monk", 10, 5]]) }
