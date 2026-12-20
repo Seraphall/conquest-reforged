@@ -124,10 +124,10 @@ function scCampaignLevel()
 			spawns: [
 				[], [ _h1Gob ], [], [ _h1Har ], [], [ _h1Har ]
 			],
-			//Easy: two more Pikemen in the squad (same orcs). Hard: two orcs every 3 enemy
-			//turns, from the first.
+			//Easy: two more Pikemen in the squad. Hard: a Swordsman and an Archer fewer.
+			//The orcs are the same on every difficulty.
 			easy: { garrison: array_concat(_h1Squad, [["Pikeman", 10, 5], ["Pikeman", 9, 8]]) },
-			hard: { spawns: [ [ _h1Gob ], [], [ _h1Har ], [ _h1Har ], [], [ _h1Gob ] ] }
+			hard: { garrison: [["Pikeman", 10, 6], ["Pikeman", 9, 5], ["Swordsman", 9, 6], ["Archer", 8, 6]] }
 		};
 		//H2, the Orc War Camp: destroy the camp (obOrcCampH2) and the barracks
 		_levels[$ "rmLevelH2"] = {
