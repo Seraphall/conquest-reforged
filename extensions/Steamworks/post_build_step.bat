@@ -20,6 +20,19 @@ call %Utils% optionGetValue "sdkHashLinux" SDK_HASH_LINUX
 
 :: SDK Path
 call %Utils% optionGetValue "sdkPath" SDK_PATH
+
+:: Per-machine SDK path override (so the path stored in the project can stay as is).
+:: First match wins:
+::   1. STEAMWORKS_SDK_PATH environment variable
+::   2. First line of steamworks_sdk_path.local.txt in the project folder (gitignored)
+::   3. The "Steam SDK" path set in the extension options (stored in the project)
+if defined STEAMWORKS_SDK_PATH (
+    set "SDK_PATH=%STEAMWORKS_SDK_PATH%"
+    echo [STEAMWORKS] Using SDK path from STEAMWORKS_SDK_PATH: "%STEAMWORKS_SDK_PATH%"
+) else if exist "%YYprojectDir%\steamworks_sdk_path.local.txt" (
+    set /p SDK_PATH=<"%YYprojectDir%\steamworks_sdk_path.local.txt"
+    echo [STEAMWORKS] Using SDK path from steamworks_sdk_path.local.txt
+)
 call %Utils% optionGetValue "sdkVersion" SDK_VERSION
 
 :: Debug Mode

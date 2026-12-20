@@ -10,3 +10,5 @@
 Thumbs.db
 Desktop.ini
 .DS_Store
+# Per-machine Steamworks SDK path (see extensions/Steamworks/post_build_step.bat)
+steamworks_sdk_path.local.txt
