@@ -314,15 +314,26 @@ function scCampaignLevel()
 			}
 		};
 		//H5, Voranthos: kill Voranthos (Ryelius must survive). Every undead under his
-		//command has Undying; he waits in the north-east corner, walled in by his guard,
-		//while Skeleton and Zombie waves march on your base.
+		//command has Undying; he waits in the north-east corner, walled in by his guard.
 		_levels[$ "rmLevelH5"] = {
-			//Paths end next to your base (at 10, 6)
-			paths: {
-				north: [[14, 5], [13, 5], [12, 5], [11, 6]],
-				middle: [[15, 6], [14, 6], [13, 6], [12, 6], [11, 6]],
-				south: [[17, 7], [16, 7], [15, 8], [14, 8], [13, 8], [12, 7], [11, 7]]
-			},
+			//A squad level: no base, no energy, no deploying, no waves. Ryelius starts at
+			//(8, 6) with his squad around him; kill Voranthos to win. Lose Ryelius (or the
+			//whole squad) and you lose.
+			squad: true,
+			paths: {}, //none: every undead here holds, guards, leashes or ambushes
+			//The rest of the squad: [type, col, row, { up }]
+			garrison: [
+				["Paladin", 9, 6, { up: true }], ["Paladin", 9, 7],
+				["Cavalier", 9, 5, { up: true }], ["Cavalier", 9, 8],
+				["Archer", 8, 5, { up: true }], ["Archer", 8, 7, { up: true }],
+				["Monk", 7, 6, { up: true }]
+			],
+			//Pickets on the march (in place of waves): Skeletons and Zombies on the hills
+			//and in the forest belt, a Revenant and a Ghoul behind them
+			foes: [
+				["Skeleton", 12, 5], ["Zombie", 13, 6], ["Skeleton", 15, 6], ["Zombie", 16, 7],
+				["Revenant", 14, 6], ["Ghoul", 15, 8]
+			],
 			//Only two ground hexes touch Voranthos (the mountains cover the rest):
 			//Necromongers stand on them and heal, Vigil Knights in front of them and
 			//the Banshees on the mountains hit what comes close, then step back.
@@ -330,10 +341,18 @@ function scCampaignLevel()
 				{ at: [18, 4], behaviour: "hold" }, //Voranthos never leaves his corner
 				{ at: [17, 4], behaviour: "support", stay: true, tend: 2 }, //Necromonger
 				{ at: [19, 5], behaviour: "support", stay: true, tend: 2 }, //Necromonger
-				{ at: [16, 4], behaviour: "leash", radius: 2 }, //Vigil Knight
-				{ at: [19, 6], behaviour: "leash", radius: 2 }, //Vigil Knight
+				//Vigil Knights: once you come at Voranthos they step back into the only
+				//hex that leads to each Necromonger, (16, 4) north and (19, 6) south
+				{ at: [16, 4], behaviour: "leash", radius: 2, block: [[16, 4]] },
+				{ at: [19, 6], behaviour: "leash", radius: 2, block: [[19, 6]] },
 				{ at: [17, 5], behaviour: "leash", radius: 2 }, //Banshee
-				{ at: [18, 5], behaviour: "leash", radius: 2 } //Banshee
+				{ at: [18, 5], behaviour: "leash", radius: 2 }, //Banshee
+				{ at: [12, 5], behaviour: "ambush", radius: 3 }, //pickets
+				{ at: [13, 6], behaviour: "ambush", radius: 3 },
+				{ at: [15, 6], behaviour: "ambush", radius: 3 },
+				{ at: [16, 7], behaviour: "ambush", radius: 3 },
+				{ at: [14, 6], behaviour: "ambush", radius: 3 },
+				{ at: [15, 8], behaviour: "ambush", radius: 3 }
 			],
 			undying: true, //every enemy unit has Undying...
 			undyingExcept: ["Voranthos"], //...but him
@@ -341,20 +360,7 @@ function scCampaignLevel()
 			//Come at Voranthos and his guard closes up around him
 			defend: [obVoranthos],
 			defendRadius: 3,
-			spawner: obVoranthos,
-			//A wave every 2 enemy turns, Skeletons then Zombies, on the 5 plain necrotic
-			//tiles in front of him: plain units on the outside, upgraded ones ("up")
-			//next in, the custom leader in the middle hunting (Ryelius first)
-			spawns: [
-				[ [["Skeleton", 15, 5, "north"]], [["Skeleton", 19, 7, "south"]],
-				  [["Skeleton", 16, 5, "middle", "up"]], [["Skeleton", 18, 6, "middle", "up"]],
-				  [["Revenant", 17, 6, "hunt"]] ],
-				[],
-				[ [["Zombie", 15, 5, "north"]], [["Zombie", 19, 7, "south"]],
-				  [["Zombie", 16, 5, "middle", "up"]], [["Zombie", 18, 6, "middle", "up"]],
-				  [["Ghoul", 17, 6, "hunt"]] ],
-				[]
-			]
+			spawns: [] //no waves (Koji: pickets instead)
 		};
 		//H7, Elite Task Force: a fixed squad led by Ryelius (no base, no deploying)
 		//goes after Arcdual, the leader of the Undead army (a Commander). Kill him to
