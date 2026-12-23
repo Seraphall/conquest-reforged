@@ -508,24 +508,38 @@ function scCampaignLevel()
 		};
 		//H6, Hold the Line: survive surviveTurns enemy turns. Voranthos is gone, so no
 		//Undying, but his leaderless host throws everything at the town in the middle
-		//of the map. The town shares your base's health: two fronts, one pool.
+		//of the map. A squad level: no base, no energy, no deploying. The town has its
+		//own health (obTownH6): lose it, or the whole squad once no more help is due,
+		//and you lose.
 		_levels[$ "rmLevelH6"] = {
 			surviveTurns: 15,
+			squad: true,
 			//Rocks at (15, 5) and (15, 9) leave three open hexes on column 15, (15, 6) to
 			//(15, 8), in front of the town at (14, 6). Most of the horde walks to the
-			//town (each path ends next to it, then they hit it); a few go around the
-			//rocks at (12, 4) and (12, 8) to your base at (10, 6).
+			//town (each path ends next to it, then they hit it); a few circle round it
+			//and come at it from behind, (13, 6) / (13, 7), where your help arrives.
 			paths: {
 				north: [[16, 5], [15, 6], [14, 5]],
 				east: [[16, 6], [15, 7]],
 				south: [[16, 7], [15, 8], [14, 7]],
-				aroundN: [[16, 5], [15, 6], [14, 5], [13, 5], [12, 5], [11, 6]],
-				aroundS: [[16, 7], [15, 8], [14, 8], [13, 8], [12, 7], [11, 7]]
+				behindN: [[16, 5], [15, 6], [14, 5], [13, 5], [13, 6]],
+				behindS: [[16, 7], [15, 8], [14, 8], [13, 8], [13, 7]]
 			},
 			units: [],
-			town: obTownH6, //hits on it come off your base ("townAttack")
-			//Your town's garrison at the start: [unit, col, row]
-			garrison: [["Paladin", 15, 6], ["Pikeman", 15, 7], ["Pikeman", 14, 5], ["Pikeman", 14, 7], ["Monk", 13, 6], ["Archer", 13, 7]],
+			town: obTownH6, //its own health; hits on it come from "townAttack"
+			//The town guard at the start: [unit, col, row]
+			garrison: [["Swordsman", 15, 6], ["Pikeman", 15, 7], ["Swordsman", 15, 8], ["Monk", 13, 6], ["Archer", 13, 7]],
+			//Help on the way: at the start of your turn N these units arrive on the first
+			//free reinforceHexes (where your deploy zone was), ready to move. It takes them
+			//a few turns to reach the town.
+			reinforce: [
+				[2, ["Swordsman", "Swordsman", "Archer"]],
+				[4, ["Cavalier", "Monk"]],
+				[6, ["Paladin", "Pikeman", "Archer"]],
+				[9, ["Griffin", "Cavalier"]],
+				[12, ["Paladin"]]
+			],
+			reinforceHexes: [[10, 5], [10, 7], [9, 5], [9, 8], [8, 5], [8, 7], [7, 6], [7, 7]],
 			//No building: they march in from the far east (columns 18 and 19)
 			spawns: scCampaignH6Spawns(),
 			backlog: true, //a unit with no room to arrive comes next turn instead
@@ -661,29 +675,31 @@ function scCampaignLevel()
 /// (north, east or south to the town; 1 in 5 goes around the rocks to your base).
 function scCampaignH6Spawns()
 {
+	//Squad version (66 undead): a light opening while the town guard is alone (1, 2, 2,
+	//3, 3), then 4-5 a turn as your help walks up, 6-7 at the end
 	static _waves = [
-		[["Skeleton", 2, "gates"]],
+		[["Skeleton", 1, "gates"]],
 		[["Zombie", 2, "gates"]],
-		[["Skeleton", 3, "gates"], ["Zombie", 2, "gates"]],
-		[["Zombie", 3, "gates"], ["Skeleton", 2, "gates"]],
-		[["Skeleton", 4, "gates"], ["Zombie", 2, "gates"]],
-		[["Skeleton", 3, "gates"], ["Zombie", 2, "gates"], ["Ghost", 1, "hunt"]],
-		[["Zombie", 3, "gates"], ["Skeleton", 2, "gates"], ["Necromancer", 1, "support"], ["Ghost", 1, "hunt"]],
-		[["Skeleton", 4, "gates"], ["Zombie", 2, "gates"], ["Darkrider", 1, "gates"]],
-		[["Skeleton", 3, "gates"], ["Zombie", 3, "gates"], ["Ghost", 1, "hunt"], ["Necromancer", 1, "support"]],
-		[["Skeleton", 3, "gates"], ["Zombie", 2, "gates"], ["Darkrider", 1, "gates"], ["Ghost", 1, "hunt"], ["Vigil Knight", 1, "gates"]],
-		[["Skeleton", 4, "gates", "up"], ["Zombie", 3, "gates"], ["Darkrider", 1, "gates"]],
-		[["Skeleton", 3, "gates"], ["Zombie", 3, "gates", "up"], ["Ghost", 2, "hunt"], ["Necromancer", 1, "support"]],
-		[["Skeleton", 4, "gates", "up"], ["Zombie", 2, "gates"], ["Darkrider", 1, "gates"], ["Vigil Knight", 1, "gates"], ["Ghoul", 1, "gates"]],
-		[["Skeleton", 3, "gates", "up"], ["Zombie", 3, "gates", "up"], ["Revenant", 1, "hunt"], ["Ghost", 2, "hunt"]],
-		[["Skeleton", 3, "gates", "up"], ["Zombie", 3, "gates", "up"], ["Vigil Knight", 1, "gates"], ["Revenant", 1, "hunt"], ["Ghoul", 1, "gates"], ["Darkrider", 1, "gates", "up"]]
+		[["Skeleton", 1, "gates"], ["Zombie", 1, "gates"]],
+		[["Skeleton", 2, "gates"], ["Zombie", 1, "gates"]],
+		[["Zombie", 2, "gates"], ["Skeleton", 1, "gates"]],
+		[["Skeleton", 2, "gates"], ["Zombie", 1, "gates"], ["Ghost", 1, "hunt"]],
+		[["Zombie", 2, "gates"], ["Skeleton", 1, "gates"], ["Necromancer", 1, "support"]],
+		[["Skeleton", 3, "gates"], ["Zombie", 1, "gates"]],
+		[["Skeleton", 2, "gates"], ["Zombie", 2, "gates"], ["Ghost", 1, "hunt"]],
+		[["Skeleton", 2, "gates"], ["Zombie", 1, "gates"], ["Darkrider", 1, "gates"], ["Ghost", 1, "hunt"]],
+		[["Skeleton", 4, "gates", "up"], ["Zombie", 2, "gates"]],
+		[["Skeleton", 2, "gates"], ["Zombie", 2, "gates", "up"], ["Ghost", 2, "hunt"]],
+		[["Skeleton", 3, "gates", "up"], ["Zombie", 2, "gates"], ["Darkrider", 1, "gates"], ["Vigil Knight", 1, "gates"]],
+		[["Skeleton", 3, "gates", "up"], ["Zombie", 2, "gates", "up"], ["Revenant", 1, "hunt"], ["Ghost", 1, "hunt"]],
+		[["Skeleton", 2, "gates", "up"], ["Zombie", 2, "gates", "up"], ["Vigil Knight", 1, "gates"], ["Revenant", 1, "hunt"], ["Ghoul", 1, "gates"]]
 	];
 	//Where they arrive: the two easternmost columns (the first free hex is used; each
 	//unit starts its search at a different hex so a wave spreads out)
 	static _hexes = [[18, 4], [18, 5], [18, 6], [18, 7], [18, 8], [19, 5], [19, 6], [19, 7], [19, 8], [19, 9]];
-	//Each unit picks one at random: 15 of 19 to the town, 4 of 19 around to your base
+	//Each unit picks one at random: 15 of 19 straight at the town, 4 of 19 round to its back
 	var _gates = ["north", "east", "south", "north", "east", "south", "north", "east", "south",
-		"north", "east", "south", "north", "east", "south", "aroundN", "aroundS", "aroundN", "aroundS"];
+		"north", "east", "south", "north", "east", "south", "behindN", "behindS", "behindN", "behindS"];
 	var _out = [];
 	for (var w = 0; w < array_length(_waves); w++)
 	{
@@ -1437,15 +1453,56 @@ function scCampaignVillageAttack(_ctx)
 }
 
 /// "squad" levels (no base): you lose when your last unit is gone (after its death has
-/// played out, since a dying unit still counts). Called every step from obGameMaster Step.
+/// played out, since a dying unit still counts), unless help is still due (reinforce).
+/// Called every step from obGameMaster Step.
 function scCampaignWipeCheck()
 {
 	if !scCampaignActive() || scMatchEnded() { return; }
 	var _l = scCampaignLevel();
 	if !variable_struct_exists(_l, "squad") || _l.squad != true { return; }
+	if variable_struct_exists(_l, "reinforce")
+	{
+		for (var i = 0; i < array_length(_l.reinforce); i++) { if _l.reinforce[i][0] > obPlayer1.turnCount { return; } } //H6: more on the way
+	}
 	var _left = 0;
 	with (obAbsoluteUnit) { if pController == obPlayer1 { _left++; } }
 	if _left == 0 { scMatchEnd("P2", "campaignLoss", "gameover", 30); }
+}
+
+/// obGameMaster Alarm 0, at the start of each of your turns: the level's reinforce
+/// entries for this turn ([turn, [unit, ...]]) arrive on the first free reinforceHexes
+/// (H6: where your deploy zone was), ready to move and attack.
+function scCampaignReinforce()
+{
+	if !scCampaignActive() || obGameMaster.activePlayer != obPlayer1 { return; }
+	var _l = scCampaignLevel();
+	if !variable_struct_exists(_l, "reinforce") || !variable_struct_exists(_l, "reinforceHexes") { return; }
+	for (var i = 0; i < array_length(_l.reinforce); i++)
+	{
+		var _r = _l.reinforce[i];
+		if _r[0] != obPlayer1.turnCount { continue; }
+		for (var k = 0; k < array_length(_r[1]); k++)
+		{
+			var _obj = asset_get_index("ob" + string_replace_all(_r[1][k], " ", ""));
+			if _obj == -1 { continue; }
+			var _spot = noone;
+			for (var h = 0; h < array_length(_l.reinforceHexes) && _spot == noone; h++)
+			{
+				var _t = scHexTileAt(_l.reinforceHexes[h][0], _l.reinforceHexes[h][1]);
+				if _t == noone || _t.occupied == true || _t.occupier != noone || position_meeting(_t.x, _t.y, obAbsoluteUnit) { continue; }
+				_spot = _t;
+			}
+			if _spot == noone { continue; } //all taken: that one doesn't come
+			var _u = instance_create_depth(_spot.x, _spot.y, 0, _obj);
+			_u.pController = obPlayer1;
+			if _u.Tier == 1 { obPlayer1.T1Count++; }
+			else if _u.Tier == 2 { obPlayer1.T2Count++; }
+			else if _u.Tier == 3 { obPlayer1.T3Count++; }
+			_u.moves = _u.maxMoves;
+			_u.attacks = (_u.doubleStrike == true) ? 2 : 1;
+			_spot.occupied = true; //(obTile Step catches up next step; the next unit takes another hex)
+		}
+	}
 }
 
 /// A path walker at the end of a path to the town that isn't next to it yet: the

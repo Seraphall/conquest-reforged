@@ -332,9 +332,9 @@ function scStatsPre(_cmd)
 		case "baseAttack":
 			var _b = scSeatBase(_cmd.base);
 			return (_b != noone) ? _b.HV : undefined;
-		case "townAttack": //H6: the town's hits come off Player 1's base
-			var _pb = scSeatBase(0);
-			return (_pb != noone) ? _pb.HV : undefined;
+		case "townAttack": //H6: the town
+			var _pt = scCampaignTown();
+			return (_pt != noone) ? _pt.HV : undefined;
 		case "villageAttack": //H1: one of your villages
 			var _pv = scCampaignVillageAt(_cmd.col, _cmd.row);
 			return (_pv != noone) ? _pv.HV : undefined;
@@ -384,13 +384,12 @@ function scStatsPost(_cmd, _pre)
 			}
 			break;
 		case "townAttack":
-			var _pb = scSeatBase(0);
-			if !is_undefined(_pre) && _pb != noone
+			var _pt = scCampaignTown();
+			if !is_undefined(_pre) && _pt != noone
 			{
-				var _dmg = max(0, _pre - _pb.HV);
+				var _dmg = max(0, _pre - _pt.HV);
 				_side.baseDmgDealt += _dmg;
 				_side.townDmg = (is_undefined(_side[$ "townDmg"]) ? 0 : _side.townDmg) + _dmg;
-				_m.seats[0].baseHV = max(0, _pb.HV);
 				if !is_undefined(_r) { _r.baseDmg += _dmg; _r.attacks += 1; }
 			}
 			break;

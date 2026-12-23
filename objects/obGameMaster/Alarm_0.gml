@@ -3,6 +3,7 @@
 scSetCursor(activePlayer.faction);
 turnNumber++;
 activePlayer.turnCount++;
+scCampaignReinforce(); //H6: help arriving at the start of your turn
 //Second-player compensation (not in the campaign): Player 2's energy cap starts at 2 on their
 //first turn and stays at 2 on their second, then grows normally (2, 2, 3, 4 ... 10).
 var _p2Bonus = (gameType != "SP" && activePlayer == obPlayer2);
