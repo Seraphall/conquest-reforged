@@ -99,16 +99,11 @@ function scCommand(_cmd, _remote = false)
 			with (scSeatBase(_cmd.base)) { scBaseAttack(_unit); }
 			break;
 		case "townAttack":
-			//H6: the town shares your base's health. Roll the hit as a base attack on
-			//the town, then move the damage to your base (which ends the level at 0).
+			//H6: the town, hit like a base (it falls at 0 and you lose, see obTownH6)
 			var _town = scCampaignTown();
 			var _was = _town.HV;
 			with (_town) { scBaseAttack(_unit); }
-			var _dmg = _was - _town.HV;
-			_town.HV = _was;
-			if _dmg > 0 { _town.hitFlash = 20; }
-			var _pool = scSeatBase(0);
-			if _pool != noone { _pool.HV -= _dmg; }
+			if _town.HV < _was { _town.hitFlash = 20; }
 			break;
 		case "villageAttack":
 			//H1: one of your villages, hit like a base (it falls at 0, see obVillageH1)

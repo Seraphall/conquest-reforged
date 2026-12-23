@@ -115,11 +115,12 @@ obGameMaster.upgradesOn = true;
 obGameMaster.t1Up = true;
 obGameMaster.t2Up = true;
 obGameMaster.t3Up = true;
-obGameMaster.pCharge = 5;
-obGameMaster.pEnergy = 5;
-obPlayer1.enMa = 5;
-obPlayer1.enAv = 5;
-obPlayer1.enTo = 5;
+/*H6: a squad level (scCampaign: squad), with no base and no deploying, so no energy*/
+obGameMaster.pCharge = 0;
+obGameMaster.pEnergy = 0;
+obPlayer1.enMa = 0;
+obPlayer1.enAv = 0;
+obPlayer1.enTo = 0;
 with obJukebox { scPlayerTheme(obPlayer1); }
 obPlayer2.faction = "Necropolis";
 with obJukebox { scPlayerTheme(obPlayer2); }
