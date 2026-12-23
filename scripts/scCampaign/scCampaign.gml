@@ -537,7 +537,7 @@ function scCampaignLevel()
 				[4, ["Cavalier", "Monk"]],
 				[6, ["Paladin", "Pikeman", "Archer"]],
 				[9, ["Griffin", "Cavalier"]],
-				[12, ["Ryelius"]] //a final stand: lose him and you lose (obRyelius Destroy)
+				[12, ["Paladin"]]
 			],
 			reinforceHexes: [[10, 5], [10, 7], [9, 5], [9, 8], [8, 5], [8, 7], [7, 6], [7, 7]],
 			//No building: they march in from the far east (columns 18 and 19)
@@ -1513,15 +1513,11 @@ function scCampaignReinforce()
 			if _spot == noone { continue; } //all taken: that one doesn't come
 			var _u = instance_create_depth(_spot.x, _spot.y, 0, _obj);
 			_u.pController = obPlayer1;
-			if _obj != obRyelius //(his Create counts him already)
-			{
-				if _u.Tier == 1 { obPlayer1.T1Count++; }
-				else if _u.Tier == 2 { obPlayer1.T2Count++; }
-				else if _u.Tier == 3 { obPlayer1.T3Count++; }
-			}
+			if _u.Tier == 1 { obPlayer1.T1Count++; }
+			else if _u.Tier == 2 { obPlayer1.T2Count++; }
+			else if _u.Tier == 3 { obPlayer1.T3Count++; }
 			_u.moves = _u.maxMoves;
 			_u.attacks = (_u.doubleStrike == true) ? 2 : 1;
-			if _obj == obRyelius { _u.moves += 1; _u.attacks += 1; } //his first-turn extra move and attack, as in every mission
 			_spot.occupied = true; //(obTile Step catches up next step; the next unit takes another hex)
 		}
 	}
