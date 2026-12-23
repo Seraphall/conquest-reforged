@@ -1371,7 +1371,8 @@ function scCampaignTown()
 	return instance_find(_l.town, 0);
 }
 
-/// Any of ours that can hit the town does (it comes before everything else).
+/// Any of ours that can hit the town does (it comes before everything else), and one
+/// that can step next to it first does that (H6).
 function scCampaignTownAttack(_ctx)
 {
 	var _town = scCampaignTown();
@@ -1382,6 +1383,23 @@ function scCampaignTownAttack(_ctx)
 		if _u.attacks < 1 || _u.tile == "D" { continue; }
 		if !scAiReachFrom(_u, _u.x, _u.y, _town, false) { continue; }
 		if scAiTry({ type: "townAttack", seat: 1, unit: _u.uid }) { return true; }
+	}
+	//None next to it yet: one that hasn't moved this turn and can step onto a free hex
+	//next to the town does, before it hits any of your units (a melee hit doesn't end
+	//its moves, so it used to hit a defender, then walk up with no attack left)
+	var _tc = scHexCol(_town.x), _tr = scHexRow(_town.x, _town.y);
+	for (var i = 0; i < array_length(_ctx.mine); i++)
+	{
+		var _u = _ctx.mine[i];
+		if _u.attacks < 1 || _u.moves < 1 || _u.moved != 0 || _u.moving == true || _u.ranged == true || _u.tile == "D" { continue; }
+		if scHexDistance(_u, _town) <= 1 { continue; }
+		var _adj = scAiNeighbours(_tc, _tr, _ctx.map);
+		for (var k = 0; k < array_length(_adj); k++)
+		{
+			var _t = _adj[k];
+			if scHexDistance(_t, _u) != 1 || _t.occupied == true || _t.occupier != noone || !scTileWalkable(_t, _u) { continue; }
+			if scAiTry({ type: "move", seat: 1, unit: _u.uid, col: scHexCol(_t.x), row: scHexRow(_t.x, _t.y) }) { return true; }
+		}
 	}
 	return false;
 }
